@@ -26,11 +26,11 @@ export const PHOENIX_FOLLOW_UP = {
 
 /** Public research dataset of Grok image interactions, deposited on Zenodo (v1.0). */
 export const PHOENIX_DATASET = {
-  title: 'Phoenix Experiment — Grok image interactions dataset (v1.0)',
+  title: 'Phoenix Experiment — Grok image interactions dataset',
   /* Concept DOI: cite this; it always resolves to the latest version. */
   doi: 'https://doi.org/10.5281/zenodo.24209866',
   versionDoi: 'https://doi.org/10.5281/zenodo.24209867',
-  zenodo: 'https://zenodo.org/records/24209867',
+  zenodo: 'https://doi.org/10.5281/zenodo.24209866',
   github: 'https://github.com/bjbeyond81/phoenix-experiment-dataset',
   essay: 'https://bjbeyond81.github.io/phoenix-experiment-dataset/',
   essayTitle: 'The loop is the signal',
