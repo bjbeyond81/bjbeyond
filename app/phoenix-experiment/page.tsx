@@ -72,7 +72,9 @@ const datasetSchema = {
   '@type': 'Dataset',
   '@id': PHOENIX_DATASET.doi,
   name: PHOENIX_DATASET.title,
-  description: `Public table of Grok image replies on X in the Phoenix Experiment, covering ${PHOENIX_DATASET.window}. ${PHOENIX_DATASET.rows} rows and ${PHOENIX_DATASET.imageReplies} Grok image replies, ${PHOENIX_DATASET.unrequestedShare} without an explicit image-generation request. Images are not included, because of rights limits on redistributing X and Grok media.`,
+  description: `Public table of Grok image interactions on X in the Phoenix Experiment. Main window: ${PHOENIX_DATASET.window} (${PHOENIX_DATASET.inWindowRows} rows, including ${PHOENIX_DATASET.imageReplies} Grok image replies). ${PHOENIX_DATASET.rows} total rows, including two earlier context rows. Images are not included.`,
+  version: PHOENIX_DATASET.version,
+  dateModified: PHOENIX_DATASET.versionPublished,
   creator: {
     '@type': 'Person',
     name: 'BJ Beyond',
@@ -155,13 +157,13 @@ export default function PhoenixExperimentPage() {
         <div className="pxActions"><a href={PHOENIX.video} target="_blank" rel="noopener noreferrer" className="pxSecondary">OPEN THE SEPTEMBER RECORDING ↗</a><a href="https://x.com/elonmusk/status/1976146944398590385" target="_blank" rel="noopener noreferrer" className="pxSecondary">COMPARISON CITED IN THE REPORT ↗</a><a href="https://x.com/elonmusk/status/2011432649353511350" target="_blank" rel="noopener noreferrer" className="pxSecondary">ELON MUSK 14 JAN 2026 STATEMENT ↗</a><a href="https://x.com/BJ_Beyond/status/2118452828297474370" target="_blank" rel="noopener noreferrer" className="pxSecondary">5 NOV 2026 PUBLIC QUESTION TO ELON ↗</a><a href={PHOENIX_FOLLOW_UP.article} target="_blank" rel="noopener noreferrer" className="pxSecondary">READ THE FOLLOW-UP ON HACKERNOON ↗</a><a href={PHOENIX_FOLLOW_UP.hackernoonPost} target="_blank" rel="noopener noreferrer" className="pxSecondary">HACKERNOON X POST 10 NOV 2026 ↗</a><a href={PHOENIX_FOLLOW_UP.authorPost} target="_blank" rel="noopener noreferrer" className="pxSecondary">BJ BEYOND X POST 10 NOV 2026 ↗</a></div>
       </section>
       <section id="dataset" className="pxShell pxSummary" aria-labelledby="dataset-heading">
-        <p className="pxIndex">RESEARCH DATASET / 14 NOV 2026</p>
+        <p className="pxIndex">RESEARCH DATASET / V1.1.2</p>
         <h2 id="dataset-heading">A citable research dataset</h2>
-        <p className="pxLibrarySource"><em>{PHOENIX_DATASET.title}</em> is a public table of Grok image replies on X, covering {PHOENIX_DATASET.window}. The deposit has {PHOENIX_DATASET.rows} rows and {PHOENIX_DATASET.imageReplies} Grok image replies; {PHOENIX_DATASET.unrequestedShare} of those replies had no explicit image-generation request. It is licensed {PHOENIX_DATASET.licenseName}. The images themselves are not included, because of rights limits on redistributing X and Grok media; each row cites the original post by ID and link.</p>
-        <p className="pxLibrarySource">Cite the concept DOI, which always resolves to the latest version: <a href={PHOENIX_DATASET.doi} target="_blank" rel="noopener noreferrer">{PHOENIX_DATASET.doi}</a>. The version published on 14 November 2026 is <a href={PHOENIX_DATASET.versionDoi} target="_blank" rel="noopener noreferrer">{PHOENIX_DATASET.versionDoi}</a>.</p>
+        <p className="pxLibrarySource"><em>{PHOENIX_DATASET.title}</em> is a public table of Grok image interactions on X. Its main window ({PHOENIX_DATASET.window}) includes {PHOENIX_DATASET.inWindowRows} rows, of which {PHOENIX_DATASET.imageReplies} are Grok image replies and two are author-reported. Two earlier rows are included for context, making {PHOENIX_DATASET.rows} rows in total. It is licensed {PHOENIX_DATASET.licenseName}. The images themselves are not included, because of rights limits on redistributing X and Grok media; the table supplies post identifiers and links.</p>
+        <p className="pxLibrarySource">For the dataset as a whole, use the concept DOI: <a href={PHOENIX_DATASET.doi} target="_blank" rel="noopener noreferrer">{PHOENIX_DATASET.doi}</a>. To cite the exact archived version ({PHOENIX_DATASET.version}, 24 November 2026), use <a href={PHOENIX_DATASET.versionDoi} target="_blank" rel="noopener noreferrer">{PHOENIX_DATASET.versionDoi}</a>.</p>
         <div className="pxLibraryLimitGrid">
           <div><h3>ROWS</h3><p>{PHOENIX_DATASET.rows} documented interactions in the public table.</p></div>
-          <div><h3>GROK IMAGE REPLIES</h3><p>{PHOENIX_DATASET.imageReplies} image replies, {PHOENIX_DATASET.unrequestedShare} without an explicit request.</p></div>
+          <div><h3>GROK IMAGE REPLIES</h3><p>{PHOENIX_DATASET.imageReplies} Grok image replies in the main window. Across all {PHOENIX_DATASET.inWindowRows} in-window rows, {PHOENIX_DATASET.noExplicitRequest} had no explicit image request; this selected dataset does not measure a platform-wide rate.</p></div>
           <div><h3>LICENCE AND SCOPE</h3><p>{PHOENIX_DATASET.licenseName}. Window: {PHOENIX_DATASET.window}. Images are not part of the deposit.</p></div>
         </div>
         <div className="pxActions">

@@ -24,22 +24,26 @@ export const PHOENIX_FOLLOW_UP = {
   published: '2026-11-10',
 } as const;
 
-/** Public research dataset of Grok image interactions, deposited on Zenodo (v1.0). */
+/** Public research dataset of Grok image interactions, deposited on Zenodo. */
 export const PHOENIX_DATASET = {
   title: 'Phoenix Experiment — Grok image interactions dataset',
   /* Concept DOI: cite this; it always resolves to the latest version. */
   doi: 'https://doi.org/10.5281/zenodo.24209866',
-  versionDoi: 'https://doi.org/10.5281/zenodo.24209867',
+  versionDoi: 'https://doi.org/10.5281/zenodo.24497343',
+  version: 'v1.1.2',
+  versionPublished: '2026-11-24',
   zenodo: 'https://doi.org/10.5281/zenodo.24209866',
   github: 'https://github.com/bjbeyond81/phoenix-experiment-dataset',
   essay: 'https://bjbeyond81.github.io/phoenix-experiment-dataset/',
   essayTitle: 'The loop is the signal',
   license: 'https://creativecommons.org/licenses/by/4.0/',
   licenseName: 'CC BY 4.0',
-  temporalCoverage: '2026-08-05/2026-11-13',
-  window: '5 August–13 November 2026',
-  rows: 55,
-  imageReplies: 51,
+  temporalCoverage: '2026-08-05/2026-11-14',
+  window: '5 August–14 November 2026',
+  rows: 56,
+  inWindowRows: 54,
+  imageReplies: 52,
+  noExplicitRequest: 51,
   unrequestedShare: '94%',
   published: '2026-11-14',
 } as const;
