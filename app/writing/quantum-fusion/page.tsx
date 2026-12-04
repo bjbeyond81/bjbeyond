@@ -83,6 +83,8 @@ export default function QuantumFusionPage() {
             <p>BJ Beyond is an independent writer in Verona, Italy, exploring art, AI, authorship and human judgment through essays and public experiments.</p>
             <p>His work connects contemporary art, authorship and technology. Who gives an image meaning? What makes a work worth remembering? And when a machine supplies an answer, how do we decide whether to trust it?</p>
             <p className="text-paper">One step beyond. Always human.</p>
+            <p className="text-paper">“The biggest lie of the AI era? Believing that anyone who knows how to hit ‘enter’ will become an author, a designer, or a thinker.”</p>
+            <p className="text-meta text-mist-400">From <a href="https://hackernoon.com/pressing-enter-doesnt-make-you-a-creator" target="_blank" rel="noopener noreferrer" className="text-amber-400 underline underline-offset-4">Pressing Enter Doesn’t Make You a Creator</a>.</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-6">
             <ArrowLink href="/about/">About BJ Beyond</ArrowLink>

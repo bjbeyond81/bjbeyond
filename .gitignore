@@ -29,3 +29,7 @@ yarn-error.log*
 !.dev.vars.example
 .env*
 !.env.example
+# Skipper — machine-local artifacts (hook scratch + derived index), never commit
+.claude/.skipper-*
+.skipper/*
+!.skipper/receipts/
