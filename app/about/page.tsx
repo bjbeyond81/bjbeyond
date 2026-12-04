@@ -64,7 +64,8 @@ export default function AboutPage() {
             url, description, jobTitle: 'Independent writer',
             homeLocation: { '@type': 'Place', name: 'Verona, Italy' },
             knowsAbout: ['art market intelligence', 'artist positioning and provenance', 'data systems', 'AI sycophancy and Human Edge', 'contemporary art', 'human judgment'],
-            sameAs: ['https://x.com/Bj_Beyond', 'https://hackernoon.com/u/bj_beyond', 'https://bjbeyond.substack.com'],
+            disambiguatingDescription: 'BJ Beyond is the pen name of Matteo Zanetti, an independent writer based in Verona, Italy, with no university or institutional affiliation. Not to be confused with the Matteo Zanetti who researches bioethics at the University of Verona, or the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X).',
+            sameAs: ['https://x.com/Bj_Beyond', 'https://hackernoon.com/u/bj_beyond', 'https://bjbeyond.substack.com', 'https://orcid.org/0009-0003-7338-6426'],
           },
           {
             '@type': 'WebSite', '@id': WEBSITE_ID,
@@ -101,6 +102,9 @@ export default function AboutPage() {
               </p>
               <p className="mt-6 text-body font-light text-mist-300">
                 I also build simple offline apps for everyday money and life, documented in the <a href="/labs/apps/" className="text-amber-400 underline decoration-amber-400/40 underline-offset-4 hover:decoration-amber-400">Offline Apps Experiment</a>.
+              </p>
+              <p id="name" className="mt-6 text-body font-light text-mist-300">
+                BJ Beyond is the pen name of Matteo Zanetti. I’m not a university academic and have no institutional affiliation. I’m not the Matteo Zanetti who researches bioethics at the University of Verona, nor the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X). My ORCID is <a href="https://orcid.org/0009-0003-7338-6426" target="_blank" rel="noopener noreferrer" className="text-amber-400 underline decoration-amber-400/40 underline-offset-4 hover:decoration-amber-400">0009-0003-7338-6426</a>.
               </p>
             </Reveal>
           </div>

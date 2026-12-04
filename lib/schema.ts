@@ -132,6 +132,8 @@ export function siteSchema() {
         url: absoluteUrl('/about/'),
         jobTitle: 'Independent writer',
         description: ENTITY_DESCRIPTION,
+        disambiguatingDescription:
+          'BJ Beyond is the pen name of Matteo Zanetti, an independent writer based in Verona, Italy, with no university or institutional affiliation. Not to be confused with the Matteo Zanetti who researches bioethics at the University of Verona, or the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X).',
         worksFor: { '@id': ORGANISATION_ID },
         homeLocation: {
           '@type': 'Place',
@@ -143,6 +145,7 @@ export function siteSchema() {
           'https://bjbeyond.substack.com',
           AMAZON_AUTHOR_URL,
           JOURNAL_URL,
+          'https://orcid.org/0009-0003-7338-6426',
         ],
       },
       {
