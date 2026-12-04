@@ -74,6 +74,7 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: DETECTOR_FOLLOWUP_PAGE.path, title: DETECTOR_FOLLOWUP_PAGE.headline, description: DETECTOR_FOLLOWUP_PAGE.description, priority: 0.8, changeFrequency: 'monthly' },
   { path: DETECTOR_FOOLED_PAGE.path, title: DETECTOR_FOOLED_PAGE.headline, description: DETECTOR_FOOLED_PAGE.description, priority: 0.8, changeFrequency: 'monthly' },
   { path: DETECTOR_IT_PAGE.path, title: DETECTOR_IT_PAGE.headline, description: DETECTOR_IT_PAGE.description, priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/writing/quantum-fusion/', title: 'Writing with Quantum Fusion — A HackerNoon Collaboration', description: 'The writing collaboration between BJ Beyond and Quantum Fusion on HackerNoon, starting with a co-authored article on AI and two claimed mathematical proofs.', priority: 0.7, changeFrequency: 'monthly' },
   { path: KOUNELLIS.path, title: KOUNELLIS.seoTitle, description: KOUNELLIS.description, priority: 0.7, changeFrequency: 'yearly' },
   { path: GLOSSARY.path, title: GLOSSARY.title, description: GLOSSARY.description, priority: 0.7, changeFrequency: 'monthly' },
   { path: '/about/', label: 'ABOUT', title: 'About — Independent Writer on Art, AI & Judgment', description: 'BJ Beyond is an independent writer in Verona, Italy, exploring art, AI, authorship and human judgment through essays and public experiments.', priority: 0.8, changeFrequency: 'monthly' },

@@ -100,6 +100,12 @@ export default function WritingPage() {
           <p className="mt-4 max-w-3xl text-body font-light text-mist-300">A citable research dataset of the Grok image interactions (<em>{PHOENIX_DATASET.title}</em>, {PHOENIX_DATASET.licenseName}) is on Zenodo. It covers {PHOENIX_DATASET.window} and does not include the images themselves, because of rights limits on redistributing X and Grok media.</p>
           <div className="mt-8 flex flex-wrap gap-6"><ArrowLink href={PHOENIX.article} external>Read the article on HackerNoon</ArrowLink><ArrowLink href={PHOENIX_FOLLOW_UP.article} external>Read the follow-up on HackerNoon</ArrowLink><ArrowLink href="/phoenix-experiment/">Explore the companion record</ArrowLink><ArrowLink href={PHOENIX_DATASET.doi} external>Cite the dataset</ArrowLink><ArrowLink href="/phoenix-experiment/#dataset">Dataset details in the Evidence Room</ArrowLink></div>
         </Reveal>
+        <Reveal className="mb-14 border-b border-rule pb-10">
+          <p className="u-label text-amber-400">WRITING COLLABORATION / HACKERNOON</p>
+          <h2 className="mt-5 text-title font-extralight text-paper">Writing with Quantum Fusion</h2>
+          <p className="mt-5 max-w-3xl text-body font-light text-mist-300">Work published on HackerNoon under a shared byline.</p>
+          <div className="mt-6"><ArrowLink href="/writing/quantum-fusion/">See the collaboration</ArrowLink></div>
+        </Reveal>
         <p className="u-label mb-5 text-amber-400">TECHNOLOGY & AI / HACKERNOON</p>
         <RevealGroup>
           <div className="border-t border-rule">

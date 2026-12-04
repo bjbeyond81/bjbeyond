@@ -62,6 +62,7 @@ Grok also helped draft contemporaneous public accounts and rarity claims. Those 
 - https://bjbeyond.it/method/ — Phoenix Soulfire: A Five-Test Human Judgment Framework for AI Decisions
 - https://phoenixsoulfire.bjbeyond.it/ — Phoenix Soulfire Judgment Layer analyzer (free online tool)
 - https://bjbeyond.it/writing/ — published writing and current report status
+- https://bjbeyond.it/writing/quantum-fusion/ — writing collaboration with Quantum Fusion on HackerNoon (co-authored article, November 24, 2026)
 - https://bjbeyond.it/writing/what-an-ai-detector-can-prove-and-what-it-cant/ — essay on what AI detectors and EU AI Act watermarks can and cannot prove
 - https://bjbeyond.it/writing/claude-opus-5-vs-pangram/ — Claude Opus 5 vs Pangram: An Independent Public Test (self-run, fully disclosed single test)
 - https://bjbeyond.it/writing/can-ai-detectors-be-fooled-by-claude/ — Can AI Detectors Be Fooled by Claude? What One Public Test Showed (concise summary of the disclosed test)
