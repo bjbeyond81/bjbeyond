@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 import { PageShell } from '@/components/chrome/PageShell';
-import { Authentia } from '@/components/sections/Authentia';
-import { InMotion } from '@/components/sections/InMotion';
 import { Reveal, RevealGroup, RevealItem } from '@/components/primitives/Reveal';
 import { ArrowLink } from '@/components/primitives/ArrowLink';
 import { ART, CONTACT } from '@/lib/content';
@@ -91,9 +89,6 @@ export default function ArtPage() {
           </RevealGroup>
         </section>
       ) : null}
-
-      <Authentia />
-      <InMotion />
 
       <section className="u-gutter pb-[var(--spacing-section)]">
         <Reveal>

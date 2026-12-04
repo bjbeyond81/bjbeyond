@@ -66,7 +66,7 @@ components/
   chrome/       nav, intro, cursor, scroll sync, logo, page shell,
                 consent banner, analytics
   primitives/   reveal, magnetic, arrow link, rail
-  sections/     hero, about, method, authentia, in-motion,
+  sections/     hero, about, method,
                 labs, work, intelligence, contact, footer
 lib/
   content.ts    ALL copy — single source of truth

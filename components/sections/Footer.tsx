@@ -1,6 +1,5 @@
 import { Logo } from '@/components/chrome/Logo';
-import { ArrowOutward, EXTERNAL, NewTabHint } from '@/components/primitives/External';
-import { AUTHENTIA_LOGO, largest, srcSet } from '@/lib/media';
+import { EXTERNAL } from '@/components/primitives/External';
 import { ConsentToggle } from '@/components/chrome/Consent';
 import { FOOTER, SITE, SOCIAL } from '@/lib/content';
 
@@ -98,36 +97,6 @@ export function Footer() {
             </span>
             <p className="u-label text-mist-400">{SITE.domain}</p>
           </div>
-        </div>
-
-        {/* Build credit. The wordmark is used unmodified — no recolouring, no
-            filter; the gold is theirs, not the site's amber. */}
-        <div className="mt-8 flex items-center justify-center border-t border-rule pt-8">
-          <a
-            href={FOOTER.credit.href}
-            {...EXTERNAL}
-            className="group inline-flex min-h-11 flex-wrap items-center justify-center gap-x-4 gap-y-2 text-mist-400 transition-colors duration-200 hover:text-mist-200"
-          >
-            <span className="u-label">{FOOTER.credit.prefix}</span>
-
-            <img
-              src={largest(AUTHENTIA_LOGO.src, AUTHENTIA_LOGO.widths)}
-              srcSet={srcSet(AUTHENTIA_LOGO.src, AUTHENTIA_LOGO.widths)}
-              sizes="132px"
-              width={AUTHENTIA_LOGO.width}
-              height={AUTHENTIA_LOGO.height}
-              alt={AUTHENTIA_LOGO.alt}
-              loading="lazy"
-              decoding="async"
-              className="h-auto w-[132px] opacity-90 transition-opacity duration-200 group-hover:opacity-100"
-            />
-
-            <ArrowOutward
-              size={12}
-              className="transition-transform duration-300 ease-[var(--ease-expo)] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
-            />
-            <NewTabHint />
-          </a>
         </div>
       </div>
     </footer>

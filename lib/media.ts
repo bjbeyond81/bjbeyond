@@ -162,7 +162,7 @@ export const MEDIA = {
   ],
 
   /**
-   * Phoenix and Frequency now carry their own art; Authentia does not yet.
+   * Phoenix and Frequency now carry their own art.
    *
    * The two supplied are 16:9 atmospheres with no type on them, which is why
    * they are baked whole and framed by the caller's `object-cover` rather than
@@ -178,10 +178,6 @@ export const MEDIA = {
    * Which is why X is centred and only Y is tuned below. The same second
    * consumer is why the widths run to 1920: /labs/ draws these at 45vw.
    *
-   * Authentia stays procedural: authentication is not a thing the architecture
-   * photography depicts, and there is no purpose-shot plate for it yet. Give it
-   * one by dropping `authentia.png` into `media-src/labs/` and turning `src` on
-   * — nothing else changes.
    */
   labs: {
     phoenix: slot({
@@ -209,68 +205,6 @@ export const MEDIA = {
       height: 1080,
       atmosphere: 'signal',
       warmth: 0.2,
-    }),
-    authentia: slot({
-      id: 'lab-authentia',
-      src: null,
-      widths: [],
-      alt: 'Raking light across a painted surface',
-      focal: '50% 50%',
-      width: 1200,
-      height: 800,
-      atmosphere: 'texture',
-      warmth: 0.8,
-    }),
-  },
-
-  /**
-   * Reel covers for IN MOTION — the plates that fill the drawn phone screens.
-   * Keys match `IN_MOTION.reels[].mediaKey` in lib/content.ts.
-   *
-   * 9:19.5, matching the phone frame rather than a video's 9:16, so the
-   * component never crops these a second time. The sources arrive at three
-   * different ratios and `scripts/build-media.mjs` pads rather than crops them
-   * to that frame — see the note there for why cropping a designed cover is not
-   * an option.
-   *
-   * To add a fourth: drop the still into `media-src/reels/` named after its key
-   * (`reel-04.png`), run `npm run media`, and copy one of these entries.
-   * `src: null` is still valid and falls back to a procedural plate, so a reel
-   * can go live before its cover exists.
-   */
-  reels: {
-    'reel-01': slot({
-      id: 'reel-01',
-      src: '/media/reels/reel-01',
-      widths: [540, 810],
-      alt: 'Bruno Donzelli before a large painted canvas — “la mia Pittura Ironica”',
-      focal: '50% 50%',
-      width: 1080,
-      height: 2340,
-      atmosphere: 'portrait',
-      warmth: 0.75,
-    }),
-    'reel-02': slot({
-      id: 'reel-02',
-      src: '/media/reels/reel-02',
-      widths: [540, 810],
-      alt: 'Fabio Campagna at his studio bench — “il mio processo creativo”',
-      focal: '50% 50%',
-      width: 1080,
-      height: 2340,
-      atmosphere: 'texture',
-      warmth: 0.85,
-    }),
-    'reel-03': slot({
-      id: 'reel-03',
-      src: '/media/reels/reel-03',
-      widths: [540, 810],
-      alt: 'Federico Ciacci in his studio — “il labirinto”',
-      focal: '50% 50%',
-      width: 1080,
-      height: 2340,
-      atmosphere: 'portrait',
-      warmth: 0.5,
     }),
   },
 
@@ -344,34 +278,6 @@ export const LOGO = {
   width: 2091,
   height: 1754,
   alt: 'BJ Beyond',
-} as const;
-
-/**
- * Authentia Arte has two marks and they are NOT interchangeable.
- *
- * Wordmark: "Authentia" on one line, aspect 5.26. Small use only — the footer
- * credit, where a two-line lockup would be illegible at 25px tall.
- */
-export const AUTHENTIA_LOGO = {
-  src: '/media/authentia',
-  widths: [256, 512],
-  width: 2553,
-  height: 485,
-  alt: 'Authentia Arte',
-} as const;
-
-/**
- * Lockup: "Authentia" with "Arte ©" beneath, aspect 3.43. Large use — the
- * featured section's heading, where the full brand name has to be present.
- *
- * Both are supplied artwork, used unmodified: no recolouring, no filters.
- */
-export const AUTHENTIA_LOCKUP = {
-  src: '/media/authentia-lockup',
-  widths: [320, 640, 960],
-  width: 1226,
-  height: 357,
-  alt: 'Authentia Arte',
 } as const;
 
 /** Builds a `srcset` string from a slot's available widths. */

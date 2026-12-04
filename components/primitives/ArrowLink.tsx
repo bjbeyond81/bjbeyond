@@ -18,7 +18,7 @@ interface ArrowLinkProps {
   /**
    * Adds `target="_blank"` + `rel="noopener noreferrer"`. It does NOT swap in
    * the outbound glyph or the new-tab hint — for a fully marked external link
-   * use ArrowOutward + NewTabHint from primitives/External, as Authentia and
+   * use ArrowOutward + NewTabHint from primitives/External, as other blocks and
    * Footer do. No call site currently passes this.
    */
   external?: boolean;

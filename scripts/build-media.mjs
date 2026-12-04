@@ -182,168 +182,14 @@ async function buildLogo() {
   report(png);
 }
 
-/* Two assets, not interchangeable: `authentia.svg` is the wordmark alone (one
-   line, aspect 5.26, used small in the footer credit); `authentia-lockup.png`
-   is the full lockup with "Arte ©" beneath (aspect 3.43, used large as the
-   section heading). Using the wordmark as the heading drops half the name. */
-async function buildAuthentiaMark(sourceName, outName, widths) {
-  const source = join(SRC, sourceName);
-  if (!existsSync(source)) {
-    console.warn(`skip ${outName} — media-src/${sourceName} not found`);
-    return;
-  }
-
-  const trimmed = await sharp(source, { density: 150, limitInputPixels: false })
-    .trim({ threshold: 1 })
-    .png()
-    .toBuffer();
-
-  const meta = await sharp(trimmed).metadata();
-  console.log(
-    `  ${outName} intrinsic ${meta.width}x${meta.height} (ratio ${(meta.width / meta.height).toFixed(2)})`,
-  );
-
-  for (const w of widths) {
-    const file = join(OUT, `${outName}-${w}.webp`);
-    await sharp(trimmed)
-      .resize({ width: w, withoutEnlargement: true })
-      .webp({ quality: Q.mark, effort: 6, alphaQuality: 100 })
-      .toFile(file);
-    report(file);
-  }
-}
-
-/**
- * Reel covers for IN MOTION.
- *
- * Unlike everything above, these are not crops of a known sheet — they are
- * ordinary stills dropped into a folder — so the loop is driven by what is on
- * disk rather than by a table: every image in `media-src/reels/` becomes
- * `public/media/reels/<name>-{540,810}.webp`. Name each file after its key in
- * `MEDIA.reels` (`reel-01.jpg`) and the manifest needs no edit beyond turning
- * `src` on.
- *
- * A silent no-op when the folder is absent: the section renders procedural
- * plates until real covers land, so it is complete either way.
- *
- * NEVER CROPPED — the one decision worth defending here. These covers are
- * designed compositions: the artist's name, the pull-quote and the Authentia
- * mark all sit close to an edge. The three supplied arrive at three different
- * ratios (0.666, 0.563, 0.461), so a crop to a common frame is not a trim, it is
- * an amputation — a centre crop takes 15% off each side of the 2:3 poster, which
- * is exactly where the quotation mark and the first letter of every line live,
- * and 7.5% off the bottom of the tallest, where "Arte®" sits.
- *
- * So each cover is fitted WHOLE inside the frame. What fills the rest is not
- * flat ink: it is the same image, cropped to fill, blurred and pushed back, with
- * the intact cover composited on top. The treatment every video app uses for a
- * clip that does not match the screen, and for the same reason — a flat pad
- * measured 70% / 85% / 100% of the frame across these three, which side by side
- * reads as one phone being broken rather than as three covers being different
- * shapes. A blurred ground makes all three read full-bleed while nothing is cut.
- *
- * It costs nothing at runtime: this is one file, baked here, and a cover already
- * shot at 9:19.5 covers its own ground completely so the blur never shows.
- *
- * 9:19.5 and not 9:16, because the frame these fill is a phone body, not a video
- * — matching it here means the component crops nothing a second time.
- */
-const REEL = { widths: [540, 810], ratio: 9 / 19.5 };
-
-async function buildReels() {
-  const dir = join(SRC, 'reels');
-  if (!existsSync(dir)) {
-    console.warn('skip reels — media-src/reels/ not found (covers stay procedural)');
-    return;
-  }
-
-  const files = readdirSync(dir).filter((name) => /\.(jpe?g|png|webp)$/i.test(name));
-  if (files.length === 0) {
-    console.warn('skip reels — media-src/reels/ is empty');
-    return;
-  }
-
-  const out = join(OUT, 'reels');
-  mkdirSync(out, { recursive: true });
-
-  const widest = REEL.widths[REEL.widths.length - 1];
-
-  for (const file of files) {
-    const name = file.replace(/\.[^.]+$/, '');
-    const source = join(dir, file);
-
-    /* No `withoutEnlargement` below, deliberately: with `fit: 'contain'` that
-       flag shrinks the CANVAS rather than the image, and a cover that came out
-       at some other ratio would letterbox a second time in the frame. The
-       canvas has to stay exact, so an undersized source is upscaled — and said
-       out loud here, since soft type on a cover is worth a re-export. */
-    const { width = 0, height = 0 } = await sharp(source).metadata();
-    if (width < widest) {
-      console.warn(
-        `  ! ${file} is ${width}px wide — upscaled to ${widest}px. Re-export larger if it looks soft.`,
-      );
-    }
-    console.log(
-      `  ${file} ${width}x${height} (ratio ${(width / height).toFixed(3)}, frame ${REEL.ratio.toFixed(3)})`,
-    );
-
-    for (const w of REEL.widths) {
-      const h = Math.round(w / REEL.ratio);
-
-      /* The ground: the same cover, cropped to fill, blurred and dimmed. Sigma
-         scales with the output or the 540 variant would read sharper than the
-         810 one at the same displayed size. */
-      const ground = await sharp(source)
-        .resize({ width: w, height: h, fit: 'cover', position: 'centre' })
-        .blur(w / 45)
-        .modulate({ brightness: 0.5, saturation: 0.65 })
-        .toBuffer();
-
-      /* The cover itself, whole, on a transparent field. PNG is not incidental:
-         `toBuffer` keeps the input's format, and a JPEG source would drop the
-         alpha and composite its bands as solid black. */
-      const plate = await sharp(source)
-        .resize({
-          width: w,
-          height: h,
-          fit: 'contain',
-          background: { r: 0, g: 0, b: 0, alpha: 0 },
-        })
-        .png()
-        .toBuffer();
-
-      const dest = join(out, `${name}-${w}.webp`);
-      await sharp(ground)
-        .composite([{ input: plate }])
-        .webp({ quality: Q.scene, effort: 6 })
-        .toFile(dest);
-      report(dest);
-    }
-  }
-}
-
 /**
  * Folder-driven plates: the Labs covers and the event posters.
  *
  * Every image in `media-src/<folder>/` becomes
  * `public/media/<folder>/<name>-<width>.webp`, named after its key in the
- * matching object in lib/media.ts. Two callers today, and the loop is the same
- * for both, so it is one function taking the folder and the widths rather than
- * a third near-copy of the reels loop below.
+ * matching object in lib/media.ts. The folder and the widths are parameters.
  *
- * NOT fitted onto a blurred ground, and that is the one difference from the
- * reels worth stating. Those are designed covers — type and a mark sitting near
- * the edges — so a crop amputates them. Everything routed through here is
- * either a plate with no type on it at all (the two Labs covers, subject dead
- * centre) or is drawn whole and uncropped by its component (the poster), so the
- * framing is left to CSS: `focal` in lib/media.ts is what steers it.
- *
- * Baked at the source ratio rather than pre-cropped to a card, because a card
- * is rarely one ratio — the Labs frame is 1.833 wide at `sm` and 2.286 at `lg`,
- * so pre-cropping to either would simply be cropped again at the other.
- *
- * A silent no-op when the folder is absent: the sections fall back to
- * procedural plates, so the site is complete either way.
+ * Not cropped here: framing is left to CSS (`focal` in lib/media.ts).
  */
 async function buildPlates(folder, widths) {
   const dir = join(SRC, folder);
@@ -524,9 +370,6 @@ console.log('building media…');
 await buildPanels();
 await buildPortrait();
 await buildLogo();
-await buildAuthentiaMark('authentia.svg', 'authentia', [256, 512]);
-await buildAuthentiaMark('authentia-lockup.png', 'authentia-lockup', [320, 640, 960]);
-await buildReels();
 /* The Labs plates have two consumers at very different sizes: the homepage
    card draws 256px, but /labs/ draws them at 45vw — 864px on a 1440 screen,
    and twice that on a retina one. Stopping at 768 made the larger of the two

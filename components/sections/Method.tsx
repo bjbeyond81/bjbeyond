@@ -78,7 +78,7 @@ export function Method() {
             </Reveal>
 
             {/* Primary first, then the secondary route — the same order
-                Authentia uses. `items-start` so the amber field hugs its label
+                other blocks use. `items-start` so the amber field hugs its label
                 instead of stretching to the column. */}
             <Reveal delay={0.3} className="mt-8 flex flex-col items-start gap-5">
               <ButtonLink href={METHOD.primary.href} external>

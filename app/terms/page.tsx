@@ -15,7 +15,7 @@ const sections = [
   ['Use of the site', 'The site and its public tools are provided for information, research, experimentation and editorial enquiry. Do not use them unlawfully, to interfere with the service, or to misrepresent their outputs as verified facts.'],
   ['No professional guarantee', 'Art-market, data and AI materials are analytical and informational. They do not create a fiduciary, legal, financial, medical or investment relationship.'],
   ['AI and tool outputs', 'Automated outputs can be incomplete, wrong or context-sensitive. Human review remains required before any consequential decision.'],
-  ['Third-party services', 'Some tools or links use third-party services such as Anthropic, Groq, HackerNoon, X or Authentia. Their own terms and privacy rules apply when you use those services.'],
+  ['Third-party services', 'Some tools or links use third-party services such as Anthropic, Groq, HackerNoon or X. Their own terms and privacy rules apply when you use those services.'],
   ['Intellectual property', 'Original BJ Beyond text, design, methods and site materials remain protected by applicable intellectual-property law unless a page explicitly states otherwise. Quotation and citation are welcome when attribution and context are preserved.'],
   ['Availability', 'The site may change, move, suspend or remove experimental tools without notice. No uninterrupted availability is promised.'],
   ['Governing law', 'These terms are governed by Italian law. Where a choice of court is permitted, the courts of Verona have jurisdiction. Mandatory consumer-protection rules are not affected.'],

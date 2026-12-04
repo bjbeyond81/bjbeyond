@@ -175,7 +175,7 @@ export function Writing() {
  * story is #1C6854, a dark green that on this page's #050505 would be a smudge.
  * And the site has exactly one accent; a green wordmark would be the only green
  * on it. Form is preserved, colour follows the page, which is the same bargain
- * the X mark strikes. The Authentia lockup keeps its gold because that is a
+ * the X mark strikes. A third-party lockup keeps its colour because that is a
  * partner's supplied artwork used as artwork; this is a masthead used as a
  * citation.
  *

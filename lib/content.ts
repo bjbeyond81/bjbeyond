@@ -108,7 +108,7 @@ export function postDate(iso: string): string {
  * The voice given the room to finish the argument. Reading order is the reason it is here rather than on /art/ — the
  * pieces are about AI and the platforms, not about art.
  *
- * OUTSIDE THE 01–07 NUMBERING, like Authentia and In Motion. Not for their
+ * OUTSIDE THE 01–07 NUMBERING, like other off-sequence sections. Not for their
  * reason — this writing IS the owner's own — but for the other one stated on
  * ART: the numbers are the chapters of the homepage narrative, and inserting an
  * eighth would renumber five headings a visitor has already seen.
@@ -413,7 +413,7 @@ export const METHOD = {
   description:
     'Phoenix Soulfire is the five-test judgment layer: five tests before a text, a work, or a plan is trusted. The analyzer at /judgment/ is a separate tool.',
   cta: 'READ THE FIVE TESTS',
-  /* The public tool lives on the subdomain. Same shape as AUTHENTIA.primary. */
+  /* The public tool lives on the subdomain. */
   primary: { label: 'TRY THE ANALYZER', href: 'https://bjbeyond.it/judgment/' },
   statement:
     'This page is the Phoenix Soulfire method. Phoenix Simulator, Judgment Analyzer, and Frequency Studio are tools. They are not the method.',
@@ -455,98 +455,6 @@ export const METHOD = {
       terms: ['Sustainability', 'Influence', 'Enduring Value'],
       description: 'What remains after the feed moves.',
       fail: 'Fail: built to be posted, not to last.',
-    },
-  ],
-} as const;
-
-/**
- * Featured project. Deliberately outside the 01–06 numbering: it is a
- * recommendation, not one of BJ Beyond's own chapters. Every factual claim
- * below comes from verify.authentia.it — do not embellish.
- */
-export const AUTHENTIA = {
-  eyebrow: 'RECOMMENDED PROJECT',
-  title: ['AUTHENTIA', 'ARTE'],
-  standfirst: 'Digital documentation of authorship, declared by the author.',
-  description:
-    'A certification platform that makes what a work carries with it verifiable. Each piece receives a SHA-256 cryptographic fingerprint and an NFC chip, creating a record of declared authorship that can be checked by anyone.',
-  points: [
-    'SHA-256 cryptographic fingerprint',
-    'NFC chip integration',
-    'Verifiable record of declared authorship',
-  ],
-  primary: { label: 'VERIFY A WORK', href: 'https://verify.authentia.it/' },
-  secondary: { label: 'AUTHENTIA.IT', href: 'https://verify.authentia.it/' },
-} as const;
-
-/**
- * IN MOTION — companion to the section above, and outside the 01–07 numbering
- * for exactly the reason Authentia is: this is Authentia Arte's channel, not
- * BJ Beyond's. The numbers belong to the owner's own chapters, and lending one
- * to someone else's Instagram would quietly break the rule that makes the
- * sequence mean anything.
- *
- * Each frame is a cover plate inside a drawn phone; pressing it opens the reel
- * on Instagram. No video is hosted, embedded or autoplayed here: a third-party
- * embed script reflows after paint, ignores this palette and sets cookies the
- * cookie policy would then have to declare.
- *
- * Three to five frames is the working range: fewer reads as an accident, more
- * overflows the lineup.
- *
- * `quote` is the pull-quote printed on the cover itself, repeated as type under
- * the frame — at 184px wide the words on the plate are decorative, and the line
- * beneath is the one anyone can actually read. It is Italian on an English
- * page, hence `lang` on the element that renders it.
- */
-export const IN_MOTION = {
-  eyebrow: 'FROM AUTHENTIA ARTE',
-  title: ['IN', 'MOTION'],
-  standfirst: 'Selected reels from the Authentia Arte channel.',
-  description:
-    'Artists, works, and the certification process — as it happens, in their own frames.',
-  /*
-    Supplied by the owner. It was worth waiting for: the handle is linked
-    nowhere on authentia.it, and Instagram handles are squatted routinely, so a
-    guess would have sent readers to a stranger under Authentia's name.
-
-    Lowercased in the URL — Instagram resolves either case — while `handle`
-    keeps the capitalisation the account is actually written with.
-  */
-  handle: '@Authentia_Arte',
-  profile: 'https://www.instagram.com/authentia_arte/',
-  cta: 'VIEW THE CHANNEL',
-  /** Per-frame action, spoken to screen readers rather than drawn on the card. */
-  action: 'WATCH ON INSTAGRAM',
-  /*
-    Permalinks supplied by the owner, each paired with its cover by hand.
-
-    Stored stripped of the `?utm_source=ig_web_copy_link&igsh=…` that Instagram
-    appends when you copy a link: that query is share-attribution telemetry, it
-    identifies the copying session, and none of it is needed to reach the reel.
-    Strip it from any URL added here.
-  */
-  reels: [
-    {
-      id: '01',
-      title: 'Bruno Donzelli',
-      quote: 'la mia Pittura Ironica',
-      mediaKey: 'reel-01',
-      href: 'https://www.instagram.com/reel/DaQCEdlM8rn/',
-    },
-    {
-      id: '02',
-      title: 'Fabio Campagna',
-      quote: 'il mio processo creativo',
-      mediaKey: 'reel-02',
-      href: 'https://www.instagram.com/reel/DY68Q9NMdHd/',
-    },
-    {
-      id: '03',
-      title: 'Federico Ciacci',
-      quote: 'il labirinto',
-      mediaKey: 'reel-03',
-      href: 'https://www.instagram.com/reel/DX4ONpcM5Fv/',
     },
   ],
 } as const;
@@ -686,13 +594,8 @@ export type IntelligenceFilterId = keyof typeof INTELLIGENCE.series;
  * It has no index number. The 01–07 sequence belongs to the chapters of the
  * homepage narrative, and quietly renumbering seven sections to insert an
  * eighth would break every heading a visitor has already seen. Same reasoning
- * that keeps Authentia and In Motion outside the sequence.
+ * that applies to any off-sequence section.
  *
- * AUTHENTIA AND IN MOTION APPEAR HERE, and still appear on the homepage. They
- * are the same two blocks in both places on purpose: on the homepage they are a
- * beat in a narrative, here they are the subject. Moving them off the homepage
- * is a design decision about that narrative, not a consequence of building this
- * page, so it has not been made unasked.
  */
 export const ART = {
   label: ['ON', 'ART'],
@@ -829,9 +732,7 @@ export const FAQ = {
 
 export const SOCIAL = [
   { label: 'X', href: 'https://x.com/Bj_Beyond' },
-  /* The owner's own art feed, and NOT the Instagram account IN_MOTION links to
-     — that one is Authentia Arte's channel. Two different accounts, on the same
-     platform, in the same document: check which one you are editing. */
+  /* The owner's own art feed. */
   { label: 'INSTAGRAM', href: 'https://www.instagram.com/bj_art_feed/' },
   { label: 'TIKTOK', href: 'https://www.tiktok.com/@bj_beyond' },
   { label: 'THREADS', href: 'https://www.threads.net/@bj_beyond' },
@@ -853,11 +754,6 @@ export const FOOTER = {
     { label: 'Terms', href: '/terms/' },
     { label: 'Disclaimer', href: '/disclaimer/' },
   ],
-  credit: {
-    prefix: 'Created by',
-    name: 'Authentia Arte',
-    href: 'https://verify.authentia.it/',
-  },
 } as const;
 
 /**

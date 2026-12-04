@@ -156,7 +156,7 @@ export function LegalPage({ doc }: { doc: LegalDocument }) {
             />
 
             {/* Flat overlay rather than opacity on the wrapper — see Contact
-                and Authentia for why the two are not equivalent. */}
+                and ButtonLink for why the two are not equivalent. */}
             <div aria-hidden="true" className="absolute inset-0 bg-ink-950/45" />
           </div>
 

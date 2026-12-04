@@ -9,14 +9,14 @@ import { ArrowOutward, EXTERNAL, NewTabHint } from './External';
  *
  * Deliberately the loudest object in a design otherwise built from hairlines
  * and small caps, which is why there is at most one per screen — a second would
- * stop either reading as primary. Authentia has one, Method has one.
+ * stop either reading as primary. Method has one.
  *
  * The fill is safe as a text surface rather than merely dark-on-light by luck:
  * amber-400 against ink-950 measures 12.14:1, and contrast is symmetric, so
  * ink-950 on amber clears AAA the same way round. See the palette note in
  * globals.css.
  *
- * Extracted from Authentia when Method needed the same treatment. A second
+ * Extracted when Method needed the same treatment. A second
  * hand-rolled copy would have put one design decision under two owners, which
  * is how the two sides drift apart.
  */
