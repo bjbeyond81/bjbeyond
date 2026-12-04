@@ -48,9 +48,10 @@ export default function QuantumFusionPage() {
       schema={SCHEMA}
     >
       <section className="u-gutter pb-[var(--spacing-section)]">
-        <Reveal className="max-w-3xl">
+        <div className="grid grid-cols-1 gap-y-14 md:grid-cols-2 md:gap-x-10">
+        <Reveal>
           <p className="u-label text-amber-400">AUTHOR PROFILE / HACKERNOON</p>
-          <img src="/collab/quantum-fusion.webp" alt="Quantum Fusion’s HackerNoon profile picture" width={160} height={160} loading="lazy" className="mt-6 h-40 w-40" />
+          <img src="/collab/quantum-fusion-2026.webp" alt="Portrait of Quantum Fusion" width={160} height={160} loading="lazy" className="mt-6 h-40 w-40 rounded-full" />
           <h2 className="mt-5 text-title font-extralight text-paper">Quantum Fusion</h2>
           <p className="u-label mt-3 text-mist-500">@hck3remmyp3ncil</p>
           <p className="mt-5 text-body font-light text-mist-200">Emmy Pencil · Founder &amp; CEO, Gugu Robotics</p>
@@ -71,6 +72,24 @@ export default function QuantumFusionPage() {
             <ArrowLink href={PROFILE} external>View the profile on HackerNoon</ArrowLink>
           </div>
         </Reveal>
+
+        <Reveal delay={0.1}>
+          <p className="u-label text-amber-400">AUTHOR PROFILE / BJ BEYOND</p>
+          <img src="/collab/bj-beyond.webp" alt="Portrait of BJ Beyond" width={160} height={160} loading="lazy" className="mt-6 h-40 w-40 rounded-full" />
+          <h2 className="mt-5 text-title font-extralight text-paper">BJ Beyond</h2>
+          <p className="u-label mt-3 text-mist-500">@bj_beyond</p>
+          <p className="mt-5 text-body font-light text-mist-200">Independent writer · Verona, Italy</p>
+          <div className="mt-6 space-y-4 border-l border-amber-400 pl-5 text-body font-light text-mist-300">
+            <p>BJ Beyond is an independent writer in Verona, Italy, exploring art, AI, authorship and human judgment through essays and public experiments.</p>
+            <p>His work connects contemporary art, authorship and technology. Who gives an image meaning? What makes a work worth remembering? And when a machine supplies an answer, how do we decide whether to trust it?</p>
+            <p className="text-paper">One step beyond. Always human.</p>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-6">
+            <ArrowLink href="/about/">About BJ Beyond</ArrowLink>
+            <ArrowLink href="https://hackernoon.com/u/bj_beyond" external>View the profile on HackerNoon</ArrowLink>
+          </div>
+        </Reveal>
+        </div>
 
         <Reveal className="mt-14 border-y border-rule py-10">
           <p className="u-label text-amber-400">AI & MATHEMATICS / CO-AUTHORED</p>
