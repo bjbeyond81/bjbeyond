@@ -52,11 +52,14 @@ interface PageShellProps {
   schema?: object;
   /** Language of this page's content when it differs from the site's (`en`). */
   lang?: string;
+  /** Shorter masthead: less air between the logo and the eyebrow. */
+  compact?: boolean;
   children: ReactNode;
 }
 
 export function PageShell({
   lang,
+  compact,
   index,
   eyebrow,
   title,
@@ -76,7 +79,7 @@ export function PageShell({
       <Navigation />
 
       <main id="main" lang={lang} className="relative">
-        <header className="relative overflow-hidden pb-16 pt-36 sm:pb-20 sm:pt-44">
+        <header className={`relative overflow-hidden pb-16 sm:pb-20 ${compact ? 'pt-28 sm:pt-36' : 'pt-36 sm:pt-44'}`}>
           <div className="absolute inset-0 z-0">
             <Atmosphere
               media={media}

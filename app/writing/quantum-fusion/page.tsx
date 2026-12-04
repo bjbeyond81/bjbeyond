@@ -46,8 +46,9 @@ export default function QuantumFusionPage() {
       standfirst="A shared byline on HackerNoon: Quantum Fusion and BJ Beyond."
       media={MEDIA.method[4]}
       schema={SCHEMA}
+      compact
     >
-      <section className="u-gutter pb-[var(--spacing-section)]">
+      <section className="u-gutter pt-12 pb-[var(--spacing-section)] sm:pt-16">
         <div className="grid grid-cols-1 gap-y-14 md:grid-cols-2 md:gap-x-10">
         <Reveal>
           <p className="u-label text-amber-400">AUTHOR PROFILE / HACKERNOON</p>
