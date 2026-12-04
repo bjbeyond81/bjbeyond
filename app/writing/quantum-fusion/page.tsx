@@ -31,7 +31,7 @@ const SCHEMA = {
     headline: ARTICLE.title,
     datePublished: ARTICLE.published,
     author: [
-      { '@type': 'Person', name: 'Quantum Fusion', url: PROFILE },
+      { '@type': 'Person', name: 'Quantum Fusion', alternateName: ['Emmy Pencil', 'MECH Pencil', 'Emmy'], url: PROFILE, sameAs: ['https://emmypencil.one/'] },
       { '@type': 'Person', '@id': PERSON_ID, name: 'BJ Beyond', url: absoluteUrl('/') },
     ],
     publisher: { '@type': 'Organization', name: 'HackerNoon', url: 'https://hackernoon.com/' },
@@ -53,11 +53,20 @@ export default function QuantumFusionPage() {
           <img src="/collab/quantum-fusion.webp" alt="Quantum Fusion’s HackerNoon profile picture" width={160} height={160} loading="lazy" className="mt-6 h-40 w-40" />
           <h2 className="mt-5 text-title font-extralight text-paper">Quantum Fusion</h2>
           <p className="u-label mt-3 text-mist-500">@hck3remmyp3ncil</p>
-          <p className="mt-5 text-body font-light text-mist-200">CEO/President at Gugu Robotics · Africa</p>
-          <blockquote className="mt-6 border-l border-amber-400 pl-5 text-body font-light text-mist-300">
-            Crypto Trader 💹 | REALTOR | Bitcoin Capitalist 🪙 | Building Africa&apos;s Super AI Robotics Company | Gugu Robotics
-          </blockquote>
-          <p className="mt-3 text-meta text-mist-400">Bio as written on the HackerNoon profile.</p>
+          <p className="mt-5 text-body font-light text-mist-200">Emmy Pencil · Founder &amp; CEO, Gugu Robotics</p>
+          <div className="mt-6 space-y-4 border-l border-amber-400 pl-5 text-body font-light text-mist-300">
+            <p>Emmy Pencil is a Nigerian-born Deep Tech Founder, robotics engineer, rocket scientist, inventor, and entrepreneur building next-generation technologies for Africa and beyond.</p>
+            <p>He is the Founder &amp; CEO of Gugu Robotics, an African deep-tech company developing AI-powered robotics, autonomous systems, drones, defense technologies, aerospace systems, and sustainable energy solutions. He is also behind ventures including Nexus Mars, focused on aerospace and space technology, and Gugu Labs, an AI-powered practical education platform designed to train the next generation of Earth engineers.</p>
+            <p>Emmy’s work sits at the intersection of Robotics, Artificial Intelligence, Aerospace, Defense, Energy, Blockchain, and Advanced Engineering. His projects include autonomous exploration rovers, UAV systems, AI-driven platforms, tactical robotics, and experimental energy technologies.</p>
+            <p>With a strong focus on functional, affordable, and scalable engineering, Emmy is committed to proving that world-class deep technology can be designed, built, and manufactured from Africa.</p>
+            <p>His vision is simple but ambitious:</p>
+            <p className="text-paper">Build the technologies Africa needs today, and the technologies humanity will need tomorrow.</p>
+          </div>
+          <p className="mt-5 text-meta text-mist-400">Also known as: Quantum Fusion, MECH Pencil, Emmy.</p>
+          <div className="mt-6 flex flex-wrap gap-6">
+            <ArrowLink href="https://emmypencil.one/" external>emmypencil.one</ArrowLink>
+            <ArrowLink href="https://gugurobotics.com.ng/" external>Gugu Robotics</ArrowLink>
+          </div>
           <div className="mt-6">
             <ArrowLink href={PROFILE} external>View the profile on HackerNoon</ArrowLink>
           </div>
