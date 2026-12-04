@@ -341,7 +341,7 @@ export const LOGO = {
   src: '/media/logo',
   widths: [128, 256, 512],
   fallback: '/media/logo.png',
-  width: 2445,
+  width: 2091,
   height: 1754,
   alt: 'BJ Beyond',
 } as const;

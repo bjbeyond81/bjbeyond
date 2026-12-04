@@ -66,6 +66,7 @@ export default function QuantumFusionPage() {
         <Reveal className="mt-14 border-y border-rule py-10">
           <p className="u-label text-amber-400">AI & MATHEMATICS / CO-AUTHORED</p>
           <time className="u-label mt-3 block text-mist-500" dateTime={ARTICLE.published}>{ARTICLE.publishedLabel}</time>
+          <img src="/collab/riemann-article.webp" alt="Blackboard covered in handwritten equations and graphs" width={1280} height={800} loading="lazy" className="mt-6 h-auto w-full max-w-4xl" />
           <h2 className="mt-5 max-w-4xl text-headline font-extralight text-paper">{ARTICLE.title}</h2>
           <p className="mt-6 max-w-3xl text-body font-light text-mist-300">
             On claimed proofs of the Riemann hypothesis and of its generalised form: one checked in the Lean proof language and associated with AI-assisted work, one written by a human alone. The article looks at what has been verified and what is still open.
