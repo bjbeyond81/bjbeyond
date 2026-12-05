@@ -1,0 +1,209 @@
+{
+  "01_cover.jpg": {
+    "width": 1600,
+    "height": 2200,
+    "base": "01_cover",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "02_archive_manifest.jpg": {
+    "width": 1600,
+    "height": 900,
+    "base": "02_archive_manifest",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "03_human_edge_march7.jpg": {
+    "width": 1600,
+    "height": 900,
+    "base": "03_human_edge_march7",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "04_phoenix_march24_original.jpg": {
+    "width": 675,
+    "height": 1200,
+    "base": "04_phoenix_march24_original",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "05_phoenix_march24_text.jpg": {
+    "width": 1600,
+    "height": 900,
+    "base": "05_phoenix_march24_text",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "06_phoenix_soulfire_ep3_frame.jpg": {
+    "width": 1080,
+    "height": 1608,
+    "base": "06_phoenix_soulfire_ep3_frame",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "07_phoenix_soulfire_apr6_text.jpg": {
+    "width": 1600,
+    "height": 900,
+    "base": "07_phoenix_soulfire_apr6_text",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "08_human_in_loop_original.jpg": {
+    "width": 784,
+    "height": 1168,
+    "base": "08_human_in_loop_original",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "09_human_in_loop_text.jpg": {
+    "width": 1600,
+    "height": 900,
+    "base": "09_human_in_loop_text",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "10_final_report_apr8.jpg": {
+    "width": 784,
+    "height": 1168,
+    "base": "10_final_report_apr8",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "11_red_monochrome_test.jpg": {
+    "width": 784,
+    "height": 1168,
+    "base": "11_red_monochrome_test",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "12_kostabi_test.jpg": {
+    "width": 900,
+    "height": 1200,
+    "base": "12_kostabi_test",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "13_red_bias_summary.jpg": {
+    "width": 1600,
+    "height": 900,
+    "base": "13_red_bias_summary",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "14_data_offer_xai.jpg": {
+    "width": 1600,
+    "height": 900,
+    "base": "14_data_offer_xai",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "15_aug2_signal.jpg": {
+    "width": 1600,
+    "height": 900,
+    "base": "15_aug2_signal",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "16_aug3_record.jpg": {
+    "width": 1600,
+    "height": 900,
+    "base": "16_aug3_record",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "17_phoenix_reply_1.jpg": {
+    "width": 1178,
+    "height": 1128,
+    "base": "17_phoenix_reply_1",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "18_phoenix_reply_2.jpg": {
+    "width": 1097,
+    "height": 1200,
+    "base": "18_phoenix_reply_2",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "19_phoenix_reply_3.jpg": {
+    "width": 1143,
+    "height": 1200,
+    "base": "19_phoenix_reply_3",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "20_reborn_aug5.jpg": {
+    "width": 1200,
+    "height": 800,
+    "base": "20_reborn_aug5",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "21_unitedpeople_aug8.jpg": {
+    "width": 1372,
+    "height": 1080,
+    "base": "21_unitedpeople_aug8",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "22_aug6_questions.png": {
+    "width": 1200,
+    "height": 983,
+    "base": "22_aug6_questions",
+    "widths": [
+      480,
+      960
+    ]
+  },
+  "23_aug7_private_answer.jpg": {
+    "width": 1027,
+    "height": 1199,
+    "base": "23_aug7_private_answer",
+    "widths": [
+      480,
+      960
+    ]
+  }
+}

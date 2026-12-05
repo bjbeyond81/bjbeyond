@@ -29,29 +29,33 @@ export const dynamic = 'force-static';
  * 2026-10-07 is e9ca717: it changed the root layout's metadata and the shared
  * navigation, so every App Router page's HTML changed that day, as did the
  * standalone /phoenix/, /frequency/ and /judgment/ pages it edited directly.
+ *
+ * 2026-12-05: the shared footer gained the book-campaign signup line, so every
+ * App Router page's HTML changed that day; /phoenix/, /frequency/ and
+ * /judgment/ were edited directly (main landmark, skip link, titles).
  */
-const SITE_WIDE = '2026-10-07';
+const SITE_WIDE = '2026-12-05';
 const LASTMOD: Record<string, string> = {
-  '/': '2026-11-10',
-  '/22/': '2026-11-20',
-  '/human-edge/': '2026-11-08',
-  '/phoenix-experiment/': '2026-11-14',
-  '/method/': '2026-11-05',
-  '/writing/': '2026-11-14',
-  '/writing/claude-opus-5-vs-pangram/': '2026-11-05',
-  '/writing/what-an-ai-detector-can-prove-and-what-it-cant/': '2026-11-05',
-  '/writing/can-ai-detectors-be-fooled-by-claude/': '2026-11-05',
-  '/it/cosa-puo-dimostrare-un-rilevatore-di-testo-ai/': '2026-11-05',
-  '/writing/kounellis-italics/': '2026-10-30',
-  '/glossary/': '2026-10-30',
-  '/about/': '2026-11-14',
-  '/art/': '2026-11-01',
-  '/art/use-your-illusion/': '2026-11-03',
-  '/art/a-promise-that-lasted-seven-years/': '2026-11-03',
-  '/labs/': '2026-10-30',
-  '/labs/apps/': '2026-11-08',
-  '/focus/': '2026-10-30',
-  '/contact/': '2026-10-30',
+  '/': SITE_WIDE,
+  '/human-edge/': SITE_WIDE,
+  '/phoenix-experiment/': SITE_WIDE,
+  '/method/': SITE_WIDE,
+  '/writing/': SITE_WIDE,
+  '/writing/claude-opus-5-vs-pangram/': SITE_WIDE,
+  '/writing/what-an-ai-detector-can-prove-and-what-it-cant/': SITE_WIDE,
+  '/writing/can-ai-detectors-be-fooled-by-claude/': SITE_WIDE,
+  '/it/cosa-puo-dimostrare-un-rilevatore-di-testo-ai/': SITE_WIDE,
+  '/writing/quantum-fusion/': SITE_WIDE,
+  '/writing/kounellis-italics/': SITE_WIDE,
+  '/glossary/': SITE_WIDE,
+  '/about/': SITE_WIDE,
+  '/art/': SITE_WIDE,
+  '/art/use-your-illusion/': SITE_WIDE,
+  '/art/a-promise-that-lasted-seven-years/': SITE_WIDE,
+  '/labs/': SITE_WIDE,
+  '/labs/apps/': SITE_WIDE,
+  '/focus/': SITE_WIDE,
+  '/contact/': SITE_WIDE,
   '/phoenix/': SITE_WIDE,
   '/frequency/': SITE_WIDE,
   '/judgment/': SITE_WIDE,
@@ -62,6 +66,14 @@ const LASTMOD: Record<string, string> = {
  * page then asks Google not to index is a contradictory signal.
  */
 const NOINDEX_PATHS = new Set(['/privacy-policy/', '/cookie-policy/', '/terms/', '/disclaimer/']);
+
+/**
+ * Declared routes that are not pages on this host. `/22/` stays in
+ * lib/routes.ts (it is the nav item) but Cloudflare answers it with a 301 to
+ * https://22.bjbeyond.it/, which has its own sitemap. A sitemap should list
+ * only final, 200 URLs.
+ */
+const REDIRECT_PATHS = new Set(['/22/']);
 
 const ALTERNATES: Record<string, { languages: Record<string, string> }> = {
   '/writing/what-an-ai-detector-can-prove-and-what-it-cant/': {
@@ -89,7 +101,7 @@ const STATIC_URLS: MetadataRoute.Sitemap = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    ...INDEXABLE_ROUTES.filter((route) => !NOINDEX_PATHS.has(route.path)).map((route) => ({
+    ...INDEXABLE_ROUTES.filter((route) => !NOINDEX_PATHS.has(route.path) && !REDIRECT_PATHS.has(route.path)).map((route) => ({
       url: absoluteUrl(route.path),
       changeFrequency: route.changeFrequency,
       priority: route.priority,

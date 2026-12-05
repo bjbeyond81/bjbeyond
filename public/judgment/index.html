@@ -57,8 +57,10 @@
     </style>
     <!-- Tailwind compiled locally (v3, from this file's classes) instead of the Play CDN. -->
     <link rel="stylesheet" href="/judgment/tailwind.css">
+<style>.skip-link{position:absolute;left:1rem;top:-4rem;z-index:1000;padding:.75rem 1rem;background:#f3f3ef;color:#111113;font:600 14px/1.2 system-ui,sans-serif;text-decoration:none}.skip-link:focus{top:1rem}</style>
 </head>
 <body class="bg-zinc-950 text-zinc-200">
+    <a class="skip-link" href="#main">Skip to content</a>
     <!-- Navbar -->
     <nav class="border-b border-white/10 bg-zinc-950/90 backdrop-blur-xl sticky top-0 z-50">
         <div class="max-w-screen-xl mx-auto px-5 sm:px-8">
@@ -76,6 +78,7 @@
         </div>
     </nav>
 
+    <main id="main">
     <!-- Hero -->
     <div class="max-w-screen-xl mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-10 sm:pb-12">
         <div class="max-w-2xl">
@@ -112,7 +115,7 @@
                     
                     <div class="flex items-center justify-between mb-5 sm:mb-6">
                         <div>
-                            <h3 class="text-xl sm:text-2xl font-semibold tracking-tight">Judgment Analyzer</h3>
+                            <h2 class="text-xl sm:text-2xl font-semibold tracking-tight">Judgment Analyzer</h2>
                             <p class="text-sm text-zinc-400 mt-1">42 detection rules • No API key needed</p>
                         </div>
                     </div>
@@ -155,7 +158,7 @@
                 <div class="glass border border-white/10 rounded-3xl p-5 sm:p-8">
                     
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-8 sm:mb-10">
-                        <h4 class="text-lg sm:text-xl font-semibold">Analysis Results</h4>
+                        <h3 class="text-lg sm:text-xl font-semibold">Analysis Results</h3>
                         <div id="verdict-badge"></div>
                     </div>
 
@@ -183,6 +186,7 @@
             </div>
         </div>
     </div>
+    </main>
 
     <script>
 

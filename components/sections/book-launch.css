@@ -1,0 +1,21 @@
+/* Book "22" band + footer line. Selectors are two classes deep so they win
+   over the homepage's `.edge-home h2/p/a` resets without !important. */
+.bl-band.bl-band{border:1px solid var(--color-rule-amber);border-radius:5px;background:linear-gradient(135deg,rgb(232 197 71 / .07),transparent 60%);padding:clamp(24px,4vw,48px);color:var(--color-paper)}
+.bl-band .bl-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(24px,4vw,56px);align-items:start}
+.bl-band .bl-eyebrow{font-family:var(--font-mono-jetbrains),ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-amber-400);margin:0 0 16px}
+.bl-band .bl-title{font-size:clamp(34px,4.2vw,60px);line-height:1.08;letter-spacing:-.04em;font-weight:300;margin:0 0 16px}
+.bl-band .bl-title>span[aria-hidden]{color:var(--color-amber-400)}
+.bl-band .bl-subtitle{display:block;margin-top:10px;font-size:clamp(18px,1.7vw,24px);letter-spacing:-.02em;line-height:1.35;color:var(--color-mist-200)}
+.bl-band .bl-copy{color:var(--color-mist-300);font-size:15px;line-height:1.65;margin:0 0 10px;max-width:46ch}
+.bl-band .bl-offer{color:var(--color-paper);font-size:16px;line-height:1.5;margin:0 0 20px;max-width:46ch}
+.bl-band .bl-actions{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.bl-band .bl-button{display:inline-flex;align-items:center;gap:14px;min-height:48px;padding:12px 20px;border-radius:3px;background:var(--color-amber-400);color:#0a0a0b;font-size:14px;font-weight:500;text-decoration:none}
+.bl-band .bl-button:hover{background:var(--color-amber-300)}
+.bl-band .bl-link{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--color-paper);text-decoration:underline;text-decoration-color:rgb(232 197 71 / .5);text-underline-offset:5px}
+.bl-band .bl-link:hover{color:var(--color-amber-400)}
+.bl-band a:focus-visible{outline:2px solid var(--color-amber-400);outline-offset:4px}
+.bl-band .bl-podcast{border-left:1px solid var(--color-rule-strong);padding-left:clamp(20px,3vw,40px)}
+.bl-band .bl-podcast-title{font-size:clamp(22px,2vw,28px);font-weight:300;letter-spacing:-.02em;line-height:1.2;margin:0 0 10px}
+@media (max-width:860px){.bl-band .bl-grid{grid-template-columns:1fr}.bl-band .bl-podcast{border-left:0;border-top:1px solid var(--color-rule-strong);padding:24px 0 0}}
+.bl-footer-line{font-size:13px;line-height:1.6;color:var(--color-mist-300);margin:0}
+.bl-footer-line a{color:var(--color-amber-400);text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}

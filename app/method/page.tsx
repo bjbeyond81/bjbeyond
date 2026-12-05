@@ -20,7 +20,7 @@ import { METHOD_SCHEMA } from '@/lib/method-schema';
  * must render exactly as written, without the layout's `%s — BJ Beyond`
  * template, and the social cards carry their own title.
  */
-const PAGE_TITLE = 'Phoenix Soulfire: A Five-Test Human Judgment Framework for AI Decisions';
+const PAGE_TITLE = 'Phoenix Soulfire: Five-Test Human Judgment Framework for AI';
 const PAGE_DESCRIPTION =
   'Phoenix Soulfire is the five-test human judgment layer by BJ Beyond (Verona): Soul, Edge, Clarity, Impact, Legacy. Not an art scorecard.';
 const CARD_TITLE = 'Phoenix Soulfire: A Five-Test Human Judgment Framework for AI Decisions';

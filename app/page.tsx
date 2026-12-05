@@ -10,6 +10,7 @@ import { metadataFor } from '@/lib/routes';
 import { siteSchema } from '@/lib/schema';
 import { PHOENIX, PHOENIX_FOLLOW_UP } from '@/lib/phoenix';
 import { KOUNELLIS } from '@/lib/kounellis';
+import { BookLaunch, book22SchemaNodes } from '@/components/sections/BookLaunch';
 
 const description = 'BJ Beyond is an independent writer in Verona, Italy, exploring art, AI and human judgment through the Human Edge thesis and the Phoenix Experiment.';
 const title = 'BJ Beyond — Independent Writer | Art, AI & Human Judgment';
@@ -80,6 +81,7 @@ const homeSchema = { ...schema, '@graph': [
     isPartOf: { '@id': `${SITE_URL}#webpage` },
     mainEntity: homeFaq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
   },
+  ...book22SchemaNodes(PERSON_ID),
 ] };
 const quote = 'The biggest lie of the AI era? Believing that anyone who knows how to hit ‘enter’ will become an author, a designer, or a thinker.';
 const tests = ['Soul', 'Edge', 'Clarity', 'Impact', 'Legacy'];
@@ -100,10 +102,11 @@ export default function HomePage() {
             and what (BJ Beyond, writer on art, AI and human judgment) rather than
             only the slogan. Visually it is still the small label above it. */}
         <h1 id="hero-title"><span className="edge-label edge-hero-label edge-hero-kicker"><span className="edge-dot" aria-hidden="true" /> BJ BEYOND / INDEPENDENT WRITER ON ART, AI &amp; HUMAN JUDGMENT</span><span className="edge-hero-slogan">One step beyond.<br /><em>Always human.</em></span></h1>
-        <div className="edge-hero-bottom"><div><p className="edge-hero-description">Art, AI and authorship.<br />Essays and experiments on<br /><strong>human judgment.</strong></p><a href="/writing/" className="edge-button">Explore the writing <Arrow diagonal /></a></div><a href="#thesis" className="edge-scroll"><span>THE HUMAN EDGE</span><span aria-hidden="true">↓</span></a></div>
+        <div className="edge-hero-bottom"><div><p className="edge-hero-description">Art, AI and authorship.<br />Essays and experiments on<br /><strong>human judgment.</strong></p><a href="/writing/" className="edge-button">Explore the writing <Arrow diagonal /></a><p className="edge-hero-book"><a href="#book-22" className="edge-text-link">New book: Ventidue — out December 12, 2026 <span aria-hidden="true">↓</span></a></p></div><a href="#thesis" className="edge-scroll"><span>THE HUMAN EDGE</span><span aria-hidden="true">↓</span></a></div>
       </div>
       <div className="edge-hero-caption edge-label"><span>BJ BEYOND — VERONA, ITALY</span><span>ART × AI × HUMAN JUDGMENT</span></div>
     </section>
+    <div className="edge-wrap edge-book-22"><BookLaunch /></div>
     <section id="thesis" className="edge-thesis edge-wrap">
       <p className="edge-label">01 / THE HUMAN EDGE</p>
       <div className="edge-thesis-grid"><h2>Machines generate.<br />People <em>give meaning.</em></h2><div className="edge-thesis-copy"><p>AI can generate. Data can measure. Judgment decides what matters.</p><p><strong>BJ Beyond is an independent writer based in Verona, Italy</strong>, author of the Human Edge thesis, the Phoenix Experiment case study and the Phoenix Soulfire judgment framework. I explore how AI changes the way we think, create and assign value—and what it means to remain responsible for our own judgments.</p><p>Alongside my independent writing, I research <a href="/art/" className="edge-text-link">art market intelligence</a>, artist positioning, data systems and <a href="/focus/" className="edge-text-link">AI + Human Edge</a>.</p><div className="edge-thesis-links"><a href="/human-edge/" className="edge-text-link">Read the Human Edge thesis <Arrow /></a><a href="/about/" className="edge-text-link">Meet BJ Beyond <Arrow /></a><a href="/focus/" className="edge-text-link">Research focus <Arrow /></a></div></div></div>
