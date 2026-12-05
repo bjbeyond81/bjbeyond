@@ -297,6 +297,7 @@ export const ABOUT = {
     paragraphs: [
       'BJ Beyond is the pen name of Matteo Zanetti, an independent writer in Verona, Italy.',
       'The name is a cipher. In Kubrick’s 2001: A Space Odyssey, shifting each letter of HAL by one gives IBM. The same move applied to AI gives BJ. Beyond is what comes after: judgment, lived experience, the part a model cannot fake.',
+      'The pen name is a brand, not a mask. My real name is right above.',
       'I am not a university academic and have no institutional affiliation. I am not the Matteo Zanetti who researches bioethics at the University of Verona, nor the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X).',
     ],
     orcid: 'My ORCID is',
@@ -311,6 +312,7 @@ export const ABOUT = {
     paragraphs: [
       'BJ Beyond è lo pseudonimo di Matteo Zanetti, scrittore indipendente a Verona.',
       'Il nome è un codice. In 2001: Odissea nello spazio di Kubrick, spostando di una lettera ogni lettera di HAL si ottiene IBM. Fatto con AI, dà BJ. Beyond è ciò che viene dopo: il giudizio, l’esperienza vissuta, la parte che un modello non sa fingere.',
+      'Lo pseudonimo è un marchio, non una maschera. Il mio nome vero è scritto qui sopra.',
       'Non sono un accademico e non ho affiliazioni istituzionali. Non sono il Matteo Zanetti che si occupa di bioetica all’Università di Verona, né il ricercatore affiliato all’Università di Trento (ORCID 0000-0002-8813-215X).',
     ],
     orcid: 'Il mio ORCID è',
