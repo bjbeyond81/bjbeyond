@@ -5,12 +5,13 @@ import { IntroProvider } from '@/components/chrome/Intro';
 import { Navigation } from '@/components/chrome/Navigation';
 import { Footer } from '@/components/sections/Footer';
 import { SiteSchema } from '@/components/chrome/SiteSchema';
-import { CONTACT, FAQ, WRITING } from '@/lib/content';
+import { FAQ, WRITING } from '@/lib/content';
 import { metadataFor } from '@/lib/routes';
 import { siteSchema } from '@/lib/schema';
 import { PHOENIX, PHOENIX_FOLLOW_UP } from '@/lib/phoenix';
 import { KOUNELLIS } from '@/lib/kounellis';
 import { BookLaunch, book22SchemaNodes } from '@/components/sections/BookLaunch';
+import { EmailLink } from '@/components/chrome/EmailLink';
 
 const description = 'BJ Beyond is an independent writer in Verona, Italy, exploring art, AI and human judgment through the Human Edge thesis and the Phoenix Experiment.';
 const title = 'BJ Beyond — Independent Writer | Art, AI & Human Judgment';
@@ -153,7 +154,7 @@ export default function HomePage() {
     </section>
     <section id="work" className="edge-capabilities edge-wrap"><div className="edge-section-heading"><div><p className="edge-label">05 / LINES OF INQUIRY</p><h2>Questions worth <em>pursuing.</em></h2></div><div className="edge-heading-links"><a href="/focus/" className="edge-text-link">Research focus <Arrow /></a><a href="/about/" className="edge-text-link">About BJ Beyond <Arrow diagonal /></a></div></div><div className="edge-capability-list">{inquiries.map(item=><a href={item.href} className="edge-capability" key={item.n}><span className="edge-label">{item.n}</span><h3>{item.title}</h3><div><p>{item.text}</p><span className="edge-label">{item.words}</span></div><Arrow diagonal /></a>)}</div></section>
     <section id="faq" className="edge-faq edge-wrap" aria-labelledby="faq-title"><div className="edge-section-heading"><div><p className="edge-label">06 / IN SHORT</p><h2 id="faq-title">BJ Beyond, <em>in five answers.</em></h2></div><div className="edge-heading-links"><a href="/about/" className="edge-text-link">More about BJ Beyond <Arrow /></a><a href="/glossary/" className="edge-text-link">Glossary <Arrow /></a></div></div><div className="edge-faq-list">{homeFaq.map((item) => <div className="edge-faq-item" key={item.q}><h3>{item.q}</h3><p>{item.a}</p></div>)}</div></section>
-    <section id="contact" className="edge-contact"><div className="edge-wrap"><p className="edge-label"><span className="edge-dot" /> READ. QUESTION. DISCUSS.</p><div className="edge-contact-row"><h2>Read the work.<br /><em>Join the conversation.</em></h2><a href={`mailto:${CONTACT.emails[0].address}`} className="edge-contact-button" aria-label="Contact BJ Beyond by email"><Arrow diagonal /></a></div><div className="edge-contact-services"><a href="/writing/">READ THE WORK <Arrow /></a><a href="/phoenix-experiment/">EXAMINE THE EVIDENCE <Arrow /></a><a href="https://x.com/Bj_Beyond">JOIN THE CONVERSATION <Arrow /></a></div><div className="edge-contact-bottom"><a href={`mailto:${CONTACT.emails[0].address}`}>{CONTACT.emails[0].address}</a><span className="edge-label">VERONA, ITALY / OPEN TO THE WORLD</span></div></div></section>
+    <section id="contact" className="edge-contact"><div className="edge-wrap"><p className="edge-label"><span className="edge-dot" /> READ. QUESTION. DISCUSS.</p><div className="edge-contact-row"><h2>Read the work.<br /><em>Join the conversation.</em></h2><EmailLink className="edge-contact-button" ariaLabel="Contact BJ Beyond by email"><Arrow diagonal /></EmailLink></div><div className="edge-contact-services"><a href="/writing/">READ THE WORK <Arrow /></a><a href="/phoenix-experiment/">EXAMINE THE EVIDENCE <Arrow /></a><a href="https://x.com/Bj_Beyond">JOIN THE CONVERSATION <Arrow /></a></div><div className="edge-contact-bottom"><EmailLink /><span className="edge-label">VERONA, ITALY / OPEN TO THE WORLD</span></div></div></section>
     <section id="selected-by-bj-beyond" className="edge-wrap" aria-labelledby="myfo-title" style={{ paddingBlock: '48px' }}>
       <div style={{ border: '1px solid var(--edge-line)', borderRadius: '5px', padding: 'clamp(24px, 4vw, 40px)', background: '#181c18' }}>
         <p className="edge-label" style={{ color: 'var(--edge-accent)', marginBottom: '20px' }}>SELECTED BY BJ BEYOND</p>

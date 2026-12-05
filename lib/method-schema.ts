@@ -17,7 +17,6 @@ export const METHOD_SCHEMA = {
       "slogan": "Human judgment for the AI era.",
       "logo": "https://bjbeyond.it/media/logo-512.webp",
       "image": "https://bjbeyond.it/opengraph-image.jpg",
-      "email": "bj_beyond@tutamail.com",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Verona",
@@ -34,7 +33,7 @@ export const METHOD_SCHEMA = {
       "contactPoint": {
         "@type": "ContactPoint",
         "contactType": "editorial / interviews / sources",
-        "email": "bj_beyond@tutamail.com",
+        "url": "https://bjbeyond.it/contact/",
         "availableLanguage": [
           "English",
           "Italian"

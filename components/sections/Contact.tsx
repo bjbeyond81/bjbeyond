@@ -4,6 +4,7 @@ import { SectionHead } from '@/components/primitives/SectionHead';
 import { Magnetic } from '@/components/primitives/Magnetic';
 import { CONTACT } from '@/lib/content';
 import { MEDIA } from '@/lib/media';
+import { EmailLink } from '@/components/chrome/EmailLink';
 
 /**
  * No form, by decision. A form on a statically exported site needs a
@@ -61,14 +62,13 @@ export function Contact() {
 
             <ul className="mt-16 border-t border-rule">
               {CONTACT.emails.map((entry, index) => (
-                <Reveal as="li" key={entry.address} delay={0.1 + index * 0.07}>
-                  <a
-                    href={`mailto:${entry.address}`}
+                <Reveal as="li" key={entry.role} delay={0.1 + index * 0.07}>
+                  <EmailLink
                     className="group flex flex-col gap-2 border-b border-rule py-7 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
                   >
                     <span className="min-w-0">
                       <span className="block break-words text-title font-extralight text-paper transition-colors duration-300 group-hover:text-amber-400">
-                        {entry.address}
+                        <span data-em-text>editorial email</span>
                       </span>
                       <span className="u-label mt-2 block text-mist-400">
                         {entry.role}
@@ -89,7 +89,7 @@ export function Contact() {
                         </svg>
                       </span>
                     </Magnetic>
-                  </a>
+                  </EmailLink>
                 </Reveal>
               ))}
             </ul>

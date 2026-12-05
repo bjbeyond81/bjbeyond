@@ -5,6 +5,7 @@ import { Atmosphere } from '@/components/atmosphere/Atmosphere';
 import { MEDIA } from '@/lib/media';
 import { CONTACT_LINKS, type LegalBlock, type LegalDocument } from '@/lib/legal';
 import { EXTERNAL } from '@/components/primitives/External';
+import { EmailLink } from '@/components/chrome/EmailLink';
 
 /**
  * Shared shell for the legal documents. A server component with zero
@@ -15,10 +16,23 @@ import { EXTERNAL } from '@/components/primitives/External';
  * pronunciation rules.
  */
 
+
+function withEmail(value: string) {
+  if (!value.includes('{{email}}')) return value;
+  const [before, after] = value.split('{{email}}');
+  return (
+    <>
+      {before}
+      <EmailLink className="text-amber-400 underline decoration-amber-400/40 underline-offset-4 hover:decoration-amber-400" />
+      {after}
+    </>
+  );
+}
+
 function Block({ block }: { block: LegalBlock }) {
   switch (block.kind) {
     case 'text':
-      return <p className="text-lede font-light text-mist-200">{block.value}</p>;
+      return <p className="text-lede font-light text-mist-200">{withEmail(block.value)}</p>;
 
     case 'callout':
       return (
@@ -65,7 +79,7 @@ function Block({ block }: { block: LegalBlock }) {
               className="grid gap-1 border-b border-rule py-4 sm:grid-cols-[minmax(0,12rem)_1fr] sm:gap-6"
             >
               <dt className="u-label pt-[0.3em] text-paper">{item.term}</dt>
-              <dd className="text-body font-light text-mist-200">{item.detail}</dd>
+              <dd className="text-body font-light text-mist-200">{withEmail(item.detail)}</dd>
             </div>
           ))}
         </dl>
@@ -234,12 +248,7 @@ export function LegalPage({ doc }: { doc: LegalDocument }) {
               <div className="mt-16 max-w-2xl border-t border-rule pt-8">
                 <p className="text-lede font-light text-mist-300">{doc.closing}</p>
                 <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2">
-                  <a
-                    href={`mailto:${CONTACT_LINKS.email}`}
-                    className="u-label inline-flex min-h-11 items-center text-amber-400 transition-opacity duration-200 hover:opacity-75"
-                  >
-                    {CONTACT_LINKS.email}
-                  </a>
+                  <EmailLink className="u-label inline-flex min-h-11 items-center text-amber-400 transition-opacity duration-200 hover:opacity-75" />
                   <a
                     href={CONTACT_LINKS.xUrl}
                     {...EXTERNAL}

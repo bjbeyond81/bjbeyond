@@ -54,11 +54,10 @@ export interface LegalDocument {
 
 import { META_PIXEL_ID } from './analytics';
 
-const EMAIL = 'bj_beyond@tutamail.com';
 const X_HANDLE = '@BJ_Beyond';
 const X_URL = 'https://x.com/BJ_Beyond';
 
-export const CONTACT_LINKS = { email: EMAIL, xHandle: X_HANDLE, xUrl: X_URL } as const;
+export const CONTACT_LINKS = { xHandle: X_HANDLE, xUrl: X_URL } as const;
 
 export const PRIVACY: LegalDocument = {
   index: '01',
@@ -78,7 +77,7 @@ export const PRIVACY: LegalDocument = {
           items: [
             { term: 'Controller', detail: 'Matteo Zanetti – BJ Beyond' },
             { term: 'Seat', detail: 'Verona, Italy' },
-            { term: 'Email', detail: EMAIL },
+            { term: 'Email', detail: '{{email}}' },
             { term: 'X', detail: X_HANDLE },
           ],
         },
@@ -160,7 +159,7 @@ export const PRIVACY: LegalDocument = {
         },
         {
           kind: 'text',
-          value: `Write to ${EMAIL}. I reply within 30 days.`,
+          value: 'Write to {{email}}. I reply within 30 days.',
         },
       ],
     },

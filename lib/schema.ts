@@ -82,7 +82,6 @@ export function siteSchema() {
         image: absoluteUrl('/opengraph-image.jpg'),
         /* Pseudonymous founder node: brand name only, never the legal name. */
         founder: { '@id': PERSON_ID },
-        email: CONTACT.emails[0].address.toLowerCase(),
         address: {
           '@type': 'PostalAddress',
           addressLocality: 'Verona',
@@ -107,7 +106,7 @@ export function siteSchema() {
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: CONTACT.emails[0].role.toLowerCase(),
-          email: CONTACT.emails[0].address.toLowerCase(),
+          url: absoluteUrl('/contact/'),
           availableLanguage: ['English', 'Italian'],
         },
         /* The whole point of the graph: these accounts and this organisation
