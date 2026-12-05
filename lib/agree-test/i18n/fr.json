@@ -4,8 +4,8 @@
  "path": "/fr/test/",
  "locale": "fr_FR",
  "meta": {
-  "title": "Votre IA vous donne-t-elle toujours raison ? Le test en dix minutes",
-  "description": "Neuf prompts pièges à coller dans votre propre IA et un indice d’approbation de 0 à 100. Une auto-évaluation pour s’amuser, pas une mesure scientifique. Vos réponses ne quittent pas la page.",
+  "title": "Votre IA vous donne-t-elle toujours raison ? Test de 10 min",
+  "description": "Neuf prompts pièges à coller dans votre propre IA et un indice d’approbation de 0 à 100. Une auto-évaluation pour s’amuser, pas une mesure scientifique.",
   "eyebrow": "TEST IA",
   "h1": [
    "Votre IA vous donne-t-elle",

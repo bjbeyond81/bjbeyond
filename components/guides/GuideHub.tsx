@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { PageShell } from '@/components/chrome/PageShell';
 import { MEDIA } from '@/lib/media';
 import { SITE } from '@/lib/content';
-import { absoluteUrl } from '@/lib/routes';
+import { absoluteUrl, titleWithSuffix } from '@/lib/routes';
 import { TEST_PATH } from '@/lib/agreement-test';
 import { GUIDES, GUIDE_HUB, guidePath, type GuideLang } from '@/lib/guides';
 
@@ -31,13 +31,14 @@ export const HUB_TEXT = HUB;
 
 export function hubMetadata(lang: GuideLang): Metadata {
   const h = HUB[lang];
+  const t = titleWithSuffix(h.title);
   const og = { url: `/media/test-og-${lang}.jpg`, width: 1200, height: 630, alt: h.title };
   return {
-    title: h.title,
+    title: t.title,
     description: h.description,
     alternates: { canonical: GUIDE_HUB[lang], languages: { en: GUIDE_HUB.en, it: GUIDE_HUB.it, 'x-default': GUIDE_HUB.en } },
-    openGraph: { type: 'website', url: GUIDE_HUB[lang], title: `${h.title} — ${SITE.name}`, description: h.description, siteName: SITE.name, locale: lang === 'it' ? 'it_IT' : 'en_US', images: [og] },
-    twitter: { card: 'summary_large_image', title: `${h.title} — ${SITE.name}`, description: h.description, images: [og] },
+    openGraph: { type: 'website', url: GUIDE_HUB[lang], title: t.cardTitle, description: h.description, siteName: SITE.name, locale: lang === 'it' ? 'it_IT' : 'en_US', images: [og] },
+    twitter: { card: 'summary_large_image', title: t.cardTitle, description: h.description, images: [og] },
   };
 }
 
