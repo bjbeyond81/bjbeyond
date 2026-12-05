@@ -92,10 +92,9 @@ const NOINDEX_PATHS = new Set(['/privacy-policy/', '/cookie-policy/', '/terms/',
  * https://22.bjbeyond.it/, which has its own sitemap. A sitemap should list
  * only final, 200 URLs.
  */
-const REDIRECT_PATHS = new Set(['/22/']);
-/* /22/ is now a page in this repo (app/22/), but Cloudflare still answers it
-   with the 301 above. Remove '/22/' from this set in the same change that
-   removes that Cloudflare redirect rule, or the sitemap lists a redirect. */
+const REDIRECT_PATHS = new Set<string>([]);
+/* The Cloudflare /22 redirect rule was disabled on 2026-12-05, so /22/ is a
+   normal 200 page again and is listed. */
 
 const ALTERNATES: Record<string, { languages: Record<string, string> }> = {
   '/writing/what-an-ai-detector-can-prove-and-what-it-cant/': {
