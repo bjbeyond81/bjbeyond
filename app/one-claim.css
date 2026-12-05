@@ -84,14 +84,13 @@
 .oc-foot nav button { background: none; border: 0; padding: 0; font: inherit; font-size: 0.75rem; letter-spacing: 0.06em; cursor: pointer; }
 
 /* Home: the phoenix sits in its own area above the claim, faded into the
-   page, with no overlap. The test card follows, peeking at the bottom of
-   the first screen on a phone. */
+   page, with no overlap. The test card follows after this first screen. */
 .oc-home { overflow-x: hidden; }
 .oc-home .oc-hero {
-  height: calc(100svh - 4.5rem - 5.25rem);
-  min-height: calc(100svh - 4.5rem - 5.25rem);
+  height: calc(100svh - 4.5rem);
+  min-height: calc(100svh - 4.5rem);
   justify-content: flex-end;
-  padding-bottom: 1.5rem;
+  padding-bottom: 2.5rem;
 }
 .oc-visual {
   position: relative;

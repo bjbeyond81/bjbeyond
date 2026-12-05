@@ -90,8 +90,8 @@ export const HOME = {
   en: {
     /* 21 words. Descriptive: what happened and that the record is public. */
     claim: 'An AI assistant on X kept answering one writer with phoenix images, mostly without being asked. The full record is public.',
-    cta: 'Read the record',
-    secondary: 'The book',
+    cta: 'The book, 22',
+    secondary: 'Read the record',
     testLine: 'Does your AI always agree with you?',
     testCta: 'Take the test',
     title: 'BJ Beyond — The Phoenix record',
@@ -100,8 +100,8 @@ export const HOME = {
   },
   it: {
     claim: 'Un’AI su X ha risposto a uno scrittore con immagini di fenici, quasi sempre senza che le chiedesse. Il registro è pubblico.',
-    cta: 'Leggi il registro',
-    secondary: 'Il libro',
+    cta: 'Il libro, 22',
+    secondary: 'Leggi il registro',
     testLine: 'La tua AI ti dà sempre ragione?',
     testCta: 'Fai il test',
     title: 'BJ Beyond — Il registro Phoenix',

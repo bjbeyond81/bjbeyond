@@ -51,8 +51,8 @@ export function HomeBody({ lang }: { lang: Lang }) {
         </div>
         <h1 id="oc-claim">{t.claim}</h1>
         <div className="oc-actions">
-          <a className="oc-button" href={OC_PATHS.record[lang]}>{t.cta}</a>
-          <a className="oc-link" href={OC_PATHS.book[lang]}>{t.secondary}</a>
+          <a className="oc-button" href={OC_PATHS.book[lang]}>{t.cta}</a>
+          <a className="oc-link" href={OC_PATHS.record[lang]}>{t.secondary}</a>
         </div>
       </section>
       <section className="oc-aside">
