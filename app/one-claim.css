@@ -84,13 +84,14 @@
 .oc-foot nav button { background: none; border: 0; padding: 0; font: inherit; font-size: 0.75rem; letter-spacing: 0.06em; cursor: pointer; }
 
 /* Home: the phoenix sits in its own area above the claim, faded into the
-   page, with no overlap. The test line comes after this first screen. */
+   page, with no overlap. The test card follows, peeking at the bottom of
+   the first screen on a phone. */
 .oc-home { overflow-x: hidden; }
 .oc-home .oc-hero {
-  height: calc(100svh - 4.5rem);
-  min-height: calc(100svh - 4.5rem);
+  height: calc(100svh - 4.5rem - 5.25rem);
+  min-height: calc(100svh - 4.5rem - 5.25rem);
   justify-content: flex-end;
-  padding-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
 }
 .oc-visual {
   position: relative;
@@ -137,20 +138,47 @@
 .oc-home .oc-hero .oc-actions { flex: 0 0 auto; margin-top: 1.75rem; }
 .oc-home .oc-button { min-height: 3.25rem; padding-inline: 2rem; }
 .oc-aside {
-  margin-top: 0.25rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--oc-rule);
+  margin-top: 0.5rem;
+  padding: 1.35rem 1.25rem 1.5rem;
+  border: 1px solid rgb(232 197 71 / 0.42);
+  border-radius: 4px;
+  background: #12110c;
 }
-.oc-aside p { margin: 0 0 0.35rem; color: var(--oc-muted); font-size: 1rem; }
-.oc-aside .oc-link {
-  color: var(--oc-accent);
-  text-decoration-color: rgb(232 197 71 / 0.7);
+.oc-aside p {
+  margin: 0 0 1.1rem;
+  color: var(--oc-text);
+  font-weight: 300;
+  font-size: clamp(1.3125rem, 5.2vw, 1.75rem);
+  line-height: 1.25;
+  letter-spacing: -0.016em;
+  text-wrap: balance;
+}
+.oc-button-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.5rem;
+  background: transparent;
+  color: var(--oc-accent) !important;
   font-weight: 500;
+  font-size: 1rem;
+  text-decoration: none;
+  border: 1px solid var(--oc-accent);
+  border-radius: 2px;
+}
+.oc-button-ghost:hover, .oc-button-ghost:focus-visible {
+  background: rgb(232 197 71 / 0.12);
 }
 @media (min-width: 900px) {
   .oc-home .oc-wrap { width: min(100% - 4rem, 56rem); }
-  .oc-home .oc-hero { padding-bottom: 3rem; }
+  .oc-home .oc-hero {
+    height: calc(100svh - 4.5rem);
+    min-height: calc(100svh - 4.5rem);
+    padding-bottom: 3rem;
+  }
   .oc-home .oc-hero h1 { max-width: 28ch; font-size: clamp(2.25rem, 3.2vw, 3.25rem); }
   /* Keep the phoenix in the text column so its edges can fade into the page. */
   .oc-visual { width: 100%; margin-inline: 0; }
+  .oc-aside { padding: 1.6rem 1.75rem 1.75rem; }
 }

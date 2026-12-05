@@ -57,7 +57,7 @@ export function HomeBody({ lang }: { lang: Lang }) {
       </section>
       <section className="oc-aside">
         <p>{t.testLine}</p>
-        <a className="oc-link" href={TEST_PATH[lang]}>{t.testCta}</a>
+        <a className="oc-button-ghost" href={TEST_PATH[lang]}>{t.testCta}</a>
       </section>
     </OneClaimShell>
   );
