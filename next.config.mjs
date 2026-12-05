@@ -2,7 +2,7 @@
 const nextConfig = {
   /**
    * GitHub Pages, the live host for bjbeyond.it, serves `out/` as-is. The export
-   * also copies the standalone apps in `public/` (/phoenix, /frequency) and the
+   * also copies the standalone apps in `public/` (/phoenix-simulator, /frequency) and the
    * legacy /pages/*.html verbatim, so every pre-existing URL keeps resolving.
    */
   output: 'export',
@@ -22,7 +22,7 @@ const nextConfig = {
   reactStrictMode: true,
 
   /**
-   * Dev-only parity. /phoenix and /frequency are directories containing
+   * Dev-only parity. /phoenix-simulator and /frequency are directories containing
    * index.html; static hosts resolve that automatically but `next dev` does not
    * for files under `public/`, so the links 404 in development only.
    *
@@ -31,8 +31,8 @@ const nextConfig = {
    */
   async rewrites() {
     return [
-      { source: '/phoenix', destination: '/phoenix/index.html' },
-      { source: '/phoenix/', destination: '/phoenix/index.html' },
+      { source: '/phoenix-simulator', destination: '/phoenix-simulator/index.html' },
+      { source: '/phoenix-simulator/', destination: '/phoenix-simulator/index.html' },
       { source: '/frequency', destination: '/frequency/index.html' },
       { source: '/frequency/', destination: '/frequency/index.html' },
     ];

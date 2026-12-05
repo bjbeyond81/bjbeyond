@@ -37,12 +37,15 @@ export const dynamic = 'force-static';
  * /judgment/ were edited directly (main landmark, skip link, titles).
  */
 const SITE_WIDE = '2026-12-05';
+/* The one-claim redesign: home, record, tool, book, writing, about, EN + IT.
+   Set to the merge date when the branch ships. */
+const ONE_CLAIM = '2026-12-05';
 const LASTMOD: Record<string, string> = {
-  '/': SITE_WIDE,
+  '/': ONE_CLAIM,
   '/human-edge/': SITE_WIDE,
   '/phoenix-experiment/': SITE_WIDE,
   '/method/': SITE_WIDE,
-  '/writing/': SITE_WIDE,
+  '/writing/': ONE_CLAIM,
   '/writing/claude-opus-5-vs-pangram/': SITE_WIDE,
   '/writing/what-an-ai-detector-can-prove-and-what-it-cant/': SITE_WIDE,
   '/writing/can-ai-detectors-be-fooled-by-claude/': SITE_WIDE,
@@ -50,7 +53,7 @@ const LASTMOD: Record<string, string> = {
   '/writing/quantum-fusion/': SITE_WIDE,
   '/writing/kounellis-italics/': SITE_WIDE,
   '/glossary/': SITE_WIDE,
-  '/about/': SITE_WIDE,
+  '/about/': ONE_CLAIM,
   '/art/': SITE_WIDE,
   '/art/use-your-illusion/': SITE_WIDE,
   '/art/a-promise-that-lasted-seven-years/': SITE_WIDE,
@@ -58,7 +61,15 @@ const LASTMOD: Record<string, string> = {
   '/labs/apps/': SITE_WIDE,
   '/focus/': SITE_WIDE,
   '/contact/': SITE_WIDE,
-  '/phoenix/': SITE_WIDE,
+  '/phoenix-simulator/': ONE_CLAIM,
+  '/phoenix/': ONE_CLAIM,
+  '/tool/': ONE_CLAIM,
+  '/it/': ONE_CLAIM,
+  '/it/phoenix/': ONE_CLAIM,
+  '/it/tool/': ONE_CLAIM,
+  '/it/22/': ONE_CLAIM,
+  '/it/writing/': ONE_CLAIM,
+  '/it/about/': ONE_CLAIM,
   '/frequency/': SITE_WIDE,
   '/judgment/': SITE_WIDE,
   '/test/': SITE_WIDE,
@@ -82,6 +93,9 @@ const NOINDEX_PATHS = new Set(['/privacy-policy/', '/cookie-policy/', '/terms/',
  * only final, 200 URLs.
  */
 const REDIRECT_PATHS = new Set(['/22/']);
+/* /22/ is now a page in this repo (app/22/), but Cloudflare still answers it
+   with the 301 above. Remove '/22/' from this set in the same change that
+   removes that Cloudflare redirect rule, or the sitemap lists a redirect. */
 
 const ALTERNATES: Record<string, { languages: Record<string, string> }> = {
   '/writing/what-an-ai-detector-can-prove-and-what-it-cant/': {
@@ -102,6 +116,12 @@ const TEST_ALTERNATES = {
   languages: Object.fromEntries(LANGS.map((l) => [l, absoluteUrl(TEST_PATH[l])])),
 };
 for (const l of LANGS) ALTERNATES[TEST_PATH[l]] = TEST_ALTERNATES;
+
+for (const [en, it] of [['/', '/it/'], ['/phoenix/', '/it/phoenix/'], ['/tool/', '/it/tool/'], ['/22/', '/it/22/'], ['/writing/', '/it/writing/'], ['/about/', '/it/about/']]) {
+  const pair = { languages: { en: absoluteUrl(en), it: absoluteUrl(it) } };
+  ALTERNATES[en] = pair;
+  ALTERNATES[it] = pair;
+}
 
 const HUB_ALTERNATES = { languages: { en: absoluteUrl(GUIDE_HUB.en), it: absoluteUrl(GUIDE_HUB.it) } };
 ALTERNATES[GUIDE_HUB.en] = HUB_ALTERNATES;

@@ -477,3 +477,22 @@ Sulla build di produzione, e a DOM sul dev server:
 sessione, quindi niente frame e nessuno screenshot possibile — vedi §6. Le misure
 qui sopra sono di layout e di build, che non dipendono dal rendering; il
 controllo a occhio di grade, hover e proporzioni dei telefoni resta da fare.
+
+---
+
+## One-claim redesign (branch `one-claim-redesign`, 5 dicembre 2026)
+
+- Sei pagine con un solo scopo ciascuna, EN + IT: `/` `/it/`, `/phoenix/`
+  `/it/phoenix/` (il registro), `/tool/` `/it/tool/` (Judgment Layer), `/22/`
+  `/it/22/` (il libro), `/writing/` `/it/writing/`, `/about/` `/it/about/`.
+- Tutti i testi in `lib/one-claim.ts` (e `lib/one-claim-tool.ts` per il tool,
+  separato perché lo legge un componente client). CSS unico: `app/one-claim.css`.
+- Fino al 15 dicembre 2026 queste pagine non nominano il modello: i due titoli
+  pubblicati che lo nominano sono elencati con un'etichetta descrittiva.
+- Il Phoenix Simulator è passato da `/phoenix/` a `/phoenix-simulator/`.
+- `/22/` ora è una pagina del repo, ma Cloudflare la reindirizza ancora a
+  https://22.bjbeyond.it/: togliere la regola Cloudflare e `'/22/'` da
+  `REDIRECT_PATHS` in `app/sitemap.ts` nello stesso momento.
+- Le immagini di condivisione (`public/og/`) si rigenerano con `npm run og`.
+- `app/not-found.tsx` è volutamente solo markup server: il not-found radice è
+  nell'albero di ogni pagina, e un componente client lì spedisce il suo JS ovunque.

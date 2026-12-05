@@ -529,7 +529,7 @@ export const LABS = {
       title: ['PHOENIX', 'SIMULATOR'],
       description: 'An illustrative simulation of possible distribution signals, not a reproduction of X’s algorithm.',
       points: ['Explore audience scenarios', 'Illustrative estimates, not reliable predictions'],
-      href: '/phoenix',
+      href: '/phoenix-simulator',
       action: 'LAUNCH SIMULATOR',
       mediaKey: 'phoenix',
     },
@@ -805,7 +805,7 @@ export const GLOSSARY = {
           term: 'Phoenix Simulator',
           definition:
             'An illustrative BJ Beyond Labs simulator exploring possible distribution signals on X. It is not X’s actual algorithm, and it is not the Phoenix Soulfire method.',
-          source: '/phoenix/',
+          source: '/phoenix-simulator/',
         },
       ],
     },
