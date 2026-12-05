@@ -59,6 +59,8 @@ const LASTMOD: Record<string, string> = {
   '/phoenix/': SITE_WIDE,
   '/frequency/': SITE_WIDE,
   '/judgment/': SITE_WIDE,
+  '/test/': SITE_WIDE,
+  '/it/test/': SITE_WIDE,
 };
 
 /**
@@ -89,6 +91,15 @@ const ALTERNATES: Record<string, { languages: Record<string, string> }> = {
     },
   },
 };
+
+const TEST_ALTERNATES = {
+  languages: {
+    en: absoluteUrl('/test/'),
+    it: absoluteUrl('/it/test/'),
+  },
+};
+ALTERNATES['/test/'] = TEST_ALTERNATES;
+ALTERNATES['/it/test/'] = TEST_ALTERNATES;
 
 const STATIC_URLS: MetadataRoute.Sitemap = [
   {
