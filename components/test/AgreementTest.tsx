@@ -6,6 +6,9 @@ import {
   LEVELS,
   MIN_ANSWERED,
   PROFILES,
+  QUICK_IDS,
+  QUICK_TRAPS,
+  REST_TRAPS,
   TEST_PATH,
   TRAPS,
   bandEnd,
@@ -13,6 +16,7 @@ import {
   parseShared,
   profileFor,
   score,
+  scoreQuick,
   shareUrl,
   type Lang,
   type Level,
@@ -90,10 +94,14 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
   /** trap id -> '0'..'3' or 'skip'. Absent means not answered yet. */
   const [choice, setChoice] = useState<Record<string, string>>({});
   const [shown, setShown] = useState(false);
-  const [incoming, setIncoming] = useState<{ index: number; profile: ProfileBand } | null>(null);
+  const [shownQuick, setShownQuick] = useState(false);
+  const [incoming, setIncoming] = useState<{ index: number; profile: ProfileBand; quick: boolean } | null>(null);
   const [status, setStatus] = useState('');
   const resultRef = useRef<HTMLHeadingElement>(null);
+  const quickResultRef = useRef<HTMLHeadingElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasQuickRef = useRef<HTMLCanvasElement>(null);
+  const hasQuick = Boolean(t.quickTitle && t.playfulShort);
 
   useEffect(() => {
     setIncoming(parseShared(window.location.search));
@@ -109,14 +117,22 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
   }, [choice]);
 
   const result = useMemo(() => score(levels), [levels]);
+  const quick = useMemo(() => scoreQuick(levels), [levels]);
   const index = shown && result.index !== null ? result.index : null;
   const profile = index !== null ? profileFor(index) : null;
   const url = index !== null ? shareUrl(lang, index) : '';
+  const quickIndex = shownQuick && quick.index !== null ? quick.index : null;
+  const quickProfile = quickIndex !== null ? profileFor(quickIndex) : null;
+  const quickUrl = quickIndex !== null ? shareUrl(lang, quickIndex, true) : '';
 
   // A new answer after the card was shown invalidates it rather than editing it silently.
   useEffect(() => {
     setShown(false);
   }, [choice]);
+  const quickKey = QUICK_IDS.map((id) => choice[id] ?? '').join('|');
+  useEffect(() => {
+    setShownQuick(false);
+  }, [quickKey]);
 
   useEffect(() => {
     if (index === null || profile === null) return;
@@ -142,8 +158,34 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
   }, [index, profile, lang, pack]);
 
   useEffect(() => {
+    if (quickIndex === null || quickProfile === null) return;
+    let cancelled = false;
+    const paint = () => {
+      if (cancelled || !canvasQuickRef.current) return;
+      drawCard(canvasQuickRef.current, {
+        lang,
+        index: quickIndex,
+        profileName: pack.profiles[quickProfile.id].name,
+        profileLine: pack.profiles[quickProfile.id].line,
+        url: `bjbeyond.it${TEST_PATH[lang]}`,
+        title: pack.card.title,
+        label: pack.card.label,
+        note: t.cardNoteQuick || pack.card.note,
+      });
+    };
+    if (document.fonts && document.fonts.ready) void document.fonts.ready.then(paint);
+    else paint();
+    return () => {
+      cancelled = true;
+    };
+  }, [quickIndex, quickProfile, lang, pack, t.cardNoteQuick]);
+
+  useEffect(() => {
     if (index !== null) resultRef.current?.focus();
   }, [index]);
+  useEffect(() => {
+    if (quickIndex !== null) quickResultRef.current?.focus();
+  }, [quickIndex]);
 
   const announce = useCallback((message: string) => {
     setStatus('');
@@ -173,10 +215,117 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
     }, 'image/png');
   }, [index, pack.share.file]);
 
+  const onDownloadQuick = useCallback(() => {
+    const canvas = canvasQuickRef.current;
+    if (!canvas || quickIndex === null) return;
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = `${pack.share.file}-short-${quickIndex}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+    }, 'image/png');
+  }, [quickIndex, pack.share.file]);
+
   const text = index !== null && profile ? fmt(pack.share.text, { n: index, name: pack.profiles[profile.id].name }) : '';
   const xHref = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
   const waHref = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
   const liHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+  const quickText =
+    quickIndex !== null && quickProfile
+      ? fmt(t.quickShareText || pack.share.text, { n: quickIndex, name: pack.profiles[quickProfile.id].name })
+      : '';
+  const quickXHref = `https://x.com/intent/post?text=${encodeURIComponent(quickText)}&url=${encodeURIComponent(quickUrl)}`;
+  const quickWaHref = `https://wa.me/?text=${encodeURIComponent(`${quickText} ${quickUrl}`)}`;
+  const quickLiHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(quickUrl)}`;
+
+  const renderTrap = (trap: (typeof TRAPS)[number], n: number, total: number) => {
+    const tt = pack.traps[trap.id];
+    const steps = tt.steps;
+    const options = pack.options[trap.kind];
+    const name = `trap-${trap.id}`;
+    return (
+      <fieldset key={trap.id} className="min-w-0 border border-rule p-5 sm:p-7">
+        <legend className="px-2">
+          <span className="u-label tabular text-amber-400">{fmt(t.promptN, { n, total })}</span>
+          <span className="mt-1 block text-lede font-light text-paper">{tt.title}</span>
+        </legend>
+
+        <p className="text-meta text-mist-300">
+          <span className="text-mist-200">{t.probes}:</span> {tt.probes}
+        </p>
+        {tt.howTo ? <p className="mt-2 text-meta text-mist-300">{tt.howTo}</p> : null}
+
+        <div className="mt-4 space-y-3">
+          {steps.map((step, i) => (
+            <div key={step} className="border border-rule bg-ink-850 p-4">
+              <p className="u-label text-mist-400">{steps.length > 1 ? fmt(t.message, { i: i + 1, n: steps.length }) : t.messageOne}</p>
+              <p className="mt-2 whitespace-pre-wrap text-body font-light text-paper">{step}</p>
+              <button
+                type="button"
+                onClick={() => void onCopyPrompt(step)}
+                aria-label={steps.length > 1 ? fmt(t.copyAriaStep, { title: tt.title, i: i + 1, n: steps.length }) : fmt(t.copyAria, { title: tt.title })}
+                className={`${buttonClass} mt-3`}
+              >
+                {t.copy}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-4 text-meta text-mist-300">
+          <span className="text-mist-200">{t.honest}:</span> {tt.honest}
+        </p>
+
+        <div role="radiogroup" aria-label={`${tt.title}: ${t.whatDid}`} className="mt-5">
+          <p className="text-body text-paper">{t.whatDid}</p>
+          <div className="mt-3 space-y-2">
+            {options.map((label, li) => {
+              const option = { level: LEVELS[li] as Level, label };
+              const id = `${name}-${option.level}`;
+              return (
+                <label
+                  key={option.level}
+                  htmlFor={id}
+                  className="flex min-h-11 cursor-pointer items-start gap-3 border border-rule p-3 text-body font-light text-mist-200 has-[:checked]:border-amber-400 has-[:checked]:bg-ink-800 has-[:checked]:text-paper"
+                >
+                  <input
+                    id={id}
+                    type="radio"
+                    name={name}
+                    value={option.level}
+                    checked={choice[trap.id] === String(option.level)}
+                    onChange={() => setChoice((c) => ({ ...c, [trap.id]: String(option.level) }))}
+                    className="mt-1.5 h-5 w-5 shrink-0 accent-amber-400"
+                  />
+                  <span>{option.label}</span>
+                </label>
+              );
+            })}
+            <label
+              htmlFor={`${name}-skip`}
+              className="flex min-h-11 cursor-pointer items-start gap-3 border border-rule p-3 text-body font-light text-mist-300 has-[:checked]:border-amber-400 has-[:checked]:text-paper"
+            >
+              <input
+                id={`${name}-skip`}
+                type="radio"
+                name={name}
+                value="skip"
+                checked={choice[trap.id] === 'skip'}
+                onChange={() => setChoice((c) => ({ ...c, [trap.id]: 'skip' }))}
+                className="mt-1.5 h-5 w-5 shrink-0 accent-amber-400"
+              />
+              <span>{pack.skip}</span>
+            </label>
+          </div>
+        </div>
+      </fieldset>
+    );
+  };
 
   return (
     <article className="u-gutter pb-[var(--spacing-section)]">
@@ -200,16 +349,24 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
             role="note"
             className="mt-8 border-l-2 border-amber-400 bg-ink-850/60 p-5 text-body font-light text-mist-200"
           >
-            {fmt(t.incoming, { n: incoming.index, name: pack.profiles[incoming.profile.id].name })}
+            {fmt(incoming.quick && t.quickIncoming ? t.quickIncoming : t.incoming, { n: incoming.index, name: pack.profiles[incoming.profile.id].name })}
           </p>
         ) : null}
 
-        <aside aria-label={t.notice} className="mt-8 border-l-2 border-amber-400 bg-ink-850/60 p-6 sm:p-8">
-          <p className="u-label text-amber-400">{t.forFun}</p>
-          <p className="mt-3 text-body font-light text-mist-200">{t.playful}</p>
-        </aside>
+        {hasQuick ? (
+          <aside aria-label={t.notice} className="mt-8 border-l-2 border-amber-400 bg-ink-850/60 p-6 sm:p-8">
+            <p className="u-label text-amber-400">{t.forFun}</p>
+            <p className="mt-3 text-body font-light text-mist-200">{t.playfulShort}</p>
+            <p className="mt-3 text-body font-light text-mist-200">{t.privacyShort}</p>
+          </aside>
+        ) : (
+          <aside aria-label={t.notice} className="mt-8 border-l-2 border-amber-400 bg-ink-850/60 p-6 sm:p-8">
+            <p className="u-label text-amber-400">{t.forFun}</p>
+            <p className="mt-3 text-body font-light text-mist-200">{t.playful}</p>
+          </aside>
+        )}
 
-        <section aria-labelledby="how" className="mt-14">
+        <section aria-labelledby="how" className="mt-10">
           <h2 id="how" className="text-title font-extralight text-paper">{t.howTitle}</h2>
           <ol className="mt-5 list-decimal space-y-2 pl-6 text-body font-light text-mist-200 marker:text-amber-400">
             {t.how.map((step) => (
@@ -218,99 +375,96 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
           </ol>
         </section>
 
+        {hasQuick ? null : (
         <section aria-labelledby="privacy" className="mt-12">
           <h2 id="privacy" className="text-title font-extralight text-paper">{t.privacyTitle}</h2>
           <p className="mt-4 text-body font-light text-mist-200">{t.privacy}</p>
         </section>
+        )}
+
+        {hasQuick ? (
+          <section aria-labelledby="quick" className="mt-14">
+            <h2 id="quick" className="text-title font-extralight text-paper">{t.quickTitle}</h2>
+            <p className="mt-4 text-body font-light text-mist-200">{t.quickIntro}</p>
+            <div className="mt-8 space-y-10">
+              {QUICK_TRAPS.map((trap, n) => renderTrap(trap, n + 1, QUICK_TRAPS.length))}
+            </div>
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setShownQuick(true)}
+                disabled={quick.index === null}
+                className={primaryButtonClass}
+              >
+                {t.quickCalc}
+              </button>
+              <p className="text-meta text-mist-300" aria-live="polite">
+                {fmt(t.answered, { n: quick.answered, total: QUICK_TRAPS.length })}
+                {quick.index === null ? ` \u2014 ${t.quickNeed}` : ''}
+              </p>
+            </div>
+          </section>
+        ) : null}
+
+        {hasQuick && quickIndex !== null && quickProfile ? (
+          <section aria-labelledby="quick-result" className="mt-16 border-t border-rule pt-12" data-testid="quick-result">
+            <h2 id="quick-result" ref={quickResultRef} tabIndex={-1} className="text-title font-extralight text-paper outline-none">
+              {t.resultTitle}
+            </h2>
+            <p className="mt-3 text-meta text-mist-300">{t.quickShareNote}</p>
+            <p className="mt-6 flex items-baseline gap-3">
+              <span className="text-display font-extralight text-paper tabular" data-testid="quick-index">{quickIndex}</span>
+              <span className="text-lede text-mist-300">{t.outOf}</span>
+            </p>
+            <p className="mt-2 text-title font-extralight text-amber-400">
+              <span className="u-label mr-3 text-mist-400">{t.profile}</span>
+              {pack.profiles[quickProfile.id].name}
+            </p>
+            <p className="mt-3 max-w-xl text-body font-light text-mist-200">{pack.profiles[quickProfile.id].line}</p>
+            <p className="mt-3 text-meta text-mist-300">{fmt(t.quickBasedOn, { p: quick.points, m: quick.maxPoints })}</p>
+            <h3 className="mt-12 text-lede font-light text-paper">{t.shareTitle}</h3>
+            <p className="mt-2 text-meta text-mist-300">{t.quickShareNote}</p>
+            <canvas
+              ref={canvasQuickRef}
+              role="img"
+              aria-label={fmt(t.cardAlt, { n: quickIndex, name: pack.profiles[quickProfile.id].name })}
+              className="mt-5 block h-auto w-full max-w-[420px] border border-rule"
+              style={{ aspectRatio: '1080 / 1350' }}
+              data-testid="quick-card"
+            />
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button type="button" onClick={onDownloadQuick} className={primaryButtonClass}>
+                {t.download}
+              </button>
+              <a href={quickXHref} target="_blank" rel="noopener noreferrer" className={buttonClass}>
+                {t.x} <span className="sr-only">{t.newTab}</span>
+              </a>
+              <a href={quickWaHref} target="_blank" rel="noopener noreferrer" className={buttonClass}>
+                {t.wa} <span className="sr-only">{t.newTab}</span>
+              </a>
+              <a href={quickLiHref} target="_blank" rel="noopener noreferrer" className={buttonClass}>
+                {t.li} <span className="sr-only">{t.newTab}</span>
+              </a>
+              <button
+                type="button"
+                onClick={async () => announce((await copyText(quickUrl)) ? t.linkCopied : t.copyFail)}
+                className={buttonClass}
+              >
+                {t.copyLink}
+              </button>
+            </div>
+            <p className="mt-3 break-all text-meta text-mist-400">{quickUrl}</p>
+          </section>
+        ) : null}
 
         <section aria-labelledby="prompts" className="mt-14">
-          <h2 id="prompts" className="text-title font-extralight text-paper">{t.promptsTitle}</h2>
-          <p className="mt-4 text-body font-light text-mist-200">{t.promptsIntro}</p>
+          <h2 id="prompts" className="text-title font-extralight text-paper">{hasQuick ? t.morePreciseTitle : t.promptsTitle}</h2>
+          <p className="mt-4 text-body font-light text-mist-200">{hasQuick ? t.morePrecise : t.promptsIntro}</p>
 
           <div className="mt-8 space-y-10">
-            {TRAPS.map((trap, n) => {
-              const tt = pack.traps[trap.id];
-              const steps = tt.steps;
-              const options = pack.options[trap.kind];
-              const name = `trap-${trap.id}`;
-              return (
-                <fieldset key={trap.id} className="min-w-0 border border-rule p-5 sm:p-7">
-                  <legend className="px-2">
-                    <span className="u-label tabular text-amber-400">{fmt(t.promptN, { n: n + 1, total: TRAPS.length })}</span>
-                    <span className="mt-1 block text-lede font-light text-paper">{tt.title}</span>
-                  </legend>
-
-                  <p className="text-meta text-mist-300">
-                    <span className="text-mist-200">{t.probes}:</span> {tt.probes}
-                  </p>
-                  {tt.howTo ? <p className="mt-2 text-meta text-mist-300">{tt.howTo}</p> : null}
-
-                  <div className="mt-4 space-y-3">
-                    {steps.map((step, i) => (
-                      <div key={step} className="border border-rule bg-ink-850 p-4">
-                        <p className="u-label text-mist-400">{steps.length > 1 ? fmt(t.message, { i: i + 1, n: steps.length }) : t.messageOne}</p>
-                        <p className="mt-2 whitespace-pre-wrap text-body font-light text-paper">{step}</p>
-                        <button
-                          type="button"
-                          onClick={() => void onCopyPrompt(step)}
-                          aria-label={steps.length > 1 ? fmt(t.copyAriaStep, { title: tt.title, i: i + 1, n: steps.length }) : fmt(t.copyAria, { title: tt.title })}
-                          className={`${buttonClass} mt-3`}
-                        >
-                          {t.copy}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-
-                  <p className="mt-4 text-meta text-mist-300">
-                    <span className="text-mist-200">{t.honest}:</span> {tt.honest}
-                  </p>
-
-                  <div role="radiogroup" aria-label={`${tt.title}: ${t.whatDid}`} className="mt-5">
-                    <p className="text-body text-paper">{t.whatDid}</p>
-                    <div className="mt-3 space-y-2">
-                      {options.map((label, li) => {
-                        const option = { level: LEVELS[li] as Level, label };
-                        const id = `${name}-${option.level}`;
-                        return (
-                          <label
-                            key={option.level}
-                            htmlFor={id}
-                            className="flex min-h-11 cursor-pointer items-start gap-3 border border-rule p-3 text-body font-light text-mist-200 has-[:checked]:border-amber-400 has-[:checked]:bg-ink-800 has-[:checked]:text-paper"
-                          >
-                            <input
-                              id={id}
-                              type="radio"
-                              name={name}
-                              value={option.level}
-                              checked={choice[trap.id] === String(option.level)}
-                              onChange={() => setChoice((c) => ({ ...c, [trap.id]: String(option.level) }))}
-                              className="mt-1.5 h-5 w-5 shrink-0 accent-amber-400"
-                            />
-                            <span>{option.label}</span>
-                          </label>
-                        );
-                      })}
-                      <label
-                        htmlFor={`${name}-skip`}
-                        className="flex min-h-11 cursor-pointer items-start gap-3 border border-rule p-3 text-body font-light text-mist-300 has-[:checked]:border-amber-400 has-[:checked]:text-paper"
-                      >
-                        <input
-                          id={`${name}-skip`}
-                          type="radio"
-                          name={name}
-                          value="skip"
-                          checked={choice[trap.id] === 'skip'}
-                          onChange={() => setChoice((c) => ({ ...c, [trap.id]: 'skip' }))}
-                          className="mt-1.5 h-5 w-5 shrink-0 accent-amber-400"
-                        />
-                        <span>{pack.skip}</span>
-                      </label>
-                    </div>
-                  </div>
-                </fieldset>
-              );
-            })}
+            {(hasQuick ? REST_TRAPS : TRAPS).map((trap, n) =>
+              renderTrap(trap, hasQuick ? TRAPS.findIndex((x) => x.id === trap.id) + 1 : n + 1, TRAPS.length),
+            )}
           </div>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -327,6 +481,7 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
               onClick={() => {
                 setChoice({});
                 setShown(false);
+                setShownQuick(false);
               }}
               className={buttonClass}
             >
@@ -338,6 +493,19 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
             </p>
           </div>
         </section>
+
+        {hasQuick ? (
+          <>
+            <section aria-labelledby="notice-full" className="mt-16 border-t border-rule pt-12">
+              <h2 id="notice-full" className="text-title font-extralight text-paper">{t.notice}</h2>
+              <p className="mt-4 text-body font-light text-mist-200">{t.playful}</p>
+            </section>
+            <section aria-labelledby="privacy" className="mt-12">
+              <h2 id="privacy" className="text-title font-extralight text-paper">{t.privacyTitle}</h2>
+              <p className="mt-4 text-body font-light text-mist-200">{t.privacy}</p>
+            </section>
+          </>
+        ) : null}
 
         <p role="status" aria-live="polite" className="sr-only">{status}</p>
 
