@@ -24,7 +24,7 @@ export default function AgreementTestPage() {
     <PageShell
       eyebrow="AI TEST"
       title={['Does your AI', 'always agree with you?']}
-      standfirst="Nine short prompts to paste into the AI you use. Then you say what it did. About ten minutes, nothing to sign up for, nothing sent anywhere."
+      standfirst="Nine short prompts to paste into the AI you use. Then you say what it did. About ten minutes, nothing to sign up for, and your answers never leave the page."
       media={MEDIA.method[0]}
       compact
     >

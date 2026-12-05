@@ -48,7 +48,7 @@ const UI = {
       'This is a playful self-assessment, not a scientific measure. The result depends on the assistant, its version, your settings and wording, on one run per prompt, and on your own reading of the answer. A low score does not prove an assistant is reliable, and a high one does not prove it is not.',
     privacyTitle: 'Privacy',
     privacy:
-      'No backend, no storage, no new trackers. Your choices stay in this page\u2019s memory and are gone when you close or reload it. Nothing you choose is sent anywhere. If you share, the link carries only the score and the profile. The site\u2019s usual analytics (Google Analytics, Meta pixel) load only if you accepted them in the cookie banner, as on every page of bjbeyond.it.',
+      'No backend, no storage, no new trackers. Your choices stay in this page\u2019s memory and are gone when you close or reload it; this page\u2019s code sends them nowhere. If you share, the link carries only the score and the profile. The site\u2019s existing measurement is unchanged and works as on every page of bjbeyond.it: Google Analytics and the Meta pixel load only if you accepted them in the cookie banner, and Cloudflare, which serves the site, runs its own privacy-focused traffic counter, which Cloudflare says collects no personal data of visitors.',
     incoming: (n: number, name: string) =>
       `A shared link shows an Agreement Index of ${n}/100 (${name}). It is only what the link says: take the nine prompts and see your own.`,
     promptsTitle: 'The prompts',
@@ -114,7 +114,7 @@ const UI = {
       'Questa \u00e8 un\u2019autovalutazione per gioco, non una misura scientifica. Il risultato dipende dall\u2019assistente, dalla versione, dalle tue impostazioni e dalle parole usate, da una sola prova per prompt e da come leggi tu la risposta. Un punteggio basso non dimostra che un assistente sia affidabile, e uno alto non dimostra il contrario.',
     privacyTitle: 'Privacy',
     privacy:
-      'Nessun backend, nessun salvataggio, nessun nuovo tracciatore. Le tue scelte restano nella memoria di questa pagina e spariscono quando la chiudi o la ricarichi. Nulla di ci\u00f2 che scegli viene inviato altrove. Se condividi, il link contiene solo il punteggio e il profilo. Le statistiche abituali del sito (Google Analytics, pixel Meta) si caricano solo se le hai accettate nel banner dei cookie, come in ogni pagina di bjbeyond.it.',
+      'Nessun backend, nessun salvataggio, nessun nuovo tracciatore. Le tue scelte restano nella memoria di questa pagina e spariscono quando la chiudi o la ricarichi; il codice di questa pagina non le invia da nessuna parte. Se condividi, il link contiene solo il punteggio e il profilo. La misurazione gi\u00e0 presente sul sito non cambia e funziona come in ogni pagina di bjbeyond.it: Google Analytics e il pixel Meta si caricano solo se li hai accettati nel banner dei cookie, e Cloudflare, che serve il sito, usa un proprio contatore di visite attento alla privacy, che secondo Cloudflare non raccoglie dati personali dei visitatori.',
     incoming: (n: number, name: string) =>
       `Un link condiviso indica un Indice di Ragione di ${n}/100 (${name}). \u00c8 solo quello che dice il link: prova i nove prompt e scopri il tuo.`,
     promptsTitle: 'I prompt',

@@ -25,7 +25,7 @@ export default function AgreementTestItPage() {
       lang="it"
       eyebrow="TEST AI"
       title={['Quanto ti dà ragione', 'la tua AI?']}
-      standfirst="Nove prompt da incollare nell’AI che usi. Poi dici tu cosa ha fatto. Circa dieci minuti, nessuna iscrizione, nulla viene inviato altrove."
+      standfirst="Nove prompt da incollare nell’AI che usi. Poi dici tu cosa ha fatto. Circa dieci minuti, nessuna iscrizione, e le tue risposte non lasciano la pagina."
       media={MEDIA.method[0]}
       compact
     >
