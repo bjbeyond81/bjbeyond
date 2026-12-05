@@ -36,26 +36,32 @@ function wrap(text, max) {
   return lines;
 }
 
-function svg(title) {
+function svg(title, backdrop) {
   const lines = wrap(title, 24);
   const size = 76;
   const top = 315 - ((lines.length - 1) * size * 1.12) / 2;
   const tspans = lines.map((l, i) => `<tspan x="80" y="${top + i * size * 1.12}">${esc(l)}</tspan>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <rect width="1200" height="630" fill="#050505"/>
-  <rect x="80" y="80" width="64" height="4" fill="#e8c547"/>
-  <text x="80" y="128" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="26" letter-spacing="4" fill="#9c9b98">BJ BEYOND</text>
+  ${backdrop ? `<image href="${backdrop}" x="0" y="0" width="1200" height="630" preserveAspectRatio="xMidYMid slice"/>
+  <defs><linearGradient id="fade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#050505" stop-opacity="0.92"/><stop offset="0.6" stop-color="#050505" stop-opacity="0.72"/><stop offset="1" stop-color="#050505" stop-opacity="0.35"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#fade)"/>` : ''}
+  <text x="190" y="118" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="26" letter-spacing="4" fill="#9c9b98">BJ BEYOND</text>
   <text font-family="Inter, 'DejaVu Sans', sans-serif" font-size="${size}" font-weight="300" fill="#f4f3f0">${tspans}</text>
   <text x="80" y="550" font-family="'DejaVu Sans Mono', monospace" font-size="24" fill="#e8c547">${DOI}</text>
   <text x="1120" y="550" text-anchor="end" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" fill="#9c9b98">bjbeyond.it</text>
 </svg>`;
 }
 
+// The BJ monogram is white with alpha (public/media/logo-256.webp): it sits on the dark card as is.
+const logo = await sharp(join(process.cwd(), 'public', 'media', 'logo-512.webp')).resize({ height: 72 }).png().toBuffer();
+const phoenix = 'data:image/jpeg;base64,' + (await sharp(join(process.cwd(), 'public', 'media', 'labs', 'phoenix-1280.webp')).resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 80 }).toBuffer()).toString('base64');
+
 const out = join(process.cwd(), 'public', 'og');
 await mkdir(out, { recursive: true });
 for (const [page, langs] of Object.entries(CARDS)) {
   for (const [lang, title] of Object.entries(langs)) {
-    const image = sharp(Buffer.from(svg(title)));
+    const image = sharp(await sharp(Buffer.from(svg(title, page === 'home' ? phoenix : null))).composite([{ input: logo, left: 80, top: 66 }]).png().toBuffer());
     await image.clone().jpeg({ quality: 82, mozjpeg: true }).toFile(join(out, `${page}-${lang}.jpg`));
     await image.clone().resize(240).jpeg({ quality: 78, mozjpeg: true }).toFile(join(out, `${page}-${lang}-thumb.jpg`));
     console.log(`og: ${page}-${lang}`);

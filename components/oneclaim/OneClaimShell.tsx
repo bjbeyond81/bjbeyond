@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import '@/app/one-claim.css';
 import { ConsentToggle } from '@/components/chrome/Consent';
+import { LOGO, srcSet } from '@/lib/media';
 import { SiteSchema } from '@/components/chrome/SiteSchema';
 import { OC_PATHS, RECORD_DOI, UI, ogThumb, type Lang, type OcPage } from '@/lib/one-claim';
 import { TEST_PATH } from '@/lib/agreement-test';
@@ -16,12 +17,15 @@ export function OneClaimShell({
   page,
   shareTitle,
   schema,
+  backdrop,
   children,
 }: {
   lang: Lang;
   page: OcPage;
   shareTitle: string;
   schema?: object;
+  /** A decorative picture behind the top of the page (home only). */
+  backdrop?: ReactNode;
   children: ReactNode;
 }) {
   const t = UI[lang];
@@ -29,10 +33,23 @@ export function OneClaimShell({
   const url = `https://bjbeyond.it${OC_PATHS[page][lang]}`;
   const enc = encodeURIComponent;
   return (
-    <div className="oc" lang={lang}>
+    <div className={`oc${backdrop ? ' oc-has-backdrop' : ''}`} lang={lang}>
       {schema ? <SiteSchema data={schema} /> : <SiteSchema />}
+      {backdrop}
       <header className="oc-wrap oc-top">
-        <a className="oc-mark" href={OC_PATHS.home[lang]} aria-label={t.home}>BJ Beyond</a>
+        <a className="oc-mark" href={OC_PATHS.home[lang]} aria-label={t.home}>
+          <img
+            className="oc-logo"
+            src="/media/logo-128.webp"
+            srcSet={srcSet(LOGO.src, LOGO.widths)}
+            sizes="48px"
+            width={LOGO.width}
+            height={LOGO.height}
+            alt={LOGO.alt}
+            decoding="async"
+          />
+          <span aria-hidden="true">BJ Beyond</span>
+        </a>
         <a className="oc-lang" href={OC_PATHS[page][other]} hrefLang={other} lang={other}>{t.langSwitch}</a>
       </header>
       <main id="main" className="oc-main oc-wrap">
