@@ -2,6 +2,7 @@ import Link from 'next/link';
 import './phoenix-experiment.css';
 import { PHOENIX, PHOENIX_FOLLOW_UP, PHOENIX_DATASET, PHOENIX_TIMELINE } from '@/lib/phoenix';
 import { metadataFor } from '@/lib/routes';
+import PHOENIX_IMAGES from '@/lib/phoenix-images.json';
 import { siteSchema } from '@/lib/schema';
 
 export const metadata = metadataFor('/phoenix-experiment/');
@@ -130,7 +131,11 @@ export default function PhoenixExperimentPage() {
             <div className="pxRecordGrid">{group.files.map(([file, label]) => (
               <figure key={file}>
                 <a href={`/phoenix-experiment/${file}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${label} — full-size file`}>
-                  <img src={`/phoenix-experiment/${file}`} alt={label} loading="lazy" />
+                  {(() => {
+                    /* Display copies (scripts/build-phoenix-thumbs.mjs); the link above still opens the original. */
+                    const img = PHOENIX_IMAGES[file as keyof typeof PHOENIX_IMAGES];
+                    return <img src={`/phoenix-experiment/web/${img.base}-480.webp`} srcSet={img.widths.map(w => `/phoenix-experiment/web/${img.base}-${w}.webp ${Math.min(w, img.width)}w`).join(', ')} sizes="(max-width: 600px) 100vw, (max-width: 980px) 50vw, 420px" width={img.width} height={img.height} alt={label} loading="lazy" decoding="async" />;
+                  })()}
                   <figcaption><span><small className="pxRecordType">{recordType(file)}</small>{file.slice(0, 2)} / {label}</span><span aria-hidden="true">↗</span></figcaption>
                 </a>
               </figure>

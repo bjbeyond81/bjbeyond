@@ -2,6 +2,7 @@ import { Logo } from '@/components/chrome/Logo';
 import { EXTERNAL } from '@/components/primitives/External';
 import { ConsentToggle } from '@/components/chrome/Consent';
 import { FOOTER, SITE, SOCIAL } from '@/lib/content';
+import { BookSignupLine } from '@/components/sections/BookLaunch';
 
 /** A server component: nothing here moves, so nothing here needs JavaScript. */
 export function Footer() {
@@ -65,7 +66,12 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-rule pt-6 sm:flex-row sm:items-center sm:justify-between">
+        {/* The site's one signup path: the book campaign on 22.bjbeyond.it. */}
+        <div className="mt-12 border-t border-rule pt-6">
+          <BookSignupLine />
+        </div>
+
+        <div className="mt-8 flex flex-col gap-3 border-t border-rule pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="u-label text-mist-400">{FOOTER.copyright}</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {/* The Journal page stays on GitHub Pages. The icon is the counted article feed, not this site's own /feed.xml. */}

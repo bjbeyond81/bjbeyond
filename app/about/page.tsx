@@ -7,6 +7,7 @@ import { MEDIA } from '@/lib/media';
 import { metadataFor, absoluteUrl } from '@/lib/routes';
 import { PERSON_ID, WEBSITE_ID } from '@/lib/schema';
 import { PHOENIX, PHOENIX_FOLLOW_UP, PHOENIX_DATASET } from '@/lib/phoenix';
+import { BookLaunch, book22SchemaNodes } from '@/components/sections/BookLaunch';
 
 /* Editorial only: no service vocabulary (valuation, strategy) — BJ Beyond offers no services. */
 const description = 'BJ Beyond is an independent writer in Verona, Italy, exploring art, AI, authorship and human judgment through essays, the Phoenix Experiment and the book 22.';
@@ -77,6 +78,7 @@ export default function AboutPage() {
             isPartOf: { '@id': WEBSITE_ID },
             about: { '@id': PERSON_ID }, mainEntity: { '@id': PERSON_ID },
           },
+          ...book22SchemaNodes(PERSON_ID),
         ],
       }}
     >
@@ -109,6 +111,7 @@ export default function AboutPage() {
             </Reveal>
           </div>
         </div>
+        <BookLaunch className="mx-auto mt-20 max-w-5xl lg:mt-24" />
         <div className="mx-auto mt-20 max-w-4xl lg:mt-24">
           {sections.map((section) => (
             <section key={section.id} aria-labelledby={`${section.id}-heading`} className="border-t border-rule py-12 lg:py-16">
