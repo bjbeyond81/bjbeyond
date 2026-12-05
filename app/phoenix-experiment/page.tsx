@@ -131,7 +131,7 @@ export default function PhoenixExperimentPage() {
             <div className="pxRecordHeading"><div><p className="pxIndex">{String(index + 1).padStart(2, '0')} / {group.date}</p><h2 id={`${group.id}-title`}>{group.title}</h2></div><p>{group.reference}</p></div>
             <div className="pxRecordGrid">{group.files.map(([file, label]) => (
               <figure key={file}>
-                <a href={`/phoenix-experiment/${file}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${label} — full-size file`}>
+                <a href={`/phoenix-experiment/${file}`} target="_blank" rel="noopener noreferrer">
                   {(() => {
                     /* Display copies (scripts/build-phoenix-thumbs.mjs); the link above still opens the original. */
                     const img = PHOENIX_IMAGES[file as keyof typeof PHOENIX_IMAGES];

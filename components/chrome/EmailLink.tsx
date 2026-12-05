@@ -13,7 +13,7 @@ import { decodeEmail, EMAIL_CODE, EMAIL_FALLBACK } from '@/lib/email';
 export function EmailLink({
   className,
   children,
-  ariaLabel = 'Email BJ Beyond',
+  ariaLabel,
 }: {
   className?: string;
   children?: React.ReactNode;
