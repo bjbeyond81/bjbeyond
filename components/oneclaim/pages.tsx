@@ -33,6 +33,20 @@ export function HomeBody({ lang }: { lang: Lang }) {
       lang={lang}
       page="home"
       shareTitle={t.shareTitle}
+      backdrop={
+        <div className="oc-backdrop" >
+          <img
+            src="/media/labs/phoenix-768.webp"
+            srcSet="/media/labs/phoenix-512.webp 512w, /media/labs/phoenix-768.webp 768w, /media/labs/phoenix-1280.webp 1280w"
+            sizes="(max-width: 899px) 75vw, 100vw"
+            width={1280}
+            height={720}
+            alt="A phoenix in flight, wings spread and lit along their edges by fire"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </div>
+      }
       schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` } }))}
     >
       <section className="oc-hero" aria-labelledby="oc-claim">

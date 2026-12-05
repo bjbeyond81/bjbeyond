@@ -17,7 +17,7 @@ export default function NotFound() {
   return (
     <div className="oc">
       <header className="oc-wrap oc-top">
-        <a className="oc-mark" href="/">BJ Beyond</a>
+        <a className="oc-mark" href="/" aria-label="BJ Beyond"><img className="oc-logo" src="/media/logo-128.webp" width={2091} height={1754} alt="BJ Beyond" decoding="async" /><span aria-hidden="true">BJ Beyond</span></a>
       </header>
       <main id="main" className="oc-main oc-wrap">
         <h1>Page not found.</h1>
