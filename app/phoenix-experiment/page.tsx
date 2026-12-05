@@ -3,6 +3,7 @@ import './phoenix-experiment.css';
 import { PHOENIX, PHOENIX_FOLLOW_UP, PHOENIX_DATASET, PHOENIX_TIMELINE } from '@/lib/phoenix';
 import { metadataFor } from '@/lib/routes';
 import PHOENIX_IMAGES from '@/lib/phoenix-images.json';
+import { EmailLink } from '@/components/chrome/EmailLink';
 import { siteSchema } from '@/lib/schema';
 
 export const metadata = metadataFor('/phoenix-experiment/');
@@ -192,7 +193,7 @@ export default function PhoenixExperimentPage() {
         <p className="pxLibrarySource">The correct response in the preserved May 25 test does not invalidate the errors reported in earlier tests. It documents a different outcome in a later round. The archive cannot establish whether the model was updated, whether the improvement was stable, or whether the author’s feedback contributed to the change. The cause of the observed difference remains unknown.</p>
         <div className="pxLibraryLimitGrid">
           <div><h3>CITE THIS RECORD</h3><p>BJ Beyond, <em>The Phoenix Experiment — Evidence Room</em>, 2026. https://bjbeyond.it/phoenix-experiment/</p></div>
-          <div><h3>PRESS / RESEARCH</h3><p>For source questions, archive context or interview requests: <a href="mailto:Bj_beyond@tutamail.com">Bj_beyond@tutamail.com</a>.</p></div>
+          <div><h3>PRESS / RESEARCH</h3><p>For source questions, archive context or interview requests: <EmailLink />.</p></div>
           <div><h3>CANONICAL RULE</h3><p>Cite observed archive events as documented. Treat model-side explanations and rarity claims as interpretation unless separately verified.</p></div>
         </div>
         <p className="pxLibrarySource">Human Edge is the author’s thesis. The Phoenix Experiment is the case study and recovered record. Phoenix Soulfire was named as a creative series in April; its present <Link href="/method/">five-test judgment framework</Link> is a separate current formulation, not a benchmark validated by these screenshots.</p>

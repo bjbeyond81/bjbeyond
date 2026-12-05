@@ -684,7 +684,6 @@ export const CONTACT = {
     'For editorial enquiries, interviews, questions about the Phoenix record or discussion of Human Edge, contact BJ Beyond directly.',
   emails: [
     {
-      address: 'Bj_beyond@tutamail.com',
       role: 'EDITORIAL / INTERVIEWS / SOURCES',
     },
   ],
@@ -725,7 +724,7 @@ export const FAQ = {
     },
     {
       q: 'How do I contact BJ Beyond?',
-      a: 'Write to Bj_beyond@tutamail.com or use the contact page at bjbeyond.it/contact/.',
+      a: 'Use the contact page at bjbeyond.it/contact/.',
     },
   ],
 } as const;
