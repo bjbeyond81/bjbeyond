@@ -17,15 +17,12 @@ export function OneClaimShell({
   page,
   shareTitle,
   schema,
-  backdrop,
   children,
 }: {
   lang: Lang;
   page: OcPage;
   shareTitle: string;
   schema?: object;
-  /** A decorative picture behind the top of the page (home only). */
-  backdrop?: ReactNode;
   children: ReactNode;
 }) {
   const t = UI[lang];
@@ -33,9 +30,8 @@ export function OneClaimShell({
   const url = `https://bjbeyond.it${OC_PATHS[page][lang]}`;
   const enc = encodeURIComponent;
   return (
-    <div className={`oc${backdrop ? ' oc-has-backdrop' : ''}`} lang={lang}>
+    <div className={`oc${page === 'home' ? ' oc-home' : ''}`} lang={lang}>
       {schema ? <SiteSchema data={schema} /> : <SiteSchema />}
-      {backdrop}
       <header className="oc-wrap oc-top">
         <a className="oc-mark" href={OC_PATHS.home[lang]} aria-label={t.home}>
           <img

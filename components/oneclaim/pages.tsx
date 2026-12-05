@@ -1,5 +1,6 @@
 import { OneClaimShell } from './OneClaimShell';
 import { ABOUT, BOOK, HOME, OC_PATHS, RECORD, RECORD_DOI, WRITING_LIST, WRITING_PAGE, type Lang } from '@/lib/one-claim';
+import { TEST_PATH } from '@/lib/agreement-test';
 import { PHOENIX_DATASET } from '@/lib/phoenix';
 import { siteSchema, PERSON_ID, WEBSITE_ID } from '@/lib/schema';
 import { BOOK_22, book22SchemaNodes } from '@/components/sections/BookLaunch';
@@ -33,12 +34,14 @@ export function HomeBody({ lang }: { lang: Lang }) {
       lang={lang}
       page="home"
       shareTitle={t.shareTitle}
-      backdrop={
-        <div className="oc-backdrop" >
+      schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` } }))}
+    >
+      <section className="oc-hero" aria-labelledby="oc-claim">
+        <div className="oc-visual">
           <img
             src="/media/labs/phoenix-768.webp"
             srcSet="/media/labs/phoenix-512.webp 512w, /media/labs/phoenix-768.webp 768w, /media/labs/phoenix-1280.webp 1280w"
-            sizes="(max-width: 899px) 75vw, 100vw"
+            sizes="(max-width: 899px) 100vw, 56rem"
             width={1280}
             height={720}
             alt="A phoenix in flight, wings spread and lit along their edges by fire"
@@ -46,15 +49,15 @@ export function HomeBody({ lang }: { lang: Lang }) {
             decoding="async"
           />
         </div>
-      }
-      schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` } }))}
-    >
-      <section className="oc-hero" aria-labelledby="oc-claim">
         <h1 id="oc-claim">{t.claim}</h1>
         <div className="oc-actions">
           <a className="oc-button" href={OC_PATHS.record[lang]}>{t.cta}</a>
           <a className="oc-link" href={OC_PATHS.book[lang]}>{t.secondary}</a>
         </div>
+      </section>
+      <section className="oc-aside">
+        <p>{t.testLine}</p>
+        <a className="oc-link" href={TEST_PATH[lang]}>{t.testCta}</a>
       </section>
     </OneClaimShell>
   );

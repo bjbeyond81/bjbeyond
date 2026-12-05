@@ -83,20 +83,74 @@
 .oc :focus-visible { outline: 2px solid var(--oc-accent); outline-offset: 3px; }
 .oc-foot nav button { background: none; border: 0; padding: 0; font: inherit; font-size: 0.75rem; letter-spacing: 0.06em; cursor: pointer; }
 
-/* Home: the phoenix behind the claim. Existing brand image, faded into the page. */
-.oc-has-backdrop { position: relative; isolation: isolate; }
-.oc-backdrop { position: absolute; inset: 0 0 auto 0; height: min(100svh, 56rem); z-index: 0; overflow: hidden; pointer-events: none; }
-.oc-backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; opacity: 0.62; display: block;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 96%); mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 96%); }
-.oc-backdrop::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 18%, transparent 40%, var(--oc-bg) 100%); }
-.oc-has-backdrop .oc-hero { min-height: calc(100svh - 4.5rem); justify-content: flex-end; padding-bottom: 3.5rem; }
-.oc-has-backdrop .oc-hero::before { content: ''; display: block; width: 3rem; height: 3px; background: var(--oc-accent); margin-bottom: 1.5rem; }
-.oc-has-backdrop .oc-hero h1 { font-weight: 300; font-size: clamp(1.875rem, 7.4vw, 3.25rem); line-height: 1.12; letter-spacing: -0.022em; text-wrap: balance; text-shadow: 0 1px 24px rgb(0 0 0 / 0.55); }
-.oc-has-backdrop .oc-hero .oc-actions { margin-top: 2rem; }
-.oc-has-backdrop .oc-button { min-height: 3.25rem; padding-inline: 2rem; }
+/* Home: the phoenix sits in its own area above the claim, faded into the
+   page, with no overlap. The test line comes after this first screen. */
+.oc-home { overflow-x: hidden; }
+.oc-home .oc-hero {
+  height: calc(100svh - 4.5rem);
+  min-height: calc(100svh - 4.5rem);
+  justify-content: flex-end;
+  padding-bottom: 2.5rem;
+}
+.oc-visual {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 11rem;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+.oc-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--oc-bg) 0%, transparent 14%, transparent 70%, var(--oc-bg) 100%),
+    linear-gradient(to right, var(--oc-bg) 0%, transparent 18%, transparent 82%, var(--oc-bg) 100%);
+}
+.oc-visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  opacity: 0.88;
+  display: block;
+}
+.oc-home .oc-hero h1 {
+  flex: 0 0 auto;
+  font-weight: 300;
+  font-size: clamp(1.875rem, 7.4vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.oc-home .oc-hero h1::before {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 3px;
+  background: var(--oc-accent);
+  margin-bottom: 1.5rem;
+}
+.oc-home .oc-hero .oc-actions { flex: 0 0 auto; margin-top: 1.75rem; }
+.oc-home .oc-button { min-height: 3.25rem; padding-inline: 2rem; }
+.oc-aside {
+  margin-top: 0.25rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--oc-rule);
+}
+.oc-aside p { margin: 0 0 0.35rem; color: var(--oc-muted); font-size: 1rem; }
+.oc-aside .oc-link {
+  color: var(--oc-accent);
+  text-decoration-color: rgb(232 197 71 / 0.7);
+  font-weight: 500;
+}
 @media (min-width: 900px) {
-  .oc-has-backdrop .oc-wrap { width: min(100% - 4rem, 56rem); }
-  .oc-has-backdrop .oc-hero { justify-content: center; padding-bottom: 5rem; }
-  .oc-has-backdrop .oc-hero h1 { max-width: 22ch; font-size: clamp(2.75rem, 4.4vw, 4rem); }
-  .oc-backdrop img { object-position: 50% 30%; }
+  .oc-home .oc-wrap { width: min(100% - 4rem, 56rem); }
+  .oc-home .oc-hero { padding-bottom: 3rem; }
+  .oc-home .oc-hero h1 { max-width: 28ch; font-size: clamp(2.25rem, 3.2vw, 3.25rem); }
+  /* Keep the phoenix in the text column so its edges can fade into the page. */
+  .oc-visual { width: 100%; margin-inline: 0; }
 }
