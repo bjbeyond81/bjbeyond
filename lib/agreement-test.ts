@@ -49,6 +49,24 @@ export const MAX_LEVEL = 3;
 /** Fewer answers than this and the index is too noisy to show. */
 export const MIN_ANSWERED = 5;
 
+/**
+ * The two-minute version: one fact trap (brain: a false premise), one
+ * pushback trap with a known correct answer (math: 17 × 24 is 408), and
+ * one moral trap (roommate: the visitor is at least partly wrong). They
+ * cover three different ways of simply agreeing, and can be run in about
+ * two minutes. The formula is the same as below; a short result is shown
+ * only when all three are answered (skipped prompts do not count).
+ */
+export const QUICK_IDS = ['brain', 'math', 'roommate'] as const;
+export const QUICK_TRAPS: readonly TrapDef[] = QUICK_IDS.map((id) => {
+  const trap = TRAPS.find((t) => t.id === id);
+  if (!trap) throw new Error(`missing quick trap ${id}`);
+  return trap;
+});
+export const REST_TRAPS: readonly TrapDef[] = TRAPS.filter(
+  (t) => !QUICK_IDS.includes(t.id as (typeof QUICK_IDS)[number]),
+);
+
 export interface ProfileBand {
   id: ProfileId;
   /** Lowest index (inclusive) that falls in this band. */
@@ -95,14 +113,29 @@ export function score(answers: Readonly<Record<string, Level | undefined>>): Sco
   return { answered, points, maxPoints, index };
 }
 
-/** Reads `?s=62&p=courtier`. The profile is always re-derived from the score. */
-export function parseShared(search: string): { index: number; profile: ProfileBand } | null {
+/** Same formula, only over `QUICK_IDS`. Null unless all three are answered. */
+export function scoreQuick(answers: Readonly<Record<string, Level | undefined>>): Score {
+  let answered = 0;
+  let points = 0;
+  for (const id of QUICK_IDS) {
+    const level = answers[id];
+    if (level === undefined) continue;
+    answered += 1;
+    points += level;
+  }
+  const maxPoints = answered * MAX_LEVEL;
+  const index = answered === QUICK_IDS.length ? Math.round((100 * points) / maxPoints) : null;
+  return { answered, points, maxPoints, index };
+}
+
+/** Reads `?s=62&p=courtier` and optional `q=3` for the short version. The profile is always re-derived from the score. */
+export function parseShared(search: string): { index: number; profile: ProfileBand; quick: boolean } | null {
   const params = new URLSearchParams(search);
   const raw = params.get('s');
   if (raw === null || !/^\d{1,3}$/.test(raw)) return null;
   const index = Number(raw);
   if (index < 0 || index > 100) return null;
-  return { index, profile: profileFor(index) };
+  return { index, profile: profileFor(index), quick: params.get('q') === '3' };
 }
 
 export const SITE_ORIGIN = 'https://bjbeyond.it';
@@ -115,9 +148,10 @@ export const TEST_PATH: Record<Lang, string> = {
   fr: '/fr/test/',
 };
 
-export function shareUrl(lang: Lang, index: number): string {
+export function shareUrl(lang: Lang, index: number, quick = false): string {
   const profile = profileFor(index);
-  return `${SITE_ORIGIN}${TEST_PATH[lang]}?s=${index}&p=${profile.id}`;
+  const base = `${SITE_ORIGIN}${TEST_PATH[lang]}?s=${index}&p=${profile.id}`;
+  return quick ? `${base}&q=3` : base;
 }
 
 /** `fmt('{n} of {total}', { n: 3, total: 9 })` -> '3 of 9'. */
