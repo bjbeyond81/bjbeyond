@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { INDEXABLE_ROUTES, absoluteUrl } from '@/lib/routes';
+import { LANGS, TEST_PATH } from '@/lib/agreement-test';
+import { GUIDES, GUIDES_MODIFIED, GUIDE_HUB, guideAlternates, guidePath } from '@/lib/guides';
 
 /**
  * Required by `output: 'export'`. A `sitemap.ts` / `robots.ts` is a Route
@@ -61,6 +63,10 @@ const LASTMOD: Record<string, string> = {
   '/judgment/': SITE_WIDE,
   '/test/': SITE_WIDE,
   '/it/test/': SITE_WIDE,
+  '/fr/test/': SITE_WIDE,
+  '/de/test/': SITE_WIDE,
+  '/pt/test/': SITE_WIDE,
+  '/es/test/': SITE_WIDE,
 };
 
 /**
@@ -93,13 +99,25 @@ const ALTERNATES: Record<string, { languages: Record<string, string> }> = {
 };
 
 const TEST_ALTERNATES = {
-  languages: {
-    en: absoluteUrl('/test/'),
-    it: absoluteUrl('/it/test/'),
-  },
+  languages: Object.fromEntries(LANGS.map((l) => [l, absoluteUrl(TEST_PATH[l])])),
 };
-ALTERNATES['/test/'] = TEST_ALTERNATES;
-ALTERNATES['/it/test/'] = TEST_ALTERNATES;
+for (const l of LANGS) ALTERNATES[TEST_PATH[l]] = TEST_ALTERNATES;
+
+const HUB_ALTERNATES = { languages: { en: absoluteUrl(GUIDE_HUB.en), it: absoluteUrl(GUIDE_HUB.it) } };
+ALTERNATES[GUIDE_HUB.en] = HUB_ALTERNATES;
+ALTERNATES[GUIDE_HUB.it] = HUB_ALTERNATES;
+LASTMOD[GUIDE_HUB.en] = GUIDES_MODIFIED;
+LASTMOD[GUIDE_HUB.it] = GUIDES_MODIFIED;
+for (const lang of ['en', 'it'] as const) {
+  for (const g of GUIDES[lang]) {
+    const { 'x-default': _xd, ...languages } = guideAlternates(g.id);
+    void _xd;
+    ALTERNATES[guidePath(lang, g.slug)] = {
+      languages: Object.fromEntries(Object.entries(languages).map(([k, v]) => [k, absoluteUrl(v)])),
+    };
+    LASTMOD[guidePath(lang, g.slug)] = GUIDES_MODIFIED;
+  }
+}
 
 const STATIC_URLS: MetadataRoute.Sitemap = [
   {

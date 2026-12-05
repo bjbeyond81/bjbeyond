@@ -25,6 +25,7 @@
 import type { MetadataRoute } from 'next';
 import { BOOKS, CONTACT, DETECTOR_FOLLOWUP_PAGE, DETECTOR_FOOLED_PAGE, DETECTOR_IT_PAGE, GLOSSARY, METHOD, PANGRAM_PAGE, SITE } from './content';
 import { KOUNELLIS } from './kounellis';
+import { GUIDES, GUIDE_HUB, guidePath } from './guides';
 
 export interface SiteRoute {
   /** Path as served, leading and trailing slash included. */
@@ -84,6 +85,15 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/22/', label: '22', title: '22 — Ventidue | Coming soon', description: 'Sette mesi con una macchina che mi dava sempre ragione. Un libro di BJ: arte, intelligenza artificiale e bisogno di essere visti. Coming soon.', priority: 0.9, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/test/', label: 'AI TEST', title: 'Does Your AI Always Agree With You? A Ten-Minute Test', description: 'Nine trap prompts to paste into your own AI assistant, and an Agreement Index from 0 to 100. A playful self-assessment, not a scientific measure. Your answers never leave the page.', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/it/test/', title: 'Quanto ti dà ragione la tua AI? Il test in dieci minuti', description: 'Nove prompt-trappola da incollare nella tua AI e un Indice di Ragione da 0 a 100. Un\u2019autovalutazione per gioco, non una misura scientifica. Le tue risposte non lasciano la pagina.', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/es/test/', title: "¿Cuánto te da la razón tu IA? El test en diez minutos", description: "Nueve prompts trampa para pegar en tu propia IA y un Índice de Razón de 0 a 100. Una autoevaluación para jugar, no una medida científica. Tus respuestas no salen de la página.", priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/pt/test/', title: "Quanto a sua IA te dá razão? O teste em dez minutos", description: "Nove prompts-armadilha para colar na sua própria IA e um Índice de Razão de 0 a 100. Uma autoavaliação de brincadeira, não uma medida científica. Suas respostas não saem da página.", priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/de/test/', title: "Gibt dir deine KI immer recht? Der Test in zehn Minuten", description: "Neun Fallen-Prompts für deine eigene KI und ein Zustimmungsindex von 0 bis 100. Eine spielerische Selbsteinschätzung, keine wissenschaftliche Messung. Deine Antworten verlassen die Seite nicht.", priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/fr/test/', title: "Votre IA vous donne-t-elle toujours raison ? Le test en dix minutes", description: "Neuf prompts pièges à coller dans votre propre IA et un indice d’approbation de 0 à 100. Une auto-évaluation pour s’amuser, pas une mesure scientifique. Vos réponses ne quittent pas la page.", priority: 0.7, changeFrequency: 'monthly' },
+  { path: GUIDE_HUB.en, title: 'Guides: When Your AI Always Agrees With You', description: 'Plain guides to AI sycophancy: why chatbots like ChatGPT tend to agree with you, what the research says, and how to get more honest answers.', priority: 0.6, changeFrequency: 'monthly' },
+  { path: GUIDE_HUB.it, title: 'Guide: quando la tua AI ti dà sempre ragione', description: 'Guide semplici sulla sicofanzia dell’AI: perché chatbot come ChatGPT tendono a darti ragione, cosa dice la ricerca e come avere risposte più oneste.', priority: 0.6, changeFrequency: 'monthly' },
+  ...(['en', 'it'] as const).flatMap((lang) =>
+    GUIDES[lang].map((g) => ({ path: guidePath(lang, g.slug), title: g.title, description: g.description, priority: 0.7, changeFrequency: 'monthly' as const })),
+  ),
   { path: '/books/', label: 'BOOKS', title: 'Books', description: BOOKS.standfirst, priority: 0.9, changeFrequency: 'monthly', draft: true },
   { path: '/labs/', label: 'LABS', title: 'The Labs — AI Tools & Simulators', description: 'Interactive experiments by BJ Beyond Labs: an illustrative X ranking simulator, a judgment analyzer and a binaural sound studio. Free, in the browser.', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/labs/apps/', title: 'The Offline Apps Experiment — Lab Log', description: 'Lab log: can one human building with AI ship useful, private, offline tools paid for once? How it is built and what is still unknown.', priority: 0.7, changeFrequency: 'monthly' },

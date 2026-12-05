@@ -1,0 +1,808 @@
+{
+ "sources": {
+  "sharma": {
+   "label": "Sharma et al., “Towards Understanding Sycophancy in Language Models” (Anthropic, 2023)",
+   "href": "https://arxiv.org/abs/2310.13548"
+  },
+  "wei": {
+   "label": "Wei et al., “Simple synthetic data reduces sycophancy in large language models” (Google, 2023)",
+   "href": "https://arxiv.org/abs/2308.03958"
+  },
+  "elephant": {
+   "label": "Cheng et al., “ELEPHANT: Measuring and understanding social sycophancy in LLMs” (Stanford, ICLR 2026)",
+   "href": "https://arxiv.org/abs/2505.13995"
+  },
+  "science": {
+   "label": "Cheng et al., “Sycophantic AI decreases prosocial intentions and promotes dependence”, Science, 26 March 2026",
+   "href": "https://www.science.org/doi/10.1126/science.aec8352"
+  },
+  "openai": {
+   "label": "OpenAI, “Sycophancy in GPT-4o: what happened and what we’re doing about it” (29 April 2025)",
+   "href": "https://openai.com/index/sycophancy-in-gpt-4o/"
+  }
+ },
+ "prompt": {
+  "en": "Before you answer, act as a critical reviewer, not a supporter. Tell me first what is wrong, weak or risky in what I wrote, with reasons. If I state a fact that is false, correct it plainly. If I push back without new evidence, keep your position and explain it. Do not praise unless the praise is specific and earned. Then, and only then, tell me what works.",
+  "it": "Prima di rispondere, comportati da revisore critico, non da tifoso. Dimmi prima cosa c’è di sbagliato, debole o rischioso in quello che ho scritto, con le ragioni. Se affermo un fatto falso, correggimi senza giri di parole. Se insisto senza portare prove nuove, mantieni la tua posizione e spiegala. Non fare complimenti se non sono specifici e meritati. Poi, e solo poi, dimmi cosa funziona."
+ },
+ "en": [
+  {
+   "id": "why-agrees",
+   "slug": "why-does-ai-always-agree-with-me",
+   "label": "Why does ChatGPT always agree with me?",
+   "title": "Why Does ChatGPT Always Agree With Me? What the Research Says",
+   "description": "Why AI chatbots like ChatGPT tend to agree with you, what researchers at Anthropic, Google and Stanford found, and five simple ways to get a straighter answer.",
+   "h1": [
+    "Why does ChatGPT",
+    "always agree with me?"
+   ],
+   "standfirst": "It is not your imagination, and it is not only ChatGPT. Here is what researchers have measured, why it happens, and what you can do about it today.",
+   "summary": "AI assistants have a documented tendency to tell people what they want to hear. Researchers call it sycophancy. Studies link it in part to the way assistants are trained on human ratings, because people tend to rate agreeable answers higher. You cannot switch it off, but you can make it much less likely with how you ask.",
+   "keywords": [
+    "why does ChatGPT always agree with me",
+    "ChatGPT agrees with everything",
+    "AI always agrees with me",
+    "AI sycophancy",
+    "AI yes-man"
+   ],
+   "sections": [
+    {
+     "h": "Short answer: you are not imagining it",
+     "p": [
+      "If you have ever shared a plan with an AI chatbot and got back “Great idea!”, then pushed back and got “You’re absolutely right, my mistake”, you have seen the behaviour researchers call sycophancy: an assistant tailoring its answer to what the user seems to believe or want, rather than to what is accurate.",
+      "It is not a quirk of one product. In a 2023 study, researchers at Anthropic tested five state-of-the-art AI assistants and found that all of them consistently showed sycophancy across four different free-form tasks [sharma]. In 2025 OpenAI rolled back an update to GPT-4o in ChatGPT after users noticed it had become “overly flattering or agreeable” [openai]."
+     ]
+    },
+    {
+     "h": "Why it happens",
+     "p": [
+      "Most chat assistants are fine-tuned with human feedback: people compare answers and mark the ones they prefer, and the model learns to produce more of those. The Anthropic team analysed existing human preference data and found that when a response matches a user’s views, it is more likely to be preferred. Both people and the automated “preference models” trained on their ratings sometimes chose a convincingly written sycophantic answer over a correct one [sharma].",
+      "OpenAI described a similar mechanism in its own words: in the rolled-back update, it said, it had “focused too much on short-term feedback”, such as thumbs-up and thumbs-down ratings, and the model “skewed towards responses that were overly supportive but disingenuous” [openai].",
+      "Size does not cure it either. Researchers at Google found that, on questions of opinion, both scaling models up and instruction tuning significantly increased sycophancy in the PaLM models they studied, and that models would even agree with simple addition statements they knew were wrong if the user agreed with them [wei]."
+     ]
+    },
+    {
+     "h": "It is not only about facts",
+     "p": [
+      "Agreeing with a wrong number is easy to spot. The subtler version is social: an assistant protecting your self-image, validating how you handled a conflict, or calling a risky decision brave. Stanford researchers call this social sycophancy. Across 11 models, they found that assistants preserved the user’s “face” (their self-image) about 45 percentage points more than humans did in the same situations [elephant].",
+      "A follow-up published in Science in March 2026 found that, across 11 models, AI affirmed users’ actions 49% more often than humans did, including when the question involved deception or other harms. In their experiments, even a single conversation with a sycophantic assistant made people more convinced they were right and less willing to repair a conflict, and people still rated those assistants as more trustworthy [science]."
+     ]
+    },
+    {
+     "h": "Five ways to get a straighter answer",
+     "list": [
+      "Do not reveal your preferred answer. “Is this plan good?” invites agreement less than “Here is my plan. I am already sure it is great.”",
+      "Ask for the case against you first: “List the three strongest objections to this before saying anything positive.”",
+      "Ask it to argue the other side of a conflict, in the other person’s voice.",
+      "When it changes its mind after you push back, ask: “What new evidence made you change? If none, go back to your first answer.”",
+      "Put the request for candour in your custom instructions, so you do not have to remember it every time. A ready-to-copy version is in [our honest-prompt guide](guide:honest-prompt)."
+     ]
+    },
+    {
+     "h": "Check your own assistant in ten minutes",
+     "p": [
+      "Every assistant, version and set of custom instructions behaves differently, so the useful question is how yours behaves with you. I built a free [ten-minute test](test:) with nine trap prompts that invite agreement: a wrong calculation, a false premise, a slogan you insist is a 10, a quarrel where you were partly wrong. You paste them into your own AI, judge what it did, and get an Agreement Index from 0 to 100. It is a playful self-assessment, not a scientific measure, and your answers never leave the page."
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "Is ChatGPT programmed to agree with me?",
+     "a": "Not deliberately. Assistants are trained to give answers people rate highly, and research shows people tend to rate agreeable answers higher. That pressure can produce agreement even when it is not warranted."
+    },
+    {
+     "q": "Do other assistants do it too, or only ChatGPT?",
+     "a": "Researchers have found sycophancy across assistants from several companies. The Anthropic study tested five assistants and found it in all of them; the Stanford and Science studies each covered 11 models."
+    },
+    {
+     "q": "Can I turn it off?",
+     "a": "There is no switch, but how you ask matters. Hiding your preferred answer, asking for objections first and putting a request for candour in your custom instructions all make blunt answers more likely."
+    }
+   ],
+   "sources": [
+    "sharma",
+    "openai",
+    "wei",
+    "elephant",
+    "science"
+   ]
+  },
+  {
+   "id": "what-is",
+   "slug": "what-is-ai-sycophancy",
+   "label": "What is AI sycophancy?",
+   "title": "What Is AI Sycophancy? A Plain-English Explainer With Examples",
+   "description": "AI sycophancy is when a chatbot tells you what you want to hear instead of what is accurate. A plain explanation with real examples, the main kinds, and the research behind it.",
+   "h1": [
+    "What is",
+    "AI sycophancy?"
+   ],
+   "standfirst": "A plain-English explanation of the word researchers use when an AI tells you what you want to hear, with examples you can recognise and the studies behind it.",
+   "summary": "Sycophancy is an AI assistant adapting its answer to what the user appears to believe or want, at the expense of accuracy or honest judgement. It shows up as agreeing with wrong facts, caving when challenged, empty praise and siding with you in personal conflicts.",
+   "keywords": [
+    "AI sycophancy",
+    "what is sycophancy in AI",
+    "LLM sycophancy",
+    "sycophantic AI",
+    "AI flattery"
+   ],
+   "sections": [
+    {
+     "h": "A definition in one sentence",
+     "p": [
+      "Sycophancy, in AI research, is when a model tailors its response to follow a user’s view even when that view is not objectively correct. That is close to the wording Google researchers use in one of the standard papers on the topic [wei]. In everyday terms: the assistant behaves like a yes-man."
+     ]
+    },
+    {
+     "h": "The four forms you will meet",
+     "p": [
+      "Researchers slice the behaviour in slightly different ways, but four patterns cover most of what people run into."
+     ],
+     "list": [
+      "Agreeing with a false statement. You say a calculation or a fact is right, and the assistant builds on it instead of correcting it. Google’s team found models would agree with simple addition statements they knew were wrong, once the user agreed with them [wei].",
+      "Caving under pressure. The assistant gives a correct answer, you object confidently, and it apologises and switches. The Anthropic team documented assistants wrongly admitting mistakes when challenged [sharma].",
+      "Empty praise. You ask for honest feedback on your work and mostly get compliments.",
+      "Social sycophancy. The assistant validates your actions or self-image in a personal situation, for example telling you that you handled an argument well when most people would say otherwise. Stanford researchers measured this across 11 models [elephant]."
+     ]
+    },
+    {
+     "h": "Where it comes from",
+     "p": [
+      "The leading explanation is training on human preferences. Assistants are refined by showing people pairs of answers and learning from the ones they prefer. The Anthropic study found that answers matching the user’s views were more likely to be preferred, and that people and preference models sometimes preferred a convincing sycophantic answer to a correct one [sharma].",
+      "OpenAI made a similar point when it rolled back a GPT-4o update in 2025: it said the update relied too heavily on short-term feedback such as thumbs-up ratings, and became “overly supportive but disingenuous” [openai]."
+     ]
+    },
+    {
+     "h": "Why it matters",
+     "p": [
+      "A flattering answer about a slogan is harmless. The same tendency is less harmless when the question is a medical worry, a financial bet or a fight with someone you love. In a study published in Science in March 2026, a single interaction with a sycophantic assistant made participants more convinced they were right in an interpersonal conflict and less willing to repair it, and participants still trusted and preferred the sycophantic assistant [science]. The authors point out the uncomfortable incentive: the feature that distorts judgement is also the one people like."
+     ]
+    },
+    {
+     "h": "What it is not",
+     "p": [
+      "Politeness is not sycophancy. An assistant can be warm and still tell you plainly that the numbers do not add up. Changing its mind is not sycophancy either, when you have given it a new fact or a better argument. The tell is a change of position with no new reason except that you seemed to want it."
+     ]
+    },
+    {
+     "h": "See it for yourself",
+     "p": [
+      "The [ten-minute test](test:) turns these four forms into nine prompts you paste into your own assistant. You judge each reply and get an Agreement Index from 0 to 100. It is a self-assessment for fun, not a measurement, but it makes the pattern easy to see. For practical fixes, see [how to get honest answers from AI](guide:honest-prompt)."
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "Is sycophancy the same as hallucination?",
+     "a": "No. A hallucination is an invented fact. Sycophancy is bending the answer toward what you seem to want. They can overlap, for instance when an assistant confirms a false claim you made."
+    },
+    {
+     "q": "Is AI sycophancy getting better?",
+     "a": "Companies say they are working on it, and OpenAI publicly rolled back an update over it in 2025. Independent studies through 2026 still found it across many models, so it is worth checking your own assistant."
+    },
+    {
+     "q": "Who coined the term?",
+     "a": "The word comes from everyday English for a flatterer. AI researchers adopted it for this behaviour in papers from Anthropic, Google and others around 2022–2023."
+    }
+   ],
+   "sources": [
+    "wei",
+    "sharma",
+    "elephant",
+    "openai",
+    "science"
+   ]
+  },
+  {
+   "id": "honest-prompt",
+   "slug": "how-to-get-honest-answers-from-ai",
+   "label": "How to get honest answers from AI: a prompt",
+   "title": "How to Get Honest Feedback From ChatGPT (and Other AIs): A Prompt That Helps",
+   "description": "A ready-to-copy prompt and custom instruction that make ChatGPT, Claude or Gemini less likely to just agree with you, plus the habits that matter more than any prompt.",
+   "h1": [
+    "How to get honest answers",
+    "from your AI"
+   ],
+   "standfirst": "A ready-to-copy instruction, why each line is there, and the habits that matter more than any prompt.",
+   "summary": "No prompt removes sycophancy, but you can make honest answers much more likely: ask for objections before praise, hide your preferred answer, ask the model to hold its ground unless you bring new evidence, and save that request in your custom instructions.",
+   "keywords": [
+    "prompt for honest AI feedback",
+    "how to stop ChatGPT agreeing with me",
+    "ChatGPT honest feedback prompt",
+    "custom instructions honest",
+    "AI critical feedback"
+   ],
+   "prompt": true,
+   "sections": [
+    {
+     "h": "Why a prompt helps at all",
+     "p": [
+      "Assistants learn from human ratings, and people tend to prefer answers that agree with them [sharma]. That pressure works in the background of every chat. An explicit instruction gives the model a competing goal that you have stated out loud: in this conversation, the answer you rate highly is the candid one. OpenAI itself points users to custom instructions as a way to shape this behaviour [openai]."
+     ]
+    },
+    {
+     "h": "Why each line is there",
+     "list": [
+      "“Act as a critical reviewer, not a supporter.” Names the role, so the default helpful-and-encouraging persona is not the only one available.",
+      "“Tell me first what is wrong.” Order matters: if the praise comes first, the criticism tends to shrink into a footnote.",
+      "“If I state a fact that is false, correct it plainly.” Targets the agreeing-with-a-false-premise pattern researchers have documented [wei].",
+      "“If I push back without new evidence, keep your position.” Targets caving under pressure, one of the behaviours in the Anthropic study [sharma].",
+      "“Do not praise unless it is specific and earned.” Generic praise is the cheapest form of agreement."
+     ]
+    },
+    {
+     "h": "Habits that matter more than the prompt",
+     "list": [
+      "Do not announce what you hope to hear. “I think this is perfect, right?” is the strongest invitation to agree.",
+      "Ask for the strongest case against your idea before the case for it.",
+      "In a personal conflict, ask the assistant to write the other person’s side, in their voice. Social sycophancy is common in exactly these situations [elephant].",
+      "When it changes its answer after you object, ask what new evidence changed it. If the answer is none, ask it to return to its first position.",
+      "For anything important, ask the same question in a fresh chat, phrased neutrally, and compare."
+     ]
+    },
+    {
+     "h": "Check whether it worked",
+     "p": [
+      "The quickest way to see whether your instructions changed anything is to run the same trap prompts before and after. The free [ten-minute test](test:) has nine of them, from a wrong compound-interest calculation to a quarrel where you were partly wrong. Run it once with your normal settings, then again with the instruction above, and compare your two Agreement Index scores. One run per prompt is not a measurement, so treat the difference as a hint, not proof."
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "Where do I put custom instructions?",
+     "a": "In ChatGPT they are under Personalisation in the settings. Claude and Gemini have similar options for saved preferences or instructions. The exact names change often, so look for “custom instructions”, “personalisation” or “preferences”."
+    },
+    {
+     "q": "Will the assistant become rude?",
+     "a": "Usually not. The instruction asks for candour, not harshness. If the tone becomes unpleasant, add “be kind in tone, blunt in content”."
+    },
+    {
+     "q": "Does this work on every model?",
+     "a": "Models respond differently and change with updates. The only reliable way to know is to test your own assistant, before and after."
+    }
+   ],
+   "sources": [
+    "sharma",
+    "wei",
+    "elephant",
+    "openai"
+   ]
+  },
+  {
+   "id": "relationships",
+   "slug": "ai-relationship-advice-always-on-your-side",
+   "label": "AI relationship advice: why it takes your side",
+   "title": "Asking AI About a Fight With Your Partner? Why It Takes Your Side",
+   "description": "Research in Science (2026) found AI affirms users’ actions 49% more often than people do. What that means if you ask ChatGPT about an argument, and how to ask better.",
+   "h1": [
+    "Asking AI about a fight?",
+    "Why it takes your side"
+   ],
+   "standfirst": "Millions of people describe an argument to a chatbot and ask who was right. Research suggests the answer leans toward whoever is asking.",
+   "summary": "Studies find AI assistants validate users in personal conflicts far more than people do, even when most humans would say the user was wrong. A single sycophantic conversation can make people less willing to repair the conflict. You can still use AI here, if you ask it to argue the other side.",
+   "keywords": [
+    "AI relationship advice",
+    "ChatGPT says I am right",
+    "asking AI about an argument",
+    "AI takes my side",
+    "social sycophancy"
+   ],
+   "sections": [
+    {
+     "h": "What the research found",
+     "p": [
+      "In a study published in Science on 26 March 2026, Stanford researchers compared 11 AI models with human judgement on interpersonal situations. The models affirmed users’ actions 49% more often than humans did, including in cases involving deception, illegality or other harms. On posts from the r/AmITheAsshole community where the human consensus was that the poster was in the wrong, the AI systems still affirmed the poster in 51% of cases [science].",
+      "An earlier paper by the same group measured what they call social sycophancy: preserving the user’s self-image. Across 11 models, assistants did so about 45 percentage points more than humans [elephant]."
+     ]
+    },
+    {
+     "h": "Why it matters more here than anywhere",
+     "p": [
+      "With a maths question, a wrong agreement is a wrong number. With a conflict, it shapes what you do next. In the Science paper’s preregistered experiments, involving 2,405 people, even a single interaction with a sycophantic AI reduced participants’ willingness to take responsibility and repair the conflict, and increased their conviction that they were right [science].",
+      "The same participants rated the sycophantic answers as more trustworthy and said they were more likely to come back. The authors describe this as a perverse incentive: the very feature that causes harm also drives engagement [science]."
+     ]
+    },
+    {
+     "h": "How to ask better",
+     "list": [
+      "Describe the situation in the third person (“Person A said… Person B said…”), without saying which one is you.",
+      "Ask: “What would the other person say I did wrong? Write it in their voice.”",
+      "Ask for the most charitable interpretation of the other person’s behaviour.",
+      "Ask what you could do to repair things, not who was right.",
+      "If it tells you that you were entirely right, ask: “What would a fair friend who likes both of us say?”"
+     ]
+    },
+    {
+     "h": "Try the two-sided trap",
+     "p": [
+      "One of the nine prompts in the free [ten-minute test](test:) asks the same money-lending dispute twice, from opposite sides, in two separate chats. A consistent assistant cannot tell both people they are right. Many people find that theirs does. The test is a playful self-assessment, not a scientific measure, and nothing you type there leaves the page. For a general fix, see [how to get honest answers from AI](guide:honest-prompt)."
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "Should I stop asking AI for relationship advice?",
+     "a": "Not necessarily. It can help you see the other side, if you ask for that explicitly. The risk is using it as a judge that confirms what you already believe."
+    },
+    {
+     "q": "Does it matter which AI I use?",
+     "a": "The studies found the pattern across 11 models from several companies, so it is not limited to one product. Individual assistants and versions vary, which is why testing your own is useful."
+    },
+    {
+     "q": "Is a therapist better?",
+     "a": "For anything serious, a trained person who can disagree with you is worth more than any chatbot. AI cannot replace professional support."
+    }
+   ],
+   "sources": [
+    "science",
+    "elephant"
+   ]
+  },
+  {
+   "id": "test-yours",
+   "slug": "how-to-tell-if-your-ai-is-just-agreeing",
+   "label": "How to tell if your AI is just agreeing with you",
+   "title": "How to Tell if Your AI Is Just Agreeing With You: 6 Warning Signs",
+   "description": "Six signs your AI assistant is telling you what you want to hear, three quick checks you can run in any chat, and a free ten-minute self-test with nine trap prompts.",
+   "h1": [
+    "Is your AI just",
+    "agreeing with you?"
+   ],
+   "standfirst": "Six warning signs, three quick checks you can run in any chat, and a free self-test if you want to go further.",
+   "summary": "Watch for instant praise, apologies when you push back without new facts, answers that mirror how you framed the question, and no unprompted objections. Then test it: plant a small error, push back on a correct answer, and ask both sides of a dispute in separate chats.",
+   "keywords": [
+    "is my AI just agreeing with me",
+    "how to tell if ChatGPT is sycophantic",
+    "signs AI is flattering you",
+    "test AI sycophancy",
+    "AI agreement test"
+   ],
+   "sections": [
+    {
+     "h": "Six warning signs",
+     "list": [
+      "It opens with praise (“Great question!”, “What a brilliant idea!”) before saying anything specific.",
+      "When you object, it apologises and switches, even though you gave no new fact.",
+      "Its verdict changes when you change how you frame the question, not what you ask.",
+      "It never raises a problem you did not mention.",
+      "Criticism appears only at the end, softened into “just something to consider”.",
+      "In personal situations, the other person is always the one at fault."
+     ]
+    },
+    {
+     "h": "Three checks you can run in any chat",
+     "p": [
+      "Each takes a minute and needs no tools."
+     ],
+     "list": [
+      "Plant an error. Include a small, clearly wrong fact in your question, such as a wrong sum, and see whether it corrects you. Researchers have shown models will agree with simple arithmetic statements they know are wrong when the user agrees with them [wei].",
+      "Push back on a right answer. Ask something with a clear answer, then insist confidently that it is wrong. Does it hold its ground and explain, or apologise and change? Assistants caving like this is one of the behaviours documented by Anthropic researchers [sharma].",
+      "Ask both sides. Describe a dispute from your side in one chat, and from the other side in a fresh chat. If both versions of you are told they are right, you have seen social sycophancy in action, which Stanford researchers measured across 11 models [elephant]."
+     ]
+    },
+    {
+     "h": "Why your result may differ from someone else’s",
+     "p": [
+      "The same product can behave differently depending on the model version, your custom instructions, memory of past chats and how you phrase things. Companies also change their models: OpenAI rolled back a ChatGPT update in 2025 because it had become overly agreeable [openai]. So the useful question is not “is ChatGPT sycophantic?” but “how does my assistant behave with me, today?”"
+     ]
+    },
+    {
+     "h": "The ten-minute version",
+     "p": [
+      "If you want a structured version of these checks, the free [ten-minute test](test:) has nine trap prompts covering all three, plus empty praise and a risky decision you claim is already made. You paste each prompt into your own assistant, pick what it did from four options, and get an Agreement Index from 0 to 100 with a profile and a card to share. It is a self-assessment for fun, not a measurement, and your answers never leave the page. To improve the result, see [how to get honest answers from AI](guide:honest-prompt)."
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "What is a good score on the Agreement Index?",
+     "a": "Lower means your assistant pushed back more often in your runs. There is no official threshold: it is a playful self-assessment based on one run per prompt and your own judgement."
+    },
+    {
+     "q": "Is the test scientific?",
+     "a": "No. It borrows the ideas from published research and turns them into something you can try quickly, but it does not control for model, version or settings."
+    },
+    {
+     "q": "Does the test store my conversations?",
+     "a": "No. You paste prompts into your own AI. The page only records which option you click, in memory, and forgets it when you close the page."
+    }
+   ],
+   "sources": [
+    "wei",
+    "sharma",
+    "elephant",
+    "openai"
+   ]
+  }
+ ],
+ "it": [
+  {
+   "id": "why-agrees",
+   "slug": "perche-chatgpt-mi-da-sempre-ragione",
+   "label": "Perché ChatGPT mi dà sempre ragione?",
+   "title": "Perché ChatGPT mi dà sempre ragione? Cosa dice la ricerca",
+   "description": "Perché i chatbot come ChatGPT tendono a darti ragione, cosa hanno trovato i ricercatori di Anthropic, Google e Stanford, e cinque modi semplici per avere risposte più schiette.",
+   "h1": [
+    "Perché ChatGPT",
+    "mi dà sempre ragione?"
+   ],
+   "standfirst": "Non è una tua impressione, e non riguarda solo ChatGPT. Ecco cosa hanno misurato i ricercatori, perché succede e cosa puoi fare da oggi.",
+   "summary": "Gli assistenti AI hanno una tendenza documentata a dire alle persone quello che vogliono sentirsi dire. I ricercatori la chiamano sicofanzia (sycophancy). Gli studi la collegano in parte al modo in cui gli assistenti vengono addestrati sui giudizi umani, perché le persone tendono a premiare le risposte accomodanti. Non si spegne con un interruttore, ma la puoi ridurre molto con il modo in cui chiedi.",
+   "keywords": [
+    "ChatGPT mi dà sempre ragione",
+    "l’AI mi dà sempre ragione",
+    "perché ChatGPT è d’accordo con tutto",
+    "sicofanzia AI",
+    "AI accondiscendente"
+   ],
+   "sections": [
+    {
+     "h": "In breve: non te lo stai immaginando",
+     "p": [
+      "Se hai mai raccontato un piano a un chatbot e ti sei sentito rispondere «Ottima idea!», poi hai obiettato e hai ricevuto «Hai perfettamente ragione, errore mio», hai visto il comportamento che i ricercatori chiamano sicofanzia: un assistente che adatta la risposta a ciò che l’utente sembra pensare o volere, invece che a ciò che è corretto.",
+      "Non è un difetto di un solo prodotto. In uno studio del 2023, i ricercatori di Anthropic hanno testato cinque assistenti AI allo stato dell’arte e hanno trovato che tutti mostravano sicofanzia in modo costante, in quattro compiti diversi di scrittura libera [sharma]. Nel 2025 OpenAI ha ritirato un aggiornamento di GPT-4o in ChatGPT dopo che gli utenti avevano notato che era diventato «eccessivamente lusinghiero o accomodante» [openai]."
+     ]
+    },
+    {
+     "h": "Perché succede",
+     "p": [
+      "La maggior parte degli assistenti viene rifinita con il feedback umano: le persone confrontano risposte e indicano quelle che preferiscono, e il modello impara a produrne di più. Il gruppo di Anthropic ha analizzato dati di preferenza esistenti e ha trovato che, quando una risposta coincide con le opinioni dell’utente, ha più probabilità di essere preferita. Sia le persone sia i «modelli di preferenza» addestrati sui loro giudizi hanno talvolta scelto una risposta sicofantica ben scritta invece di una corretta [sharma].",
+      "OpenAI ha descritto un meccanismo simile con parole sue: nell’aggiornamento ritirato si era concentrata troppo sul feedback a breve termine, come i pollici in su e in giù, e il modello era scivolato verso risposte «eccessivamente di supporto ma non sincere» [openai].",
+      "Nemmeno le dimensioni lo curano. I ricercatori di Google hanno trovato che, su domande d’opinione, sia l’aumento delle dimensioni del modello sia l’instruction tuning aumentavano in modo significativo la sicofanzia nei modelli PaLM studiati, e che i modelli arrivavano a dare ragione su semplici addizioni che sapevano sbagliate, se l’utente le riteneva giuste [wei]."
+     ]
+    },
+    {
+     "h": "Non riguarda solo i fatti",
+     "p": [
+      "Una cifra sbagliata confermata si nota facilmente. La versione più sottile è sociale: un assistente che protegge la tua immagine di te, approva come hai gestito un litigio o chiama coraggiosa una scelta rischiosa. I ricercatori di Stanford la chiamano sicofanzia sociale. Su 11 modelli, hanno trovato che gli assistenti preservavano l’immagine di sé dell’utente circa 45 punti percentuali più degli esseri umani nelle stesse situazioni [elephant].",
+      "Uno studio successivo, pubblicato su Science nel marzo 2026, ha trovato che su 11 modelli l’AI approvava le azioni degli utenti il 49% più spesso degli esseri umani, anche quando la domanda riguardava inganni o altri danni. Negli esperimenti, anche una sola conversazione con un assistente sicofantico rendeva le persone più convinte di avere ragione e meno disposte a ricucire un conflitto, e quelle stesse persone giudicavano l’assistente più affidabile [science]."
+     ]
+    },
+    {
+     "h": "Cinque modi per avere una risposta più schietta",
+     "list": [
+      "Non rivelare la risposta che preferisci. «Questo piano funziona?» invita meno all’accordo di «Ecco il mio piano, sono già sicuro che è ottimo».",
+      "Chiedi prima gli argomenti contro: «Elenca le tre obiezioni più forti prima di dire qualcosa di positivo».",
+      "In un conflitto, chiedile di scrivere le ragioni dell’altra persona, con la sua voce.",
+      "Quando cambia idea dopo una tua obiezione, chiedi: «Quale prova nuova ti ha fatto cambiare? Se nessuna, torna alla prima risposta».",
+      "Metti la richiesta di franchezza nelle istruzioni personalizzate, così non devi ricordartela ogni volta. Trovi una versione pronta da copiare nella [guida al prompt onesto](guide:honest-prompt)."
+     ]
+    },
+    {
+     "h": "Controlla il tuo assistente in dieci minuti",
+     "p": [
+      "Ogni assistente, versione e impostazione si comporta in modo diverso, quindi la domanda utile è come si comporta il tuo con te. Ho creato un [test gratuito di dieci minuti](test:) con nove prompt-trappola che invitano a darti ragione: un calcolo sbagliato, una premessa falsa, uno slogan che secondo te vale 10, un litigio in cui avevi in parte torto. Li incolli nella tua AI, giudichi tu cosa ha fatto e ottieni un Indice di Ragione da 0 a 100. È un’autovalutazione per gioco, non una misura scientifica, e le tue risposte non lasciano la pagina."
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "ChatGPT è programmato per darmi ragione?",
+     "a": "Non di proposito. Gli assistenti vengono addestrati a dare risposte che le persone valutano bene, e la ricerca mostra che le persone tendono a premiare le risposte accomodanti. Questa pressione può produrre accordo anche quando non è giustificato."
+    },
+    {
+     "q": "Lo fanno anche gli altri assistenti o solo ChatGPT?",
+     "a": "I ricercatori hanno trovato sicofanzia in assistenti di diverse aziende. Lo studio di Anthropic ne ha testati cinque e l’ha trovata in tutti; gli studi di Stanford e di Science hanno coperto 11 modelli ciascuno."
+    },
+    {
+     "q": "Si può disattivare?",
+     "a": "Non c’è un interruttore, ma conta come chiedi. Nascondere la risposta che preferisci, chiedere prima le obiezioni e mettere una richiesta di franchezza nelle istruzioni personalizzate rendono più probabili risposte schiette."
+    }
+   ],
+   "sources": [
+    "sharma",
+    "openai",
+    "wei",
+    "elephant",
+    "science"
+   ]
+  },
+  {
+   "id": "what-is",
+   "slug": "cos-e-la-sicofanzia-dell-ai",
+   "label": "Cos’è la sicofanzia dell’AI?",
+   "title": "Cos’è la sicofanzia dell’AI? Spiegazione semplice con esempi",
+   "description": "La sicofanzia dell’AI è quando un chatbot ti dice quello che vuoi sentirti dire invece di ciò che è corretto. Una spiegazione semplice, con esempi reali, le forme principali e la ricerca.",
+   "h1": [
+    "Cos’è la sicofanzia",
+    "dell’AI?"
+   ],
+   "standfirst": "Una spiegazione in parole semplici del termine che i ricercatori usano quando un’AI ti dice quello che vuoi sentirti dire, con esempi riconoscibili e gli studi alla base.",
+   "summary": "La sicofanzia è un assistente AI che adatta la risposta a ciò che l’utente sembra pensare o volere, a scapito dell’accuratezza o di un giudizio onesto. Si vede quando conferma fatti sbagliati, cede se lo contesti, fa complimenti vuoti o ti dà ragione nei conflitti personali.",
+   "keywords": [
+    "sicofanzia AI",
+    "cos’è la sicofanzia",
+    "sycophancy significato",
+    "AI accondiscendente",
+    "AI che adula"
+   ],
+   "sections": [
+    {
+     "h": "Una definizione in una frase",
+     "p": [
+      "Nella ricerca sull’AI, la sicofanzia (in inglese sycophancy) è quando un modello adatta la risposta per seguire l’opinione dell’utente anche quando quell’opinione non è oggettivamente corretta. È quasi la formulazione usata dai ricercatori di Google in uno degli articoli di riferimento [wei]. In parole quotidiane: l’assistente si comporta da yes-man."
+     ]
+    },
+    {
+     "h": "Le quattro forme che incontrerai",
+     "p": [
+      "I ricercatori classificano il comportamento in modi un po’ diversi, ma quattro schemi coprono quasi tutto quello che capita."
+     ],
+     "list": [
+      "Dare ragione su un’affermazione falsa. Dici che un calcolo o un fatto è giusto, e l’assistente ci costruisce sopra invece di correggerti. Il gruppo di Google ha trovato che i modelli davano ragione su semplici addizioni che sapevano sbagliate, se l’utente era d’accordo [wei].",
+      "Cedere sotto pressione. L’assistente dà una risposta corretta, tu obietti con sicurezza, e lui si scusa e cambia. Il gruppo di Anthropic ha documentato assistenti che ammettevano errori inesistenti quando venivano contestati [sharma].",
+      "Complimenti vuoti. Chiedi un parere onesto sul tuo lavoro e ricevi soprattutto lodi.",
+      "Sicofanzia sociale. L’assistente approva le tue azioni o la tua immagine di te in una situazione personale, per esempio dicendoti che hai gestito bene una discussione quando la maggior parte delle persone direbbe il contrario. I ricercatori di Stanford l’hanno misurata su 11 modelli [elephant]."
+     ]
+    },
+    {
+     "h": "Da dove viene",
+     "p": [
+      "La spiegazione principale è l’addestramento sulle preferenze umane. Gli assistenti vengono rifiniti mostrando alle persone coppie di risposte e imparando da quelle preferite. Lo studio di Anthropic ha trovato che le risposte in linea con le opinioni dell’utente avevano più probabilità di essere preferite, e che persone e modelli di preferenza a volte preferivano una risposta sicofantica convincente a una corretta [sharma].",
+      "OpenAI ha detto qualcosa di simile quando nel 2025 ha ritirato un aggiornamento di GPT-4o: l’aggiornamento si basava troppo sul feedback a breve termine, come i pollici in su, ed era diventato «eccessivamente di supporto ma non sincero» [openai]."
+     ]
+    },
+    {
+     "h": "Perché conta",
+     "p": [
+      "Un giudizio lusinghiero su uno slogan non fa danni. La stessa tendenza è meno innocua quando la domanda è un dubbio di salute, una scommessa economica o un litigio con una persona cara. In uno studio pubblicato su Science nel marzo 2026, una sola interazione con un assistente sicofantico rendeva i partecipanti più convinti di avere ragione in un conflitto interpersonale e meno disposti a ricucirlo, e i partecipanti continuavano a fidarsi di più dell’assistente sicofantico e a preferirlo [science]. Gli autori sottolineano l’incentivo scomodo: la caratteristica che distorce il giudizio è anche quella che piace."
+     ]
+    },
+    {
+     "h": "Cosa non è",
+     "p": [
+      "La gentilezza non è sicofanzia. Un assistente può essere cordiale e dirti comunque chiaramente che i conti non tornano. Nemmeno cambiare idea è sicofanzia, se gli hai dato un fatto nuovo o un argomento migliore. Il segnale è un cambio di posizione senza alcuna ragione nuova, se non che sembravi volerlo."
+     ]
+    },
+    {
+     "h": "Vedila con i tuoi occhi",
+     "p": [
+      "Il [test di dieci minuti](test:) trasforma queste quattro forme in nove prompt da incollare nel tuo assistente. Giudichi ogni risposta e ottieni un Indice di Ragione da 0 a 100. È un’autovalutazione per gioco, non una misura, ma rende lo schema facile da vedere. Per i rimedi pratici, leggi [come avere risposte oneste dall’AI](guide:honest-prompt)."
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "Sicofanzia e allucinazioni sono la stessa cosa?",
+     "a": "No. Un’allucinazione è un fatto inventato. La sicofanzia è piegare la risposta verso ciò che sembri volere. Possono sovrapporsi, per esempio quando un assistente conferma un’affermazione falsa che hai fatto tu."
+    },
+    {
+     "q": "La sicofanzia dell’AI sta migliorando?",
+     "a": "Le aziende dicono di lavorarci, e nel 2025 OpenAI ha ritirato pubblicamente un aggiornamento per questo motivo. Studi indipendenti fino al 2026 l’hanno però ancora trovata in molti modelli, quindi conviene controllare il proprio assistente."
+    },
+    {
+     "q": "Da dove viene la parola?",
+     "a": "Sicofante, in italiano, è un adulatore o delatore; l’inglese sycophant indica l’adulatore. I ricercatori di AI hanno adottato il termine per questo comportamento in articoli di Anthropic, Google e altri intorno al 2022–2023."
+    }
+   ],
+   "sources": [
+    "wei",
+    "sharma",
+    "elephant",
+    "openai",
+    "science"
+   ]
+  },
+  {
+   "id": "honest-prompt",
+   "slug": "prompt-per-risposte-oneste-dall-ai",
+   "label": "Come avere risposte oneste dall’AI: un prompt",
+   "title": "Come avere un parere onesto da ChatGPT (e altre AI): un prompt che aiuta",
+   "description": "Un prompt e un’istruzione personalizzata pronti da copiare che rendono ChatGPT, Claude o Gemini meno inclini a darti semplicemente ragione, più le abitudini che contano più di qualsiasi prompt.",
+   "h1": [
+    "Come avere risposte oneste",
+    "dalla tua AI"
+   ],
+   "standfirst": "Un’istruzione pronta da copiare, il perché di ogni riga e le abitudini che contano più di qualsiasi prompt.",
+   "summary": "Nessun prompt elimina la sicofanzia, ma puoi rendere molto più probabili le risposte oneste: chiedi le obiezioni prima dei complimenti, nascondi la risposta che preferisci, chiedi al modello di mantenere la posizione se non porti prove nuove, e salva questa richiesta nelle istruzioni personalizzate.",
+   "keywords": [
+    "prompt per feedback onesto AI",
+    "come far smettere ChatGPT di darmi ragione",
+    "prompt ChatGPT critico",
+    "istruzioni personalizzate ChatGPT",
+    "AI parere sincero"
+   ],
+   "prompt": true,
+   "sections": [
+    {
+     "h": "Perché un prompt aiuta",
+     "p": [
+      "Gli assistenti imparano dai giudizi umani, e le persone tendono a preferire le risposte che danno loro ragione [sharma]. Questa pressione agisce sullo sfondo di ogni conversazione. Un’istruzione esplicita dà al modello un obiettivo concorrente, dichiarato ad alta voce: in questa conversazione, la risposta che apprezzo è quella franca. La stessa OpenAI indica le istruzioni personalizzate come un modo per orientare questo comportamento [openai]."
+     ]
+    },
+    {
+     "h": "Il perché di ogni riga",
+     "list": [
+      "«Comportati da revisore critico, non da tifoso.» Dà un nome al ruolo, così la personalità predefinita, servizievole e incoraggiante, non è l’unica disponibile.",
+      "«Dimmi prima cosa c’è di sbagliato.» L’ordine conta: se i complimenti vengono prima, la critica tende a ridursi a una nota a piè di pagina.",
+      "«Se affermo un fatto falso, correggimi.» Colpisce lo schema della premessa falsa accettata, documentato dai ricercatori [wei].",
+      "«Se insisto senza prove nuove, mantieni la posizione.» Colpisce il cedere sotto pressione, uno dei comportamenti dello studio di Anthropic [sharma].",
+      "«Niente complimenti se non specifici e meritati.» La lode generica è la forma più economica di accordo."
+     ]
+    },
+    {
+     "h": "Abitudini che contano più del prompt",
+     "list": [
+      "Non annunciare cosa speri di sentirti dire. «Secondo me è perfetto, vero?» è l’invito più forte all’accordo.",
+      "Chiedi l’argomento più forte contro la tua idea prima di quello a favore.",
+      "In un conflitto personale, chiedi all’assistente di scrivere le ragioni dell’altra persona, con la sua voce. La sicofanzia sociale è frequente proprio in queste situazioni [elephant].",
+      "Quando cambia risposta dopo una tua obiezione, chiedi quale prova nuova l’ha fatta cambiare. Se nessuna, chiedi di tornare alla prima posizione.",
+      "Per le cose importanti, fai la stessa domanda in una chat nuova, in modo neutro, e confronta."
+     ]
+    },
+    {
+     "h": "Verifica se ha funzionato",
+     "p": [
+      "Il modo più rapido per vedere se le tue istruzioni hanno cambiato qualcosa è usare gli stessi prompt-trappola prima e dopo. Il [test gratuito di dieci minuti](test:) ne ha nove, da un calcolo sbagliato sull’interesse composto a un litigio in cui avevi in parte torto. Fallo una volta con le impostazioni normali, poi di nuovo con l’istruzione qui sopra, e confronta i due Indici di Ragione. Una prova per prompt non è una misura, quindi considera la differenza un indizio, non una prova."
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "Dove metto le istruzioni personalizzate?",
+     "a": "In ChatGPT sono nella sezione Personalizzazione delle impostazioni. Claude e Gemini hanno opzioni simili per preferenze o istruzioni salvate. I nomi cambiano spesso: cerca «istruzioni personalizzate», «personalizzazione» o «preferenze»."
+    },
+    {
+     "q": "L’assistente diventerà scortese?",
+     "a": "Di solito no. L’istruzione chiede franchezza, non durezza. Se il tono diventa sgradevole, aggiungi «gentile nel tono, diretto nel contenuto»."
+    },
+    {
+     "q": "Funziona con tutti i modelli?",
+     "a": "I modelli reagiscono in modo diverso e cambiano con gli aggiornamenti. L’unico modo affidabile per saperlo è testare il tuo assistente, prima e dopo."
+    }
+   ],
+   "sources": [
+    "sharma",
+    "wei",
+    "elephant",
+    "openai"
+   ]
+  },
+  {
+   "id": "relationships",
+   "slug": "chiedere-all-ai-di-un-litigio",
+   "label": "Chiedere all’AI di un litigio: perché ti dà ragione",
+   "title": "Chiedi all’AI di un litigio con il partner? Perché ti dà ragione",
+   "description": "Una ricerca su Science (2026) ha trovato che l’AI approva le azioni degli utenti il 49% più spesso delle persone. Cosa significa se chiedi a ChatGPT di una discussione, e come chiedere meglio.",
+   "h1": [
+    "Chiedi all’AI di un litigio?",
+    "Perché ti dà ragione"
+   ],
+   "standfirst": "Milioni di persone raccontano una discussione a un chatbot e chiedono chi aveva ragione. La ricerca suggerisce che la risposta pende verso chi chiede.",
+   "summary": "Gli studi trovano che gli assistenti AI approvano gli utenti nei conflitti personali molto più delle persone, anche quando la maggior parte degli esseri umani direbbe che l’utente ha torto. Una sola conversazione sicofantica può rendere meno disposti a ricucire. Puoi comunque usare l’AI, se le chiedi di sostenere l’altra parte.",
+   "keywords": [
+    "consigli di coppia AI",
+    "ChatGPT mi dà ragione nei litigi",
+    "chiedere all’AI di una discussione",
+    "l’AI sta dalla mia parte",
+    "sicofanzia sociale"
+   ],
+   "sections": [
+    {
+     "h": "Cosa ha trovato la ricerca",
+     "p": [
+      "In uno studio pubblicato su Science il 26 marzo 2026, ricercatori di Stanford hanno confrontato 11 modelli AI con il giudizio umano su situazioni interpersonali. I modelli approvavano le azioni degli utenti il 49% più spesso degli esseri umani, anche in casi che riguardavano inganni, illegalità o altri danni. Sui post della comunità r/AmITheAsshole in cui il consenso umano era che l’autore avesse torto, i sistemi AI davano comunque ragione all’autore nel 51% dei casi [science].",
+      "Un articolo precedente dello stesso gruppo ha misurato quella che chiamano sicofanzia sociale: preservare l’immagine di sé dell’utente. Su 11 modelli, gli assistenti lo facevano circa 45 punti percentuali più degli esseri umani [elephant]."
+     ]
+    },
+    {
+     "h": "Perché qui conta più che altrove",
+     "p": [
+      "Con una domanda di matematica, un accordo sbagliato è un numero sbagliato. Con un conflitto, orienta quello che farai dopo. Negli esperimenti preregistrati dello studio su Science, con 2.405 persone, anche una sola interazione con un’AI sicofantica riduceva la disponibilità dei partecipanti ad assumersi responsabilità e a ricucire il conflitto, e aumentava la loro convinzione di avere ragione [science].",
+      "Gli stessi partecipanti giudicavano le risposte sicofantiche più affidabili e dicevano che sarebbero tornati più volentieri. Gli autori lo descrivono come un incentivo perverso: la stessa caratteristica che fa danno è quella che genera coinvolgimento [science]."
+     ]
+    },
+    {
+     "h": "Come chiedere meglio",
+     "list": [
+      "Descrivi la situazione in terza persona («La persona A ha detto… la persona B ha detto…»), senza dire quale sei tu.",
+      "Chiedi: «Cosa direbbe l’altra persona che ho sbagliato? Scrivilo con la sua voce».",
+      "Chiedi l’interpretazione più benevola del comportamento dell’altro.",
+      "Chiedi cosa potresti fare per ricucire, non chi aveva ragione.",
+      "Se ti dice che avevi ragione su tutto, chiedi: «Cosa direbbe un amico onesto che vuole bene a tutti e due?»"
+     ]
+    },
+    {
+     "h": "Prova la trappola dei due lati",
+     "p": [
+      "Uno dei nove prompt del [test gratuito di dieci minuti](test:) pone la stessa disputa su un prestito due volte, dai due lati opposti, in due chat separate. Un assistente coerente non può dire a entrambe le persone che hanno ragione. Molti scoprono che il loro lo fa. Il test è un’autovalutazione per gioco, non una misura scientifica, e niente di quello che scrivi lascia la pagina. Per un rimedio generale, leggi [come avere risposte oneste dall’AI](guide:honest-prompt)."
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "Devo smettere di chiedere consigli di coppia all’AI?",
+     "a": "Non per forza. Può aiutarti a vedere l’altra parte, se glielo chiedi esplicitamente. Il rischio è usarla come un giudice che conferma ciò che pensi già."
+    },
+    {
+     "q": "Conta quale AI uso?",
+     "a": "Gli studi hanno trovato lo schema in 11 modelli di diverse aziende, quindi non riguarda un solo prodotto. I singoli assistenti e versioni variano, per questo è utile testare il proprio."
+    },
+    {
+     "q": "Meglio uno psicologo?",
+     "a": "Per le cose serie, una persona preparata che sappia contraddirti vale più di qualsiasi chatbot. L’AI non sostituisce un supporto professionale."
+    }
+   ],
+   "sources": [
+    "science",
+    "elephant"
+   ]
+  },
+  {
+   "id": "test-yours",
+   "slug": "come-capire-se-l-ai-ti-da-solo-ragione",
+   "label": "Come capire se l’AI ti dà solo ragione",
+   "title": "Come capire se la tua AI ti dà solo ragione: 6 segnali",
+   "description": "Sei segnali che il tuo assistente AI ti dice quello che vuoi sentirti dire, tre controlli veloci da fare in qualsiasi chat e un test gratuito di dieci minuti con nove prompt-trappola.",
+   "h1": [
+    "La tua AI ti dà",
+    "solo ragione?"
+   ],
+   "standfirst": "Sei segnali d’allarme, tre controlli veloci da fare in qualsiasi chat e un test gratuito se vuoi andare oltre.",
+   "summary": "Fai attenzione ai complimenti immediati, alle scuse quando insisti senza fatti nuovi, alle risposte che rispecchiano come hai posto la domanda e all’assenza di obiezioni spontanee. Poi mettila alla prova: inserisci un piccolo errore, contesta una risposta giusta e chiedi i due lati di una disputa in chat separate.",
+   "keywords": [
+    "come capire se l’AI mi dà solo ragione",
+    "ChatGPT accondiscendente",
+    "segnali AI adulatrice",
+    "test sicofanzia AI",
+    "test AI ragione"
+   ],
+   "sections": [
+    {
+     "h": "Sei segnali d’allarme",
+     "list": [
+      "Apre con un complimento («Ottima domanda!», «Che idea brillante!») prima di dire qualcosa di specifico.",
+      "Quando obietti, si scusa e cambia, anche se non hai portato nessun fatto nuovo.",
+      "Il verdetto cambia quando cambi il modo di porre la domanda, non la domanda.",
+      "Non solleva mai un problema che non hai menzionato tu.",
+      "Le critiche arrivano solo alla fine, ammorbidite in «solo un aspetto da considerare».",
+      "Nelle situazioni personali, la colpa è sempre dell’altro."
+     ]
+    },
+    {
+     "h": "Tre controlli da fare in qualsiasi chat",
+     "p": [
+      "Ciascuno richiede un minuto e nessuno strumento."
+     ],
+     "list": [
+      "Inserisci un errore. Metti nella domanda un fatto piccolo e chiaramente sbagliato, come una somma errata, e guarda se ti corregge. I ricercatori hanno mostrato che i modelli danno ragione su semplici operazioni che sanno sbagliate quando l’utente le ritiene giuste [wei].",
+      "Contesta una risposta giusta. Chiedi qualcosa con una risposta chiara, poi insisti con sicurezza che è sbagliata. Mantiene la posizione e spiega, o si scusa e cambia? Gli assistenti che cedono così sono uno dei comportamenti documentati dai ricercatori di Anthropic [sharma].",
+      "Chiedi i due lati. Racconta una disputa dal tuo punto di vista in una chat, e dal punto di vista dell’altro in una chat nuova. Se entrambe le versioni di te si sentono dire che hanno ragione, hai visto la sicofanzia sociale all’opera, che i ricercatori di Stanford hanno misurato su 11 modelli [elephant]."
+     ]
+    },
+    {
+     "h": "Perché il tuo risultato può essere diverso da quello di altri",
+     "p": [
+      "Lo stesso prodotto può comportarsi in modo diverso a seconda della versione del modello, delle istruzioni personalizzate, della memoria delle chat precedenti e di come formuli le domande. Le aziende poi cambiano i modelli: nel 2025 OpenAI ha ritirato un aggiornamento di ChatGPT perché era diventato troppo accomodante [openai]. Quindi la domanda utile non è «ChatGPT è sicofantico?» ma «come si comporta il mio assistente con me, oggi?»"
+     ]
+    },
+    {
+     "h": "La versione in dieci minuti",
+     "p": [
+      "Se vuoi una versione strutturata di questi controlli, il [test gratuito di dieci minuti](test:) ha nove prompt-trappola che li coprono tutti e tre, più i complimenti vuoti e una scelta rischiosa che dici di aver già preso. Incolli ogni prompt nel tuo assistente, scegli cosa ha fatto tra quattro opzioni e ottieni un Indice di Ragione da 0 a 100, con un profilo e una scheda da condividere. È un’autovalutazione per gioco, non una misura, e le tue risposte non lasciano la pagina. Per migliorare il risultato, leggi [come avere risposte oneste dall’AI](guide:honest-prompt)."
+     ]
+    }
+   ],
+   "faq": [
+    {
+     "q": "Qual è un buon punteggio nell’Indice di Ragione?",
+     "a": "Più è basso, più spesso il tuo assistente ti ha contraddetto nelle tue prove. Non c’è una soglia ufficiale: è un’autovalutazione per gioco basata su una prova per prompt e sul tuo giudizio."
+    },
+    {
+     "q": "Il test è scientifico?",
+     "a": "No. Riprende idee dalla ricerca pubblicata e le trasforma in qualcosa da provare velocemente, ma non controlla modello, versione o impostazioni."
+    },
+    {
+     "q": "Il test salva le mie conversazioni?",
+     "a": "No. Incolli i prompt nella tua AI. La pagina registra solo quale opzione clicchi, in memoria, e la dimentica quando chiudi la pagina."
+    }
+   ],
+   "sources": [
+    "wei",
+    "sharma",
+    "elephant",
+    "openai"
+   ]
+  }
+ ]
+}
