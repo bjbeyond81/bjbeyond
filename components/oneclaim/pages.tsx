@@ -35,6 +35,12 @@ export function HomeBody({ lang }: { lang: Lang }) {
       page="home"
       shareTitle={t.shareTitle}
       schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` } }))}
+      afterShare={
+        <section className="oc-aside">
+          <p>{t.testLine}</p>
+          <a className="oc-button-ghost" href={TEST_PATH[lang]}>{t.testCta}</a>
+        </section>
+      }
     >
       <section className="oc-hero" aria-labelledby="oc-claim">
         <div className="oc-visual">
@@ -54,10 +60,6 @@ export function HomeBody({ lang }: { lang: Lang }) {
           <a className="oc-button" href={OC_PATHS.book[lang]}>{t.cta}</a>
           <a className="oc-link" href={OC_PATHS.record[lang]}>{t.secondary}</a>
         </div>
-      </section>
-      <section className="oc-aside">
-        <p>{t.testLine}</p>
-        <a className="oc-button-ghost" href={TEST_PATH[lang]}>{t.testCta}</a>
       </section>
     </OneClaimShell>
   );

@@ -17,12 +17,14 @@ export function OneClaimShell({
   page,
   shareTitle,
   schema,
+  afterShare,
   children,
 }: {
   lang: Lang;
   page: OcPage;
   shareTitle: string;
   schema?: object;
+  afterShare?: ReactNode;
   children: ReactNode;
 }) {
   const t = UI[lang];
@@ -67,6 +69,7 @@ export function OneClaimShell({
             <a className="oc-link" href={`https://wa.me/?text=${enc(`${shareTitle} ${url}`)}`} rel="noopener noreferrer" target="_blank">{t.shareWhatsApp}</a>
           </div>
         </section>
+        {afterShare}
       </main>
       <footer className="oc-foot">
         <div className="oc-wrap">
