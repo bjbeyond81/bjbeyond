@@ -93,12 +93,12 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/it/22/', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/it/writing/', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/it/about/', priority: 0.6, changeFrequency: 'monthly' },
-  { path: '/test/', label: 'AI TEST', title: 'Does Your AI Always Agree With You? A Ten-Minute Test', description: 'Nine trap prompts to paste into your own AI assistant, and an Agreement Index from 0 to 100. A playful self-assessment, not a scientific measure. Your answers never leave the page.', priority: 0.8, changeFrequency: 'monthly' },
-  { path: '/it/test/', title: 'Quanto ti dà ragione la tua AI? Il test in dieci minuti', description: 'Nove prompt-trappola da incollare nella tua AI e un Indice di Ragione da 0 a 100. Un\u2019autovalutazione per gioco, non una misura scientifica. Le tue risposte non lasciano la pagina.', priority: 0.8, changeFrequency: 'monthly' },
-  { path: '/es/test/', title: "¿Cuánto te da la razón tu IA? El test en diez minutos", description: "Nueve prompts trampa para pegar en tu propia IA y un Índice de Razón de 0 a 100. Una autoevaluación para jugar, no una medida científica. Tus respuestas no salen de la página.", priority: 0.7, changeFrequency: 'monthly' },
-  { path: '/pt/test/', title: "Quanto a sua IA te dá razão? O teste em dez minutos", description: "Nove prompts-armadilha para colar na sua própria IA e um Índice de Razão de 0 a 100. Uma autoavaliação de brincadeira, não uma medida científica. Suas respostas não saem da página.", priority: 0.7, changeFrequency: 'monthly' },
-  { path: '/de/test/', title: "Gibt dir deine KI immer recht? Der Test in zehn Minuten", description: "Neun Fallen-Prompts für deine eigene KI und ein Zustimmungsindex von 0 bis 100. Eine spielerische Selbsteinschätzung, keine wissenschaftliche Messung. Deine Antworten verlassen die Seite nicht.", priority: 0.7, changeFrequency: 'monthly' },
-  { path: '/fr/test/', title: "Votre IA vous donne-t-elle toujours raison ? Le test en dix minutes", description: "Neuf prompts pièges à coller dans votre propre IA et un indice d’approbation de 0 à 100. Une auto-évaluation pour s’amuser, pas une mesure scientifique. Vos réponses ne quittent pas la page.", priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/test/', label: 'AI TEST', title: 'Does Your AI Always Agree With You? A Ten-Minute Test', description: 'Nine trap prompts to paste into your own AI assistant, and an Agreement Index from 0 to 100. A playful self-assessment, not a scientific measure.', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/it/test/', title: 'Quanto ti dà ragione la tua AI? Il test in dieci minuti', description: 'Nove prompt-trappola da incollare nella tua AI e un Indice di Ragione da 0 a 100. Un\u2019autovalutazione per gioco, non una misura scientifica.', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/es/test/', title: "¿Cuánto te da la razón tu IA? El test en diez minutos", description: "Nueve prompts trampa para pegar en tu propia IA y un Índice de Razón de 0 a 100. Una autoevaluación para jugar, no una medida científica.", priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/pt/test/', title: "Quanto a sua IA te dá razão? O teste em dez minutos", description: "Nove prompts-armadilha para colar na sua própria IA e um Índice de Razão de 0 a 100. Uma autoavaliação de brincadeira, não uma medida científica.", priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/de/test/', title: "Gibt dir deine KI immer recht? Der Test in zehn Minuten", description: "Neun Fallen-Prompts für deine eigene KI und ein Zustimmungsindex von 0 bis 100. Eine spielerische Selbsteinschätzung, keine wissenschaftliche Messung.", priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/fr/test/', title: "Votre IA vous donne-t-elle toujours raison ? Test de 10 min", description: "Neuf prompts pièges à coller dans votre propre IA et un indice d’approbation de 0 à 100. Une auto-évaluation pour s’amuser, pas une mesure scientifique.", priority: 0.7, changeFrequency: 'monthly' },
   { path: GUIDE_HUB.en, title: 'Guides: When Your AI Always Agrees With You', description: 'Plain guides to AI sycophancy: why chatbots like ChatGPT tend to agree with you, what the research says, and how to get more honest answers.', priority: 0.6, changeFrequency: 'monthly' },
   { path: GUIDE_HUB.it, title: 'Guide: quando la tua AI ti dà sempre ragione', description: 'Guide semplici sulla sicofanzia dell’AI: perché chatbot come ChatGPT tendono a darti ragione, cosa dice la ricerca e come avere risposte più oneste.', priority: 0.6, changeFrequency: 'monthly' },
   ...(['en', 'it'] as const).flatMap((lang) =>
@@ -130,11 +130,23 @@ export function routeFor(path: string): SiteRoute {
 
 const OG_IMAGE = { url: '/opengraph-image.jpg', width: 1200, height: 630, alt: SITE.ogAlt } as const;
 
+/**
+ * The `%s — BJ Beyond` template adds 12 characters. Keep it while the whole
+ * title fits in 60 characters; otherwise publish the title as written, without
+ * the suffix, so Google does not truncate it. The social card title mirrors it.
+ */
+export const TITLE_LIMIT = 60;
+export function titleWithSuffix(title: string): { title: string | { absolute: string }; cardTitle: string } {
+  const full = `${title} — ${SITE.name}`;
+  return full.length <= TITLE_LIMIT ? { title, cardTitle: full } : { title: { absolute: title }, cardTitle: title };
+}
+
 export function metadataFor(path: string) {
   const route = routeFor(path);
-  const cardTitle = route.title ? `${route.title} — ${SITE.name}` : undefined;
+  const t = route.title ? titleWithSuffix(route.title) : undefined;
+  const cardTitle = t?.cardTitle;
   return {
-    title: route.title,
+    title: t?.title,
     description: route.description,
     alternates: { canonical: route.path, types: { 'application/rss+xml': '/feed.xml' } },
     openGraph: { type: 'website' as const, url: route.path, title: cardTitle, description: route.description, siteName: SITE.name, images: [OG_IMAGE] },

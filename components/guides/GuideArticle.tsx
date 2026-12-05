@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { PageShell } from '@/components/chrome/PageShell';
 import { MEDIA } from '@/lib/media';
 import { SITE } from '@/lib/content';
-import { absoluteUrl } from '@/lib/routes';
+import { absoluteUrl, titleWithSuffix } from '@/lib/routes';
 import { TEST_PATH } from '@/lib/agreement-test';
 import {
   GUIDES,
@@ -107,10 +107,11 @@ function plain(text: string): string {
 
 export function guideMetadata(lang: GuideLang, g: Guide): Metadata {
   const path = guidePath(lang, g.slug);
-  const title = `${g.title} — ${SITE.name}`;
+  const t = titleWithSuffix(g.title);
+  const title = t.cardTitle;
   const og = { url: `/media/test-og-${lang}.jpg`, width: 1200, height: 630, alt: g.title };
   return {
-    title: g.title,
+    title: t.title,
     description: g.description,
     keywords: g.keywords,
     alternates: { canonical: path, languages: guideAlternates(g.id) },

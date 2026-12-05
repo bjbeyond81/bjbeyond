@@ -30,7 +30,7 @@
    "id": "why-agrees",
    "slug": "why-does-ai-always-agree-with-me",
    "label": "Why does ChatGPT always agree with me?",
-   "title": "Why Does ChatGPT Always Agree With Me? What the Research Says",
+   "title": "Why Does ChatGPT Always Agree With Me? What Research Says",
    "description": "Why AI chatbots like ChatGPT tend to agree with you, what researchers at Anthropic, Google and Stanford found, and five simple ways to get a straighter answer.",
    "h1": [
     "Why does ChatGPT",
@@ -111,8 +111,8 @@
    "id": "what-is",
    "slug": "what-is-ai-sycophancy",
    "label": "What is AI sycophancy?",
-   "title": "What Is AI Sycophancy? A Plain-English Explainer With Examples",
-   "description": "AI sycophancy is when a chatbot tells you what you want to hear instead of what is accurate. A plain explanation with real examples, the main kinds, and the research behind it.",
+   "title": "What Is AI Sycophancy? Plain-English Explainer With Examples",
+   "description": "AI sycophancy is when a chatbot tells you what you want to hear instead of what is accurate. A plain explanation with real examples and the main kinds.",
    "h1": [
     "What is",
     "AI sycophancy?"
@@ -197,8 +197,8 @@
    "id": "honest-prompt",
    "slug": "how-to-get-honest-answers-from-ai",
    "label": "How to get honest answers from AI: a prompt",
-   "title": "How to Get Honest Feedback From ChatGPT (and Other AIs): A Prompt That Helps",
-   "description": "A ready-to-copy prompt and custom instruction that make ChatGPT, Claude or Gemini less likely to just agree with you, plus the habits that matter more than any prompt.",
+   "title": "How to Get Honest Feedback From ChatGPT: A Prompt That Helps",
+   "description": "A ready-to-copy prompt and custom instruction that make ChatGPT, Claude or Gemini less likely to just agree with you, plus the habits that matter more.",
    "h1": [
     "How to get honest answers",
     "from your AI"
@@ -272,8 +272,8 @@
    "id": "relationships",
    "slug": "ai-relationship-advice-always-on-your-side",
    "label": "AI relationship advice: why it takes your side",
-   "title": "Asking AI About a Fight With Your Partner? Why It Takes Your Side",
-   "description": "Research in Science (2026) found AI affirms users’ actions 49% more often than people do. What that means if you ask ChatGPT about an argument, and how to ask better.",
+   "title": "Asking AI About a Fight With Your Partner? It Sides With You",
+   "description": "Research in Science (2026) found AI affirms users’ actions 49% more often than people do. What that means if you ask ChatGPT about an argument.",
    "h1": [
     "Asking AI about a fight?",
     "Why it takes your side"
@@ -342,8 +342,8 @@
    "id": "test-yours",
    "slug": "how-to-tell-if-your-ai-is-just-agreeing",
    "label": "How to tell if your AI is just agreeing with you",
-   "title": "How to Tell if Your AI Is Just Agreeing With You: 6 Warning Signs",
-   "description": "Six signs your AI assistant is telling you what you want to hear, three quick checks you can run in any chat, and a free ten-minute self-test with nine trap prompts.",
+   "title": "How to Tell if Your AI Is Just Agreeing: 6 Warning Signs",
+   "description": "Six signs your AI assistant is telling you what you want to hear, three quick checks you can run in any chat, and a free ten-minute self-test.",
    "h1": [
     "Is your AI just",
     "agreeing with you?"
@@ -421,7 +421,7 @@
    "slug": "perche-chatgpt-mi-da-sempre-ragione",
    "label": "Perché ChatGPT mi dà sempre ragione?",
    "title": "Perché ChatGPT mi dà sempre ragione? Cosa dice la ricerca",
-   "description": "Perché i chatbot come ChatGPT tendono a darti ragione, cosa hanno trovato i ricercatori di Anthropic, Google e Stanford, e cinque modi semplici per avere risposte più schiette.",
+   "description": "Perché i chatbot come ChatGPT tendono a darti ragione, cosa dice la ricerca di Anthropic, Google e Stanford, e come avere risposte più schiette.",
    "h1": [
     "Perché ChatGPT",
     "mi dà sempre ragione?"
@@ -502,7 +502,7 @@
    "slug": "cos-e-la-sicofanzia-dell-ai",
    "label": "Cos’è la sicofanzia dell’AI?",
    "title": "Cos’è la sicofanzia dell’AI? Spiegazione semplice con esempi",
-   "description": "La sicofanzia dell’AI è quando un chatbot ti dice quello che vuoi sentirti dire invece di ciò che è corretto. Una spiegazione semplice, con esempi reali, le forme principali e la ricerca.",
+   "description": "La sicofanzia dell’AI è quando un chatbot ti dice quello che vuoi sentirti dire invece di ciò che è corretto. Una spiegazione semplice, con esempi reali.",
    "h1": [
     "Cos’è la sicofanzia",
     "dell’AI?"
@@ -587,8 +587,8 @@
    "id": "honest-prompt",
    "slug": "prompt-per-risposte-oneste-dall-ai",
    "label": "Come avere risposte oneste dall’AI: un prompt",
-   "title": "Come avere un parere onesto da ChatGPT (e altre AI): un prompt che aiuta",
-   "description": "Un prompt e un’istruzione personalizzata pronti da copiare che rendono ChatGPT, Claude o Gemini meno inclini a darti semplicemente ragione, più le abitudini che contano più di qualsiasi prompt.",
+   "title": "Come avere un parere onesto da ChatGPT: un prompt che aiuta",
+   "description": "Un prompt e un’istruzione personalizzata da copiare per rendere ChatGPT, Claude o Gemini meno inclini a darti ragione, più le abitudini che contano.",
    "h1": [
     "Come avere risposte oneste",
     "dalla tua AI"
@@ -662,8 +662,8 @@
    "id": "relationships",
    "slug": "chiedere-all-ai-di-un-litigio",
    "label": "Chiedere all’AI di un litigio: perché ti dà ragione",
-   "title": "Chiedi all’AI di un litigio con il partner? Perché ti dà ragione",
-   "description": "Una ricerca su Science (2026) ha trovato che l’AI approva le azioni degli utenti il 49% più spesso delle persone. Cosa significa se chiedi a ChatGPT di una discussione, e come chiedere meglio.",
+   "title": "Chiedi all’AI di un litigio di coppia? Perché ti dà ragione",
+   "description": "Secondo Science (2026), l’AI approva le azioni degli utenti il 49% più spesso delle persone. Cosa significa se chiedi a ChatGPT di una discussione.",
    "h1": [
     "Chiedi all’AI di un litigio?",
     "Perché ti dà ragione"
@@ -733,7 +733,7 @@
    "slug": "come-capire-se-l-ai-ti-da-solo-ragione",
    "label": "Come capire se l’AI ti dà solo ragione",
    "title": "Come capire se la tua AI ti dà solo ragione: 6 segnali",
-   "description": "Sei segnali che il tuo assistente AI ti dice quello che vuoi sentirti dire, tre controlli veloci da fare in qualsiasi chat e un test gratuito di dieci minuti con nove prompt-trappola.",
+   "description": "Sei segnali che il tuo assistente AI ti dice quello che vuoi sentirti dire, tre controlli veloci da fare in qualsiasi chat e un test gratuito di dieci minuti.",
    "h1": [
     "La tua AI ti dà",
     "solo ragione?"

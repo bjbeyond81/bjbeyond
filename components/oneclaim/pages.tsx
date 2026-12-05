@@ -185,7 +185,7 @@ export function WritingBody({ lang }: { lang: Lang }) {
           const title = lang === 'it' && w.title.it ? w.title.it : w.title.en;
           return (
             <li key={w.href}>
-              <h3><a className="oc-link" href={href}>{title}</a></h3>
+              <h2><a className="oc-link" href={href}>{title}</a></h2>
               <p>{w.line[lang]}</p>
               <p className="oc-label" style={{ marginTop: '0.25rem' }}>
                 {w.where} · <time dateTime={w.published}>{w.published}</time>
