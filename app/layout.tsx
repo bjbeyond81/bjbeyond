@@ -3,7 +3,6 @@ import { Inter, Playfair_Display, JetBrains_Mono } from 'next/font/google';
 import { SITE } from '@/lib/content';
 import { CONSENT_SIGNALS } from '@/lib/analytics';
 import { ConsentProvider } from '@/components/chrome/Consent';
-import { BookNotice } from '@/components/chrome/BookNotice';
 import { Analytics } from '@/components/chrome/Analytics';
 import './globals.css';
 
@@ -30,15 +29,21 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-mono-jetbrains',
   display: 'swap',
   weight: ['500'],
+  /* Not preloaded: the one-claim pages (home, record, tool, book, writing,
+     about) set their labels in the system monospace and never fetch it.
+     Pages that use .u-label still load it, on first use. */
+  preload: false,
 });
 
-/* The serif, used once: the manifesto line under the hero. Italic 400 only. */
+/* The serif, used once: the italic in the /phoenix-experiment/ headline.
+   Not preloaded: no other page uses it, so only that page fetches the file. */
 const playfair = Playfair_Display({
   subsets: ['latin'],
   variable: '--font-playfair',
   display: 'swap',
   weight: ['400'],
   style: ['italic'],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -203,7 +208,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         */}
         <ConsentProvider>
           {children}
-          <BookNotice />
           <Analytics />
         </ConsentProvider>
       </body>

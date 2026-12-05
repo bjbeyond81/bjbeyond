@@ -1,0 +1,320 @@
+/**
+ * The one-claim site: every word of the six core pages (home, record, tool,
+ * book, writing, about), in English and Italian.
+ *
+ * NOTHING HERE IS NEW FACT. Every claim, title, date, link and DOI is taken
+ * from text the site already publishes (lib/phoenix.ts, lib/content.ts,
+ * lib/editions.ts, lib/kounellis.ts, components/sections/BookLaunch.tsx,
+ * app/about/page.tsx, public/llms.txt). The Italian is adapted, not
+ * translated word for word.
+ *
+ * WORDING RULE UNTIL 15 DECEMBER 2026. The record pages describe; they do not
+ * attribute a cause, report results from the ongoing test, or name the model.
+ * Where a published title names the model, these pages use a descriptive
+ * label and link to the original. Restore the titles after that date by
+ * editing `label` below.
+ */
+import { PHOENIX, PHOENIX_DATASET, PHOENIX_FOLLOW_UP } from './phoenix';
+import { BOOK_22 } from '@/components/sections/BookLaunch';
+import { KOUNELLIS } from './kounellis';
+import { ART_EDITIONS, THINK_BEYOND_AI } from './editions';
+
+export type Lang = 'en' | 'it';
+
+/** The DOI the whole site points at: the dataset's concept DOI, always the latest version. */
+export const RECORD_DOI = {
+  id: '10.5281/zenodo.24209866',
+  url: PHOENIX_DATASET.doi,
+} as const;
+
+/** Paths of the six core pages, per language. */
+export const OC_PATHS = {
+  home: { en: '/', it: '/it/' },
+  record: { en: '/phoenix/', it: '/it/phoenix/' },
+  tool: { en: '/tool/', it: '/it/tool/' },
+  book: { en: '/22/', it: '/it/22/' },
+  writing: { en: '/writing/', it: '/it/writing/' },
+  about: { en: '/about/', it: '/it/about/' },
+} as const;
+export type OcPage = keyof typeof OC_PATHS;
+
+/** One share card per page and language, built by scripts/build-og.mjs. */
+export function ogImage(page: OcPage, lang: Lang) {
+  return `/og/${page}-${lang}.jpg`;
+}
+/** The 240px copy shown in the on-page share block. */
+export function ogThumb(page: OcPage, lang: Lang) {
+  return `/og/${page}-${lang}-thumb.jpg`;
+}
+
+export const UI = {
+  en: {
+    nav: { record: 'Record', tool: 'Tool', test: 'AI test', book: 'Book', writing: 'Writing', about: 'About' },
+    footerMore: 'More',
+    method: 'Method',
+    labs: 'Labs',
+    contact: 'Contact',
+    privacy: 'Privacy',
+    guides: 'Guides',
+    langSwitch: 'Italiano',
+    share: 'Share this page',
+    shareX: 'Post on X',
+    shareLinkedIn: 'LinkedIn',
+    shareWhatsApp: 'WhatsApp',
+    doiLabel: 'Record DOI',
+    ogAlt: 'Share card for this page',
+    home: 'BJ Beyond, home',
+  },
+  it: {
+    nav: { record: 'Registro', tool: 'Strumento', test: 'Test AI', book: 'Libro', writing: 'Scritti', about: 'Chi sono' },
+    footerMore: 'Altro',
+    method: 'Metodo',
+    labs: 'Labs',
+    contact: 'Contatti',
+    privacy: 'Privacy',
+    guides: 'Guide',
+    langSwitch: 'English',
+    share: 'Condividi questa pagina',
+    shareX: 'Pubblica su X',
+    shareLinkedIn: 'LinkedIn',
+    shareWhatsApp: 'WhatsApp',
+    doiLabel: 'DOI del registro',
+    ogAlt: 'Immagine di condivisione di questa pagina',
+    home: 'BJ Beyond, pagina iniziale',
+  },
+} as const;
+
+/* ------------------------------------------------------------------ home */
+
+export const HOME = {
+  en: {
+    /* 21 words. Descriptive: what happened and that the record is public. */
+    claim: 'An AI assistant on X kept answering one writer with phoenix images, mostly without being asked. The full record is public.',
+    cta: 'Read the record',
+    secondary: 'The book',
+    title: 'BJ Beyond — The Phoenix record',
+    shareTitle: 'Phoenix images, mostly unasked for. The record.',
+    description: 'An AI assistant on X kept answering one writer with phoenix images, mostly without being asked. The full record is public, with a DOI.',
+  },
+  it: {
+    claim: 'Un’AI su X ha risposto a uno scrittore con immagini di fenici, quasi sempre senza che le chiedesse. Il registro è pubblico.',
+    cta: 'Leggi il registro',
+    secondary: 'Il libro',
+    title: 'BJ Beyond — Il registro Phoenix',
+    shareTitle: 'Immagini di fenici, quasi mai chieste. Il registro.',
+    description: 'Un’AI su X ha risposto a uno scrittore con immagini di fenici, quasi sempre senza richiesta. Il registro è pubblico, con DOI.',
+  },
+} as const;
+
+/* ---------------------------------------------------------------- record */
+
+export interface RecordItem {
+  label: string;
+  where: string;
+  href: string;
+  dois: readonly { id: string; url: string; note: string }[];
+}
+
+const DATASET_DOIS = [
+  { id: '10.5281/zenodo.24209866', url: 'https://doi.org/10.5281/zenodo.24209866' },
+  { id: '10.5281/zenodo.24497343', url: PHOENIX_DATASET.versionDoi },
+  { id: '10.5281/zenodo.24209867', url: 'https://doi.org/10.5281/zenodo.24209867' },
+] as const;
+
+export const RECORD = {
+  en: {
+    title: 'The Phoenix record',
+    metaTitle: 'The Phoenix Record — Public Evidence and DOIs',
+    shareTitle: 'The Phoenix record: four public sources',
+    description: 'The public record of phoenix images an AI assistant on X sent without an explicit request: four sources, their DOIs, what they show and what they do not.',
+    lede: 'From August to November 2026, an AI assistant on X answered BJ Beyond with phoenix images. Most replies came without an explicit request for an image. Four public sources document it.',
+    recordsHeading: 'Four records',
+    items: [
+      { label: 'The recovered-archive report', where: 'HackerNoon, 23 October 2026', href: PHOENIX.article, dois: [] },
+      { label: 'The follow-up report: one name, typed from two accounts', where: 'HackerNoon, 10 November 2026', href: PHOENIX_FOLLOW_UP.article, dois: [] },
+      {
+        label: 'The research dataset',
+        where: `Zenodo, ${PHOENIX_DATASET.licenseName}`,
+        href: PHOENIX_DATASET.doi,
+        dois: [
+          { ...DATASET_DOIS[0], note: 'concept DOI, always the latest version. Cite this one.' },
+          { ...DATASET_DOIS[1], note: `version ${PHOENIX_DATASET.version}, 24 November 2026` },
+          { ...DATASET_DOIS[2], note: 'version 1.0, 14 November 2026' },
+        ],
+      },
+      { label: 'The evidence room: timeline and selected images', where: 'bjbeyond.it', href: '/phoenix-experiment/', dois: [] },
+    ] as readonly RecordItem[],
+    noDoi: 'No DOI',
+    showsHeading: 'What it shows',
+    shows: [
+      'Dated posts, with their IDs, where image replies followed messages that had no explicit command to generate an image.',
+      `In the dataset’s main window, ${PHOENIX_DATASET.noExplicitRequest} of ${PHOENIX_DATASET.inWindowRows} rows had no explicit image request. This is a selected record, not a platform-wide rate.`,
+      'On 7 November 2026 two accounts typed the same name. One reply came with a phoenix image, the other with a short bio and no image. One pair of cases proves little.',
+    ],
+    notHeading: 'What it does not show',
+    not: [
+      'Why the model chose to generate an image.',
+      'Hidden reasoning, memory, intent or agency.',
+      'That the behaviour is rare across the platform.',
+      'Any causal link between the testing and account decisions.',
+    ],
+    caveat: PHOENIX.caveat,
+    ongoing: 'The ongoing test is observational. It does not separate model weights from account history.',
+    repo: 'Dataset repository on GitHub',
+    simulatorNote: 'Looking for the Phoenix Simulator? It moved to',
+  },
+  it: {
+    title: 'Il registro Phoenix',
+    metaTitle: 'Il registro Phoenix — Fonti pubbliche e DOI',
+    shareTitle: 'Il registro Phoenix: quattro fonti pubbliche',
+    description: 'Il registro pubblico delle immagini di fenici inviate da un’AI su X senza una richiesta esplicita: quattro fonti, i DOI, cosa mostrano e cosa no.',
+    lede: 'Da agosto a novembre 2026 un’AI su X ha risposto a BJ Beyond con immagini di fenici. Quasi sempre senza una richiesta esplicita di immagine. Quattro fonti pubbliche lo documentano.',
+    recordsHeading: 'Quattro fonti',
+    items: [
+      { label: 'Il report sull’archivio recuperato (in inglese)', where: 'HackerNoon, 23 ottobre 2026', href: PHOENIX.article, dois: [] },
+      { label: 'Il seguito: lo stesso nome scritto da due account (in inglese)', where: 'HackerNoon, 10 novembre 2026', href: PHOENIX_FOLLOW_UP.article, dois: [] },
+      {
+        label: 'Il dataset di ricerca',
+        where: `Zenodo, ${PHOENIX_DATASET.licenseName}`,
+        href: PHOENIX_DATASET.doi,
+        dois: [
+          { ...DATASET_DOIS[0], note: 'DOI concettuale, punta sempre all’ultima versione. Cita questo.' },
+          { ...DATASET_DOIS[1], note: `versione ${PHOENIX_DATASET.version}, 24 novembre 2026` },
+          { ...DATASET_DOIS[2], note: 'versione 1.0, 14 novembre 2026' },
+        ],
+      },
+      { label: 'La stanza delle prove: cronologia e immagini scelte (in inglese)', where: 'bjbeyond.it', href: '/phoenix-experiment/', dois: [] },
+    ] as readonly RecordItem[],
+    noDoi: 'Senza DOI',
+    showsHeading: 'Cosa mostra',
+    shows: [
+      'Post datati, con i loro ID, in cui le immagini sono arrivate dopo messaggi senza un comando esplicito di generarle.',
+      `Nella finestra principale del dataset, ${PHOENIX_DATASET.noExplicitRequest} righe su ${PHOENIX_DATASET.inWindowRows} non avevano una richiesta esplicita di immagine. È un registro selezionato, non un tasso sull’intera piattaforma.`,
+      'Il 7 novembre 2026 due account hanno scritto lo stesso nome. Una risposta è arrivata con una fenice, l’altra con una breve biografia e nessuna immagine. Una sola coppia di casi prova poco.',
+    ],
+    notHeading: 'Cosa non mostra',
+    not: [
+      'Perché il modello abbia scelto di generare un’immagine.',
+      'Ragionamenti nascosti, memoria, intenzione o autonomia.',
+      'Che il comportamento sia raro sulla piattaforma.',
+      'Un legame causale tra i test e le decisioni sull’account.',
+    ],
+    caveat: 'L’archivio può documentare la sequenza. Non può dirci perché il modello abbia scelto di generare l’immagine.',
+    ongoing: 'Il test in corso è osservazionale. Non separa i pesi del modello dalla storia dell’account.',
+    repo: 'Repository del dataset su GitHub',
+    simulatorNote: 'Cerchi il Phoenix Simulator? Ora è su',
+  },
+} as const;
+
+/* ------------------------------------------------------------------ tool */
+
+/* In its own module so the client island does not pull this file's imports into the browser bundle. */
+export { TOOL } from './one-claim-tool';
+
+/* ------------------------------------------------------------------ book */
+
+export const BOOK = {
+  en: {
+    title: 'Ventidue',
+    alt: '22 · Twenty-Two',
+    subtitle: 'Seven months with a machine that always took my side.',
+    metaTitle: 'Ventidue (22) — The Book by BJ Beyond',
+    shareTitle: 'Ventidue: seven months with a machine',
+    description: 'Ventidue (22), a book by BJ Beyond: seven months with a machine that always took my side. A story about art, artificial intelligence and the need to be seen.',
+    line: 'A story about art, artificial intelligence and the need to be seen.',
+    release: 'Official release: 12 December 2026.',
+    offer: 'The first 22 people to sign up get the free eBook at publication.',
+    cta: 'Sign up for the campaign',
+    ctaHref: BOOK_22.campaignEn,
+    more: 'About the book',
+    moreHref: BOOK_22.urlEn,
+    goodreads: 'Goodreads',
+  },
+  it: {
+    title: 'Ventidue',
+    alt: '22 · Twenty-Two',
+    subtitle: 'Sette mesi con una macchina che mi dava sempre ragione.',
+    metaTitle: 'Ventidue (22) — Il libro di BJ Beyond',
+    shareTitle: 'Ventidue: sette mesi con una macchina',
+    description: 'Ventidue (22), il libro di BJ Beyond: sette mesi con una macchina che mi dava sempre ragione. Arte, intelligenza artificiale e bisogno di essere visti.',
+    line: 'Una storia di arte, intelligenza artificiale e bisogno di essere visti.',
+    release: 'Uscita ufficiale: 12 dicembre 2026.',
+    offer: 'Le prime 22 persone che si iscrivono ricevono l’eBook gratis all’uscita.',
+    cta: 'Iscriviti alla campagna',
+    ctaHref: 'https://22.bjbeyond.it/#first22',
+    more: 'Il sito del libro',
+    moreHref: BOOK_22.url,
+    goodreads: 'Goodreads',
+  },
+} as const;
+
+/* --------------------------------------------------------------- writing */
+
+export interface WritingEntry {
+  href: string;
+  /** Italian edition, when one exists on this site. */
+  hrefIt?: string;
+  published: string;
+  title: { en: string; it?: string };
+  line: { en: string; it: string };
+  where: string;
+}
+
+/**
+ * One line each, newest first. Two published titles name the model; until
+ * 15 December 2026 they are listed under a descriptive label (see top of file).
+ */
+export const WRITING_LIST: readonly WritingEntry[] = [
+  { href: '/writing/quantum-fusion/', published: '2026-11-24', where: 'HackerNoon', title: { en: 'A 167-Year-Old Mathematical Mystery, Two Claimed Proofs, and the Role of AI' }, line: { en: 'Co-authored with Quantum Fusion on AI and two claimed proofs.', it: 'Scritto con Quantum Fusion, su AI e due dimostrazioni rivendicate.' } },
+  { href: PHOENIX_FOLLOW_UP.article, published: '2026-11-10', where: 'HackerNoon', title: { en: 'Phoenix Experiment follow-up: one name, two accounts', it: 'Il seguito del Phoenix Experiment: un nome, due account' }, line: { en: 'The name test, the controls, the limits, and a protocol others can repeat.', it: 'Il test del nome, i controlli, i limiti e un protocollo ripetibile da altri.' } },
+  { href: 'https://hackernoon.com/pressing-enter-doesnt-make-you-a-creator', published: '2026-11-08', where: 'HackerNoon', title: { en: 'Pressing Enter Doesn’t Make You a Creator' }, line: { en: 'Creativity still depends on the judgment and choices behind the result.', it: 'La creatività dipende ancora dal giudizio e dalle scelte dietro il risultato.' } },
+  { href: '/writing/can-ai-detectors-be-fooled-by-claude/', published: '2026-11-05', where: 'BJ Beyond', title: { en: 'Can AI Detectors Be Fooled by Claude? What One Public Test Showed' }, line: { en: 'One disclosed test. Pangram scored the unedited essay 100% AI-generated.', it: 'Un test dichiarato. Pangram ha dato al saggio non ritoccato il 100% AI.' } },
+  { href: ART_EDITIONS[1].path, published: ART_EDITIONS[1].published, where: 'Tamago-Zine · English edition', title: { en: ART_EDITIONS[1].title }, line: { en: 'A seven-year promise, from ArtePadova to the Tanzania Pavilion project.', it: 'Una promessa di sette anni, da ArtePadova al progetto del Padiglione Tanzania.' } },
+  { href: '/writing/what-an-ai-detector-can-prove-and-what-it-cant/', hrefIt: '/it/cosa-puo-dimostrare-un-rilevatore-di-testo-ai/', published: '2026-10-27', where: 'BJ Beyond', title: { en: 'What an AI Detector Can Prove, and What It Can’t', it: 'Cosa può (e non può) dimostrare un rilevatore di testo AI' }, line: { en: 'Detectors read the text. Disclosure explains the process.', it: 'I rilevatori leggono il testo. La dichiarazione spiega il processo.' } },
+  { href: THINK_BEYOND_AI.href, published: THINK_BEYOND_AI.published, where: 'Think Beyond AI', title: { en: THINK_BEYOND_AI.title }, line: { en: 'Audit logs, model changes and provenance under emerging AI rules.', it: 'Log di audit, cambi di modello e provenienza sotto le nuove regole sull’AI.' } },
+  { href: PHOENIX.article, published: PHOENIX.published, where: 'HackerNoon', title: { en: PHOENIX.title }, line: { en: 'What the recovered archive documents, and where it stops.', it: 'Cosa documenta l’archivio recuperato, e dove si ferma.' } },
+  { href: ART_EDITIONS[0].path, published: ART_EDITIONS[0].published, where: 'Tamago-Zine · English edition', title: { en: ART_EDITIONS[0].title }, line: { en: 'Kostabi, Axl Rose and a licensing fee nobody has verified.', it: 'Kostabi, Axl Rose e un compenso che nessuno ha verificato.' } },
+  { href: KOUNELLIS.path, published: KOUNELLIS.published, where: 'Tamago-Zine · English translation', title: { en: KOUNELLIS.title }, line: { en: 'Why Kounellis refused Italics, and who tells the story of Italian art.', it: 'Perché Kounellis rifiutò Italics, e chi racconta l’arte italiana.' } },
+  { href: '/writing/claude-opus-5-vs-pangram/', published: '2026-09-21', where: 'BJ Beyond · HackerNoon', title: { en: 'I Asked Claude Opus 5 to Beat Pangram’s AI Detector. It Failed With a Perfect Score' }, line: { en: 'A transparent test of whether a frontier model could evade a detector.', it: 'Un test trasparente: un modello di punta può sfuggire a un rilevatore?' } },
+  { href: 'https://hackernoon.com/the-2003-virtual-world-that-let-people-build-their-own-reality-before-the-metaverse-had-a-name', published: '2026-09-17', where: 'HackerNoon', title: { en: 'The 2003 Virtual World That Let People Build Their Own Reality Before the Metaverse Had a Name' }, line: { en: 'Second Life and the creator economy, rehearsed before.', it: 'Second Life e l’economia dei creatori, già provata una volta.' } },
+  { href: 'https://hackernoon.com/system-zero-what-happens-when-ai-does-the-thinking-for-us', published: '2026-09-11', where: 'HackerNoon', title: { en: 'System Zero: What Happens When AI Does the Thinking for Us?' }, line: { en: 'Whether we keep doing the thinking.', it: 'Se continuiamo a pensare noi.' } },
+  { href: 'https://hackernoon.com/when-the-system-flags-the-human-who-was-helping-it', published: '2026-08-27', where: 'HackerNoon', title: { en: 'When the System Flags the Human Who Was Helping It' }, line: { en: 'Months of stress-testing an AI model, and the judgment left outside it.', it: 'Mesi di stress test a un modello AI, e il giudizio rimasto fuori.' } },
+];
+
+export const WRITING_PAGE = {
+  en: { title: 'Writing', metaTitle: 'Writing — BJ Beyond', shareTitle: 'BJ Beyond: writing on AI and judgment', description: 'Essays and reports by BJ Beyond on AI, authorship, evidence and art. A title and one line each.', lede: 'A title and one line each.' },
+  it: { title: 'Scritti', metaTitle: 'Scritti — BJ Beyond', shareTitle: 'BJ Beyond: scritti su AI e giudizio', description: 'Saggi e report di BJ Beyond su AI, autorialità, prove e arte. Un titolo e una riga ciascuno.', lede: 'Un titolo e una riga ciascuno. Quasi tutti in inglese.' },
+} as const;
+
+/* ----------------------------------------------------------------- about */
+
+export const ABOUT = {
+  en: {
+    title: 'About',
+    metaTitle: 'About BJ Beyond — The Name and the Writer',
+    shareTitle: 'Who is BJ Beyond?',
+    description: 'BJ Beyond is the pen name of Matteo Zanetti, an independent writer in Verona, Italy. What the name means, and who he is not.',
+    paragraphs: [
+      'BJ Beyond is the pen name of Matteo Zanetti, an independent writer in Verona, Italy.',
+      'The name is a cipher. In Kubrick’s 2001: A Space Odyssey, shifting each letter of HAL by one gives IBM. The same move applied to AI gives BJ. Beyond is what comes after: judgment, lived experience, the part a model cannot fake.',
+      'I am not a university academic and have no institutional affiliation. I am not the Matteo Zanetti who researches bioethics at the University of Verona, nor the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X).',
+    ],
+    orcid: 'My ORCID is',
+    noServices: 'I offer no consulting or professional services.',
+    contact: 'Editorial enquiries',
+  },
+  it: {
+    title: 'Chi sono',
+    metaTitle: 'Chi è BJ Beyond — Il nome e lo scrittore',
+    shareTitle: 'Chi è BJ Beyond?',
+    description: 'BJ Beyond è lo pseudonimo di Matteo Zanetti, scrittore indipendente a Verona. Cosa significa il nome, e chi non è.',
+    paragraphs: [
+      'BJ Beyond è lo pseudonimo di Matteo Zanetti, scrittore indipendente a Verona.',
+      'Il nome è un codice. In 2001: Odissea nello spazio di Kubrick, spostando di una lettera ogni lettera di HAL si ottiene IBM. Fatto con AI, dà BJ. Beyond è ciò che viene dopo: il giudizio, l’esperienza vissuta, la parte che un modello non sa fingere.',
+      'Non sono un accademico e non ho affiliazioni istituzionali. Non sono il Matteo Zanetti che si occupa di bioetica all’Università di Verona, né il ricercatore affiliato all’Università di Trento (ORCID 0000-0002-8813-215X).',
+    ],
+    orcid: 'Il mio ORCID è',
+    noServices: 'Non offro consulenze né servizi professionali.',
+    contact: 'Richieste editoriali',
+  },
+} as const;

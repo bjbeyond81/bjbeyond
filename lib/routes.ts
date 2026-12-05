@@ -67,8 +67,9 @@ export interface SiteRoute {
 
 export const ROUTES: readonly SiteRoute[] = [
   { path: '/', label: 'HOME', priority: 1.0, changeFrequency: 'weekly' },
+  { path: '/phoenix/', label: 'RECORD', priority: 1.0, changeFrequency: 'weekly' },
   { path: '/human-edge/', label: 'HUMAN EDGE', title: 'Human Edge — Human Judgment for the AI Era', description: 'The BJ Beyond thesis: AI can generate and data can measure, but human judgment decides what matters. Principles, public record and essays on AI and authorship.', priority: 0.95, changeFrequency: 'monthly' },
-  { path: '/phoenix-experiment/', label: 'PHOENIX CASE', title: 'Phoenix Experiment: Grok’s Unrequested Images', description: 'BJ Beyond’s recovered X archive of Grok’s Phoenix image replies: the text-only call, reliability tests and the limits of what the evidence proves.', priority: 0.95, changeFrequency: 'monthly' },
+  { path: '/phoenix-experiment/', title: 'Phoenix Experiment: Grok’s Unrequested Images', description: 'BJ Beyond’s recovered X archive of Grok’s Phoenix image replies: the text-only call, reliability tests and the limits of what the evidence proves.', priority: 0.95, changeFrequency: 'monthly' },
   { path: '/method/', label: 'METHOD', title: 'Phoenix Soulfire: Five-Test Human Judgment Framework for AI', description: METHOD.description, priority: 0.9, changeFrequency: 'monthly' },
   { path: '/writing/', label: 'WRITING', title: 'BJ Beyond Articles — AI, Authorship & Human Judgment', description: 'Read BJ Beyond’s essays and experiments on AI detection, Pangram, authorship, human judgment and contemporary art, including articles published on HackerNoon.', priority: 0.8, changeFrequency: 'monthly' },
   { path: PANGRAM_PAGE.path, title: PANGRAM_PAGE.seoTitle, description: PANGRAM_PAGE.description, priority: 0.7, changeFrequency: 'yearly' },
@@ -82,7 +83,16 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/art/', label: 'ART', title: 'Art Market Intelligence', description: 'Writing and research on art market intelligence, artist positioning, authorship and provenance.', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/art/use-your-illusion/', title: 'Use Your Illusion — Kostabi’s Unverified $75,000', description: 'An English edition of the Tamago-Zine investigation into Mark Kostabi, Axl Rose, the Guns N’ Roses album covers and the disputed licensing fee.', priority: 0.7, changeFrequency: 'yearly' },
   { path: '/art/a-promise-that-lasted-seven-years/', title: 'A Promise That Lasted Seven Years — Julian T. IMPACT', description: 'An English edition of the Tamago-Zine essay on a seven-year promise, from a red IMPACT at ArtePadova to a white work linked to the Tanzania Pavilion project.', priority: 0.7, changeFrequency: 'yearly' },
-  { path: '/22/', label: '22', title: '22 — Ventidue | Coming soon', description: 'Sette mesi con una macchina che mi dava sempre ragione. Un libro di BJ: arte, intelligenza artificiale e bisogno di essere visti. Coming soon.', priority: 0.9, changeFrequency: 'monthly', outsideRouter: true },
+  /* The one-claim pages (lib/one-claim.ts). Their <title> and description
+     are set by the pages themselves through lib/one-claim-meta.ts. */
+  { path: '/tool/', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/22/', label: '22', priority: 0.9, changeFrequency: 'monthly' },
+  { path: '/it/', priority: 0.9, changeFrequency: 'weekly' },
+  { path: '/it/phoenix/', priority: 0.9, changeFrequency: 'weekly' },
+  { path: '/it/tool/', priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/it/22/', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/it/writing/', priority: 0.6, changeFrequency: 'monthly' },
+  { path: '/it/about/', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/test/', label: 'AI TEST', title: 'Does Your AI Always Agree With You? A Ten-Minute Test', description: 'Nine trap prompts to paste into your own AI assistant, and an Agreement Index from 0 to 100. A playful self-assessment, not a scientific measure. Your answers never leave the page.', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/it/test/', title: 'Quanto ti dà ragione la tua AI? Il test in dieci minuti', description: 'Nove prompt-trappola da incollare nella tua AI e un Indice di Ragione da 0 a 100. Un\u2019autovalutazione per gioco, non una misura scientifica. Le tue risposte non lasciano la pagina.', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/es/test/', title: "¿Cuánto te da la razón tu IA? El test en diez minutos", description: "Nueve prompts trampa para pegar en tu propia IA y un Índice de Razón de 0 a 100. Una autoevaluación para jugar, no una medida científica. Tus respuestas no salen de la página.", priority: 0.7, changeFrequency: 'monthly' },
@@ -99,7 +109,7 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/labs/apps/', title: 'The Offline Apps Experiment — Lab Log', description: 'Lab log: can one human building with AI ship useful, private, offline tools paid for once? How it is built and what is still unknown.', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/focus/', title: 'Focus — Art Market, Data & AI Research', description: 'Three lines of research and writing by BJ Beyond: art market intelligence, decision-focused data systems, and AI + Human Edge.', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/contact/', title: 'Contact — Editorial Enquiries & Interviews', description: CONTACT.description, priority: 0.8, changeFrequency: 'yearly' },
-  { path: '/phoenix/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
+  { path: '/phoenix-simulator/', priority: 0.6, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/frequency/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/privacy-policy/', priority: 0.3, changeFrequency: 'yearly' },
   { path: '/cookie-policy/', priority: 0.3, changeFrequency: 'yearly' },
