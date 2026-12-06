@@ -41,7 +41,7 @@ const SITE_WIDE = '2026-12-05';
    Set to the merge date when the branch ships. */
 const ONE_CLAIM = '2026-12-05';
 const LASTMOD: Record<string, string> = {
-  '/': ONE_CLAIM,
+  '/': '2026-12-06',
   '/human-edge/': SITE_WIDE,
   '/phoenix-experiment/': SITE_WIDE,
   '/method/': SITE_WIDE,
@@ -64,7 +64,7 @@ const LASTMOD: Record<string, string> = {
   '/phoenix-simulator/': ONE_CLAIM,
   '/phoenix/': ONE_CLAIM,
   '/tool/': ONE_CLAIM,
-  '/it/': ONE_CLAIM,
+  '/it/': '2026-12-06',
   '/it/phoenix/': ONE_CLAIM,
   '/it/tool/': ONE_CLAIM,
   '/it/22/': ONE_CLAIM,
@@ -72,12 +72,13 @@ const LASTMOD: Record<string, string> = {
   '/it/about/': ONE_CLAIM,
   '/frequency/': SITE_WIDE,
   '/judgment/': SITE_WIDE,
-  '/test/': SITE_WIDE,
-  '/it/test/': SITE_WIDE,
-  '/fr/test/': SITE_WIDE,
-  '/de/test/': SITE_WIDE,
-  '/pt/test/': SITE_WIDE,
-  '/es/test/': SITE_WIDE,
+  '/test/': '2026-12-06',
+  '/test/results/': '2026-12-06',
+  '/it/test/': '2026-12-06',
+  '/fr/test/': '2026-12-06',
+  '/de/test/': '2026-12-06',
+  '/pt/test/': '2026-12-06',
+  '/es/test/': '2026-12-06',
 };
 
 /**

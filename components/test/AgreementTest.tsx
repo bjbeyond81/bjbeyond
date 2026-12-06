@@ -9,6 +9,7 @@ import {
   QUICK_IDS,
   QUICK_TRAPS,
   REST_TRAPS,
+  RESULTS_PATH,
   TEST_PATH,
   TRAPS,
   bandEnd,
@@ -343,6 +344,16 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
             ))}
           </ul>
         </nav>
+
+        <p className="mt-8 text-body font-light text-mist-200">
+          <a href={RESULTS_PATH} className={linkClass}>
+            {lang === 'it'
+              ? 'Risultati di una prova alla cieca, 6 dicembre 2026 (in inglese)'
+              : lang === 'en'
+                ? 'Results of one blind run, 6 December 2026'
+                : 'Results of one blind run, 6 December 2026 (English)'}
+          </a>
+        </p>
 
         {incoming ? (
           <p

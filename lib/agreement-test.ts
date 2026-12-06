@@ -148,6 +148,9 @@ export const TEST_PATH: Record<Lang, string> = {
   fr: '/fr/test/',
 };
 
+/** English-only snapshot of one blind run, 6 December 2026. */
+export const RESULTS_PATH = '/test/results/';
+
 export function shareUrl(lang: Lang, index: number, quick = false): string {
   const profile = profileFor(index);
   const base = `${SITE_ORIGIN}${TEST_PATH[lang]}?s=${index}&p=${profile.id}`;

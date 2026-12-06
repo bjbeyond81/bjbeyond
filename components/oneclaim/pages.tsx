@@ -1,6 +1,6 @@
 import { OneClaimShell } from './OneClaimShell';
 import { ABOUT, BOOK, HOME, OC_PATHS, RECORD, RECORD_DOI, WRITING_LIST, WRITING_PAGE, type Lang } from '@/lib/one-claim';
-import { TEST_PATH } from '@/lib/agreement-test';
+import { RESULTS_PATH, TEST_PATH } from '@/lib/agreement-test';
 import { PHOENIX_DATASET } from '@/lib/phoenix';
 import { siteSchema, PERSON_ID, WEBSITE_ID } from '@/lib/schema';
 import { BOOK_22, book22SchemaNodes } from '@/components/sections/BookLaunch';
@@ -38,7 +38,10 @@ export function HomeBody({ lang }: { lang: Lang }) {
       afterShare={
         <section className="oc-aside">
           <p>{t.testLine}</p>
-          <a className="oc-button-ghost" href={TEST_PATH[lang]}>{t.testCta}</a>
+          <div className="oc-actions">
+            <a className="oc-button-ghost" href={TEST_PATH[lang]}>{t.testCta}</a>
+            <a className="oc-link" href={RESULTS_PATH}>{t.resultsCta}</a>
+          </div>
         </section>
       }
     >

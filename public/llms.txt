@@ -63,6 +63,7 @@ Grok also helped draft contemporaneous public accounts and rarity claims. Those 
 - https://bjbeyond.it/tool/ — Judgment Layer: paste a text, see how machine-like it reads, share the result (same rules as /judgment/; Italian: https://bjbeyond.it/it/tool/)
 - https://bjbeyond.it/22/ — Ventidue (22), the book (Italian: https://bjbeyond.it/it/22/)
 - https://bjbeyond.it/test/ — Does Your AI Always Agree With You? Nine trap prompts and an Agreement Index (also /it/, /es/, /pt/, /de/, /fr/test/)
+- https://bjbeyond.it/test/results/ — Does your AI just agree with you? One blind run of the Agreement Index prompts, 6 December 2026. A curiosity, not a study.
 - https://bjbeyond.it/about/ — author biography & FAQ
 - https://bjbeyond.it/human-edge/ — Human Edge thesis
 - https://bjbeyond.it/phoenix-experiment/ — Grok Replied with Images I Never Asked For: The Phoenix Experiment Record (chronology, selected evidence and the research dataset)
