@@ -235,14 +235,12 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
   const text = index !== null && profile ? fmt(pack.share.text, { n: index, name: pack.profiles[profile.id].name }) : '';
   const xHref = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
   const waHref = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
-  const liHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
   const quickText =
     quickIndex !== null && quickProfile
       ? fmt(t.quickShareText || pack.share.text, { n: quickIndex, name: pack.profiles[quickProfile.id].name })
       : '';
   const quickXHref = `https://x.com/intent/post?text=${encodeURIComponent(quickText)}&url=${encodeURIComponent(quickUrl)}`;
   const quickWaHref = `https://wa.me/?text=${encodeURIComponent(`${quickText} ${quickUrl}`)}`;
-  const quickLiHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(quickUrl)}`;
 
   const renderTrap = (trap: (typeof TRAPS)[number], n: number, total: number) => {
     const tt = pack.traps[trap.id];
@@ -453,9 +451,6 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
               <a href={quickWaHref} target="_blank" rel="noopener noreferrer" className={buttonClass}>
                 {t.wa} <span className="sr-only">{t.newTab}</span>
               </a>
-              <a href={quickLiHref} target="_blank" rel="noopener noreferrer" className={buttonClass}>
-                {t.li} <span className="sr-only">{t.newTab}</span>
-              </a>
               <button
                 type="button"
                 onClick={async () => announce((await copyText(quickUrl)) ? t.linkCopied : t.copyFail)}
@@ -555,9 +550,6 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
               </a>
               <a href={waHref} target="_blank" rel="noopener noreferrer" className={buttonClass}>
                 {t.wa} <span className="sr-only">{t.newTab}</span>
-              </a>
-              <a href={liHref} target="_blank" rel="noopener noreferrer" className={buttonClass}>
-                {t.li} <span className="sr-only">{t.newTab}</span>
               </a>
               <button
                 type="button"
