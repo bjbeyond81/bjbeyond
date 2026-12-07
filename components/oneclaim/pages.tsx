@@ -147,7 +147,7 @@ export function BookBody({ lang }: { lang: Lang }) {
         lang={lang}
         page="book"
         shareTitle={`${title}: ${subtitle}`}
-        schema={graph(webPage('WebPage', path, `${title}: ${subtitle}`, t.description, lang, { mainEntity: { '@id': bookId } }), ...book22SchemaNodes(PERSON_ID))}
+        schema={graph(webPage('WebPage', path, `${title}: ${subtitle}`, 'The English paperback by BJ Beyond about seven months of conversations with Grok.', lang, { mainEntity: { '@id': bookId } }), ...book22SchemaNodes(PERSON_ID))}
       >
         <section aria-labelledby="book-title" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'clamp(1.5rem, 5vw, 3rem)' }}>
           <div style={{ flex: '1 1 17rem' }}>
@@ -180,13 +180,6 @@ export function BookBody({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <section className="oc-aside" aria-labelledby="book-launch-heading">
-          <h2 id="book-launch-heading">The first 22 get the eBook</h2>
-          <p>The official launch is on <time dateTime={BOOK_22.launchDate}>12 December 2026</time>. The first 22 people to sign up receive the eBook free at publication.</p>
-          <div className="oc-actions">
-            <a className="oc-button-ghost" href={BOOK_22.campaignEn}>Sign up for the campaign</a>
-          </div>
-        </section>
       </OneClaimShell>
     );
   }
