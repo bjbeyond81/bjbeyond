@@ -1,11 +1,17 @@
 import type { Metadata } from 'next';
-import { BookBody } from '@/components/oneclaim/pages';
-import { BOOK } from '@/lib/one-claim';
-import { ocMetadata } from '@/lib/one-claim-meta';
 
-const t = BOOK.it;
-export const metadata: Metadata = ocMetadata('book', 'it', t.metaTitle, t.description, t.shareTitle);
+const bookUrl = 'https://22.bjbeyond.it/';
+
+export const metadata: Metadata = {
+  title: 'Ventidue',
+  alternates: { canonical: bookUrl },
+};
 
 export default function Page() {
-  return <BookBody lang="it" />;
+  return (
+    <main lang="it">
+      <meta httpEquiv="refresh" content={`0;url=${bookUrl}`} />
+      <p><a href={bookUrl}>Vai al sito del libro</a></p>
+    </main>
+  );
 }
