@@ -65,7 +65,6 @@ export function OneClaimShell({
           </div>
           <div className="oc-actions">
             <a className="oc-link" href={`https://x.com/intent/post?text=${enc(shareTitle)}&url=${enc(url)}`} rel="noopener noreferrer" target="_blank">{t.shareX}</a>
-            <a className="oc-link" href={`https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`} rel="noopener noreferrer" target="_blank">{t.shareLinkedIn}</a>
             <a className="oc-link" href={`https://wa.me/?text=${enc(`${shareTitle} ${url}`)}`} rel="noopener noreferrer" target="_blank">{t.shareWhatsApp}</a>
           </div>
         </section>
