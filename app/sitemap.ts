@@ -87,15 +87,8 @@ const LASTMOD: Record<string, string> = {
  */
 const NOINDEX_PATHS = new Set(['/privacy-policy/', '/cookie-policy/', '/terms/', '/disclaimer/']);
 
-/**
- * Declared routes that are not pages on this host. `/22/` stays in
- * lib/routes.ts (it is the nav item) but Cloudflare answers it with a 301 to
- * https://22.bjbeyond.it/, which has its own sitemap. A sitemap should list
- * only final, 200 URLs.
- */
-const REDIRECT_PATHS = new Set<string>([]);
-/* The Cloudflare /22 redirect rule was disabled on 2026-12-05, so /22/ is a
-   normal 200 page again and is listed. */
+// Book URLs redirect to the dedicated site, which publishes its own sitemap.
+const REDIRECT_PATHS = new Set<string>(['/22/', '/it/22/']);
 
 const ALTERNATES: Record<string, { languages: Record<string, string> }> = {
   '/writing/what-an-ai-detector-can-prove-and-what-it-cant/': {
@@ -117,7 +110,7 @@ const TEST_ALTERNATES = {
 };
 for (const l of LANGS) ALTERNATES[TEST_PATH[l]] = TEST_ALTERNATES;
 
-for (const [en, it] of [['/', '/it/'], ['/phoenix/', '/it/phoenix/'], ['/tool/', '/it/tool/'], ['/22/', '/it/22/'], ['/writing/', '/it/writing/'], ['/about/', '/it/about/']]) {
+for (const [en, it] of [['/', '/it/'], ['/phoenix/', '/it/phoenix/'], ['/tool/', '/it/tool/'], ['/writing/', '/it/writing/'], ['/about/', '/it/about/']]) {
   const pair = { languages: { en: absoluteUrl(en), it: absoluteUrl(it) } };
   ALTERNATES[en] = pair;
   ALTERNATES[it] = pair;
