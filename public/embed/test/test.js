@@ -160,7 +160,6 @@
           } }),
           el('a', { class: 'btn', target: '_blank', rel: 'noopener', href: 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), text: U.x }),
           el('a', { class: 'btn', target: '_blank', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), text: U.wa }),
-          el('a', { class: 'btn', target: '_blank', rel: 'noopener', href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url), text: U.li }),
           el('button', { type: 'button', text: U.copyLink, onclick: function () { copy(url).then(function (ok) { announce(ok ? U.linkCopied : U.copyFail); }); } })
         ]),
         el('p', { class: 'muted', text: U.shareNote })
