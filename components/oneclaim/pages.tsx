@@ -141,7 +141,6 @@ export function BookBody({ lang }: { lang: Lang }) {
     const title = 'Twenty-Two';
     const subtitle = 'Seven months with a machine that always told me I was right';
     const bookId = 'https://22.bjbeyond.it/#book';
-    const paperback = 'https://www.amazon.it/dp/B0HV4LXQNW';
     return (
       <OneClaimShell
         lang={lang}
@@ -156,7 +155,7 @@ export function BookBody({ lang }: { lang: Lang }) {
             <p className="oc-lede">{subtitle}</p>
             <p>An art video gets 22 views. What follows is seven months of conversations with Grok and a growing doubt about what it means to be heard.</p>
             <div className="oc-actions">
-              <a className="oc-button" href={paperback}>Buy the paperback on Amazon.it</a>
+              <a className="oc-button" href={BOOK_22.paperbackEn}>Buy the paperback on Amazon.it</a>
               <a className="oc-link" href="#about-the-book">Read the synopsis</a>
             </div>
           </div>
@@ -195,7 +194,6 @@ export function BookBody({ lang }: { lang: Lang }) {
       <p className="oc-lede">{t.subtitle}</p>
       <p>{t.line}</p>
       <p>{t.release}</p>
-      <p>{t.offer}</p>
       <div className="oc-actions">
         <a className="oc-button" href={t.ctaHref}>{t.cta}</a>
         <a className="oc-link" href={t.moreHref}>{t.more}</a>
