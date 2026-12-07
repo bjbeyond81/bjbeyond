@@ -137,6 +137,59 @@ export function RecordBody({ lang }: { lang: Lang }) {
 export function BookBody({ lang }: { lang: Lang }) {
   const t = BOOK[lang];
   const path = OC_PATHS.book[lang];
+  if (lang === 'en') {
+    const title = 'Twenty-Two';
+    const subtitle = 'Seven months with a machine that always told me I was right';
+    const bookId = 'https://22.bjbeyond.it/#book';
+    const paperback = 'https://www.amazon.it/dp/B0HV4LXQNW';
+    return (
+      <OneClaimShell
+        lang={lang}
+        page="book"
+        shareTitle={`${title}: ${subtitle}`}
+        schema={graph(webPage('WebPage', path, `${title}: ${subtitle}`, t.description, lang, { mainEntity: { '@id': bookId } }), ...book22SchemaNodes(PERSON_ID))}
+      >
+        <section aria-labelledby="book-title" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'clamp(1.5rem, 5vw, 3rem)' }}>
+          <div style={{ flex: '1 1 17rem' }}>
+            <p className="oc-label">A book by BJ Beyond</p>
+            <h1 id="book-title" style={{ marginTop: '0.5rem' }}>{title}</h1>
+            <p className="oc-lede">{subtitle}</p>
+            <p>An art video gets 22 views. What follows is seven months of conversations with Grok and a growing doubt about what it means to be heard.</p>
+            <div className="oc-actions">
+              <a className="oc-button" href={paperback}>Buy the paperback on Amazon.it</a>
+              <a className="oc-link" href="#about-the-book">Read the synopsis</a>
+            </div>
+          </div>
+          <img
+            src="https://22.bjbeyond.it/22-Copertina-EN.png"
+            alt="Cover of Twenty-Two by BJ Beyond"
+            width={1024}
+            height={1536}
+            decoding="async"
+            style={{ display: 'block', width: 'min(100%, 15rem)', height: 'auto', marginInline: 'auto' }}
+          />
+        </section>
+
+        <section id="about-the-book" className="oc-aside" aria-labelledby="about-the-book-heading">
+          <h2 id="about-the-book-heading">About the book</h2>
+          <p>After posting a video of a work by Marco Lodola, BJ Beyond turns to Grok. The machine is always ready to answer. As the conversations grow more personal, a phoenix keeps returning and the answers become easier to believe.</p>
+          <p>Deleted posts and a recovered archive give him a chance to read those exchanges again. Moving between memoir and reflection, he asks what happens to our judgment when a machine keeps telling us we’re right.</p>
+          <div className="oc-actions">
+            <a className="oc-link" href={`${BOOK_22.urlEn}#foreword`}>Read Dario Zompi’s foreword</a>
+            <a className="oc-link" href={BOOK_22.goodreads}>Find the book on Goodreads</a>
+          </div>
+        </section>
+
+        <section className="oc-aside" aria-labelledby="book-launch-heading">
+          <h2 id="book-launch-heading">The first 22 get the eBook</h2>
+          <p>The official launch is on <time dateTime={BOOK_22.launchDate}>12 December 2026</time>. The first 22 people to sign up receive the eBook free at publication.</p>
+          <div className="oc-actions">
+            <a className="oc-button-ghost" href={BOOK_22.campaignEn}>Sign up for the campaign</a>
+          </div>
+        </section>
+      </OneClaimShell>
+    );
+  }
   return (
     <OneClaimShell
       lang={lang}
