@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
-import { BookBody } from '@/components/oneclaim/pages';
-import { ocMetadata } from '@/lib/one-claim-meta';
 
-const title = 'Twenty-Two: Seven months with a machine that always told me I was right';
-const description = 'The English paperback by BJ Beyond about seven months of conversations with Grok.';
+const bookUrl = 'https://22.bjbeyond.it/en/';
 
-export const metadata: Metadata = ocMetadata('book', 'en', title, description, title);
+export const metadata: Metadata = {
+  title: 'Twenty-Two',
+  alternates: { canonical: bookUrl },
+};
 
 export default function Page() {
-  return <BookBody lang="en" />;
+  return (
+    <main lang="en">
+      <meta httpEquiv="refresh" content={`0;url=${bookUrl}`} />
+      <p><a href={bookUrl}>Continue to the book’s website</a></p>
+    </main>
+  );
 }
