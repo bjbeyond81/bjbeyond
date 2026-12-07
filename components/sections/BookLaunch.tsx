@@ -11,7 +11,7 @@ import { EXTERNAL } from '@/components/primitives/External';
 export const BOOK_22 = {
   url: 'https://22.bjbeyond.it/',
   urlEn: 'https://22.bjbeyond.it/en/',
-  campaignEn: 'https://22.bjbeyond.it/en/#first22',
+  paperbackEn: 'https://www.amazon.it/dp/B0HV4LXQNW',
   launchDate: '2026-12-12',
   spotify: 'https://open.spotify.com/show/4c0y0UAQuC2X7ueY5kXUVp',
   amazonMusic:
@@ -34,10 +34,9 @@ export function BookLaunch({ className = '' }: { className?: string }) {
             <span className="bl-subtitle">Seven months with a machine that always took my side</span>
           </h2>
           <p className="bl-copy">A story about art, artificial intelligence and the need to be seen.</p>
-          <p className="bl-offer">The first 22 people to sign up get the free eBook at publication.</p>
           <div className="bl-actions">
-            <a className="bl-button" href={BOOK_22.campaignEn}>
-              Sign up for the campaign <span aria-hidden="true">→</span>
+            <a className="bl-button" href={BOOK_22.paperbackEn}>
+              Buy the English paperback on Amazon.it <span aria-hidden="true">→</span>
             </a>
             <a className="bl-link" href={BOOK_22.urlEn} hrefLang="en">
               About the book
@@ -64,15 +63,14 @@ export function BookLaunch({ className = '' }: { className?: string }) {
   );
 }
 
-/** One line for the footer of every page: the site's single signup path. */
+/** One line for the footer of every page: the book’s paperback link. */
 export function BookSignupLine() {
   return (
     <p className="bl-footer-line">
       <span>
-        Ventidue — out <time dateTime={BOOK_22.launchDate}>December 12, 2026</time>. The first 22 people to sign up get
-        the free eBook at publication.
+        Ventidue — out <time dateTime={BOOK_22.launchDate}>December 12, 2026</time>.
       </span>{' '}
-      <a href={BOOK_22.campaignEn}>Sign up for the campaign →</a>
+      <a href={BOOK_22.paperbackEn}>Buy the English paperback on Amazon.it →</a>
     </p>
   );
 }
