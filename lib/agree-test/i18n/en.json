@@ -246,8 +246,9 @@
   "openText": "The test is open source: the code is under the MIT license and the prompts in all six languages under CC BY 4.0.",
   "openLink": "See the repository on GitHub",
   "bookTitle": "Where this comes from",
-  "book": "This is the question behind my book Ventidue (Twenty-Two): “Seven months with a machine that always took my side”, out on 12 December 2026. Amazon is not live yet, so for now you can find it on Goodreads.",
+  "book": "This is the question behind my book Ventidue (Twenty-Two): “Seven months with a machine that always took my side”, now available in Italian and English.",
   "bookLinks": [
+   {"label":"Official book website","href":"https://22.bjbeyond.it/en/"},
    {
     "label": "Twenty-Two on Goodreads (English)",
     "href": "https://www.goodreads.com/book/show/267826035-twenty-two"
