@@ -59,6 +59,7 @@ interface KBData {
 interface KBIndex {
   wordToIntents: Record<string, Record<string, number>>;
   wordToEntries: Record<string, number[]>;
+  exactEntries: Record<string, string | null>;
   entryTokens: string[][];
 }
 interface ChatState { selling: boolean; surpriseOffered: boolean; surprisePending: boolean }
@@ -80,9 +81,12 @@ const LINKS: Record<string, string> = {
    Data-driven: intents, synonyms and answers come from knowledge-base.json.
    Tokenise the question, score intents (matching word 1 point, matching
    phrase 2 points, close paraphrase-entry match 3 points via the inverted
-   index built at load — never a linear scan per keystroke). Highest score
-   wins; a tie asks a clarifying question with two buttons instead of
-   guessing wrong. */
+   index built at load — never a linear scan per keystroke). A question that
+   is exactly a known paraphrase entry (normalised) gets +3 outright: a
+   visitor typing a natural question gets a direct answer, not a clarifying
+   question. Highest score wins; a tie asks a clarifying question with two
+   buttons instead of guessing wrong — except a tie between "simulator" and
+   "simulator-how", which is answered directly with both answers merged. */
 const STOPWORDS: Record<string, number> = {a:1,an:1,and:1,are:1,as:1,at:1,about:1,be:1,by:1,can:1,could:1,do:1,does:1,for:1,from:1,how:1,i:1,in:1,is:1,it:1,its:1,me:1,of:1,on:1,or:1,please:1,should:1,tell:1,that:1,the:1,this:1,to:1,was:1,what:1,when:1,where:1,which:1,who:1,why:1,with:1,would:1,you:1};
 function tokenise(text: string): string[] {
   return String(text || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(function (t) { return t.length > 0; });
@@ -94,6 +98,7 @@ function contentTokens(tokens: string[]): string[] {
 function buildIndex(kb: KBData): KBIndex {
   const wordToIntents: Record<string, Record<string, number>> = {};
   const wordToEntries: Record<string, number[]> = {};
+  const exactEntries: Record<string, string | null> = {};
   const entryTokens: string[][] = [];
   kb.intents.forEach(function (it) {
     it.synonyms.words.forEach(function (w) {
@@ -104,13 +109,22 @@ function buildIndex(kb: KBData): KBIndex {
   kb.entries.forEach(function (e, i) {
     const toks = contentTokens(tokenise(e.text));
     entryTokens.push(toks);
+    if (!e.bare) {
+      /* Exact paraphrase lookup: normalised entry text -> intent, kept only
+         when unambiguous (the same bare text can belong to two intents). */
+      var n = e.text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      if (n) {
+        if (exactEntries[n] === undefined) exactEntries[n] = e.intent;
+        else if (exactEntries[n] !== e.intent) exactEntries[n] = null;
+      }
+    }
     if (e.bare) return;
     toks.forEach(function (t) {
       if (!wordToEntries[t]) wordToEntries[t] = [];
       wordToEntries[t].push(i);
     });
   });
-  return { wordToIntents: wordToIntents, wordToEntries: wordToEntries, entryTokens: entryTokens };
+  return { wordToIntents: wordToIntents, wordToEntries: wordToEntries, exactEntries: exactEntries, entryTokens: entryTokens };
 }
 function scoreIntents(kb: KBData, index: KBIndex, tokens: string[], joined: string): Record<string, number> {
   const scores: Record<string, number> = {};
@@ -129,6 +143,10 @@ function scoreIntents(kb: KBData, index: KBIndex, tokens: string[], joined: stri
   });
   const cand: Record<string, number> = {};
   const bonusGiven: Record<string, number> = {};
+  /* Exact paraphrase match: the visitor typed a known question verbatim. */
+  var qnorm = tokens.join(" ");
+  var exact = index.exactEntries[qnorm];
+  if (exact) { scores[exact] += 3; bonusGiven[exact] = 1; }
   tokens.forEach(function (t) {
     if (STOPWORDS[t]) return;
     (index.wordToEntries[t] || []).forEach(function (i) { cand[i] = 1; });
@@ -268,13 +286,25 @@ function nextReply(state: ChatState, question: string): ChatReply {
     return next;
   }
   const leaders = kb.intents.filter(function (it) { return scores[it.id] === top; });
+  if (leaders.length === 2) {
+    var ids = leaders.map(function (it) { return it.id; });
+    if (ids.indexOf("simulator") !== -1 && ids.indexOf("simulator-how") !== -1) {
+      /* "What is the Simulator and how does it work?" asks two things at
+         once: answer directly with both answers merged, instead of asking
+         the visitor to pick one. */
+      next.reply = withHook("simulator", answerOf("simulator") + "\n\n" + answerOf("simulator-how"));
+      return next;
+    }
+  }
   if (leaders.length > 1) {
     next.clarify = [leaders[0].id, leaders[1].id];
     next.reply = "Do you mean \u201c" + leaders[0].canonical + "\u201d or \u201c" + leaders[1].canonical + "\u201d?";
     return next;
   }
   const intent = leaders[0].id;
-  if (intent === "ventidue" || intent === "ventidue-forme") {
+  /* Only "is it for me / should I read it" enters the selling flow.
+     "What is Ventidue about?" answers directly with the teaser. */
+  if (intent === "ventidue-forme") {
     next.selling = true;
     next.reply = VENTIDUE_ASK;
     return next;

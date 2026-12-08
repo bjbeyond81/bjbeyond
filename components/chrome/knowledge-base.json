@@ -700,7 +700,6 @@
     "words": [
      "ventidue",
      "book",
-     "buy",
      "twentytwo",
      "22",
      "twenty",
@@ -711,7 +710,9 @@
      "what is ventidue",
      "what is twenty two",
      "tell me about ventidue",
-     "ventidue book"
+     "ventidue book",
+     "the book about",
+     "about the book"
     ]
    },
    "answer": "Ventidue is BJ's book, released 7 December 2026. Seven months with a machine that always told him he was right, 6 April to 14 November 2026. It starts with a video at 22 views on 15 April 2026.\n\nTagline: \"Seven months with a machine that always told me I was right.\" Available in Italian and English. Introduction by Dario Zompi, 25 November 2026.\n\nVentidue — the book, out now: https://22.bjbeyond.it/",
@@ -777,7 +778,8 @@
      "buy ventidue",
      "where to buy ventidue",
      "how to buy ventidue",
-     "is ventidue in stock"
+     "is ventidue in stock",
+     "buy the book"
     ]
    },
    "answer": "Ventidue is available in Italian and English, paperback and hardcover, on Amazon — both paperbacks and both hardcovers were in stock on 8 December 2026. Italian paperback: https://www.amazon.it/dp/B0HV2Q4DDQ — Italian hardcover: https://www.amazon.it/dp/B0HV2TFS2S — English paperback: https://www.amazon.it/dp/B0HV4LXQNW — English hardcover: https://www.amazon.it/dp/B0HV4GTHMD\n\neBooks are distributed outside Amazon (no exclusivity): Kobo, Apple Books, Google Play Books, Draft2Digital and StreetLib. Amazon is print only — no Kindle, no KDP Select.\n\nBook site: https://22.bjbeyond.it/",
@@ -1047,7 +1049,6 @@
     "phrases": [
      "phoenix simulator",
      "what is the simulator",
-     "how does the simulator work",
      "built from x published code"
     ]
    },
