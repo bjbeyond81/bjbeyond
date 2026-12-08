@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phoenix Dataset Explorer | BJ Beyond</title>
+<meta name="description" content="Aggregate facts from the BJ Beyond Phoenix Experiment dataset on Zenodo: 53 rows, 5 August – 13 November 2026, and what the dataset does and does not include.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://bjbeyond.it/dataset-explorer/">
+<meta property="og:title" content="Phoenix Dataset Explorer | BJ Beyond">
+<meta property="og:description" content="Aggregate facts from the Phoenix Experiment dataset: 53 rows, 5 August – 13 November 2026, and what the dataset does and does not include.">
+<meta property="og:url" content="https://bjbeyond.it/dataset-explorer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BJ Beyond">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Dataset","name":"BJ Beyond, Phoenix Experiment — Grok image interactions dataset","url":"https://zenodo.org/records/24209867","identifier":"10.5281/zenodo.24209867","version":"1.0.0","datePublished":"2026-11-14","creator":{"@type":"Organization","name":"BJ Beyond","url":"https://bjbeyond.it/"}}
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07080d;--surface:#0e1018;--surface2:#141620;--border:#1e2130;
+  --border-active:#2a3050;--text:#e8eaf2;--text2:#7a7f96;--text3:#4a4f66;
+  --cyan:#00d4ff;--cyan-dim:rgba(0,212,255,.12);--cyan-glow:rgba(0,212,255,.06);
+  --green:#22d3a0;--amber:#f5a623;--red:#ff5f57;--violet:#9b8ff7;
+  --r-sm:8px;--r-md:12px;--r-lg:18px;
+}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;line-height:1.6}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+input,select,button{font-family:inherit}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.nav{border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:rgba(7,8,13,.9)}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#00d4ff,#9b8ff7);display:flex;align-items:center;justify-content:center;font-size:16px;color:#07080d;font-weight:700}
+.nav-title{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.nav-sub{font-size:10px;color:var(--text3);letter-spacing:.15em;margin-top:-2px}
+.wrap{max-width:1000px;margin:0 auto;padding:40px 24px 80px}
+.hero{text-align:center;margin-bottom:32px}
+.hero-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);font-size:11px;color:var(--cyan);letter-spacing:.06em;margin-bottom:16px}
+.hero h1{font-size:clamp(32px,6vw,56px);font-weight:700;letter-spacing:-.03em;margin-bottom:8px;background:linear-gradient(135deg,#e8eaf2 30%,#9b8ff7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:16px;color:var(--text2);max-width:720px;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px}
+.card-label{font-size:11px;color:var(--text3);letter-spacing:.1em;font-weight:600;margin-bottom:8px}
+.card-value{font-size:28px;font-weight:700;line-height:1.1}
+.card-value span{font-size:16px;color:var(--text2);font-weight:600}
+.card-text{font-size:13px;color:var(--text2);margin-top:6px}
+.card-text strong{color:var(--text)}
+.warning{background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.35);border-radius:var(--r-lg);padding:20px;margin-bottom:14px}
+.warning h2{font-size:14px;letter-spacing:.06em;color:var(--amber);margin-bottom:8px}
+.warning p{font-size:14px;color:var(--text);line-height:1.75}
+.warning p+p{margin-top:8px}
+.meta{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;margin-bottom:32px;font-size:14px;color:var(--text2);line-height:1.75}
+.meta strong{color:var(--text)}
+.meta p+p{margin-top:8px}
+h2.section{font-size:20px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.section-sub{font-size:14px;color:var(--text2);margin-bottom:16px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.controls input,.controls select{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px;font-size:13px;color:var(--text);outline:none}
+.controls input:focus,.controls select:focus{border-color:var(--border-active)}
+.controls input{flex:1 1 220px}
+.controls select{flex:0 1 auto}
+.controls label{font-size:11px;color:var(--text3);letter-spacing:.08em;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.result-count{font-size:12px;color:var(--text2);margin-bottom:10px}
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+th{font-size:11px;color:var(--text3);letter-spacing:.08em;font-weight:600;background:var(--surface2)}
+tr:last-child th,tr:last-child td{border-bottom:none}
+td.date{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:nowrap}
+.tag-image{background:rgba(0,212,255,.1);color:var(--cyan);border:1px solid rgba(0,212,255,.25)}
+.tag-text{background:rgba(155,143,247,.1);color:var(--violet);border:1px solid rgba(155,143,247,.25)}
+.tag-excluded{background:rgba(255,95,87,.08);color:var(--red);border:1px solid rgba(255,95,87,.25)}
+.tag-included{background:rgba(34,211,160,.08);color:var(--green);border:1px solid rgba(34,211,160,.25)}
+.empty{padding:20px;text-align:center;color:var(--text2);font-size:13px;display:none}
+.note{font-size:12px;color:var(--text3);margin-top:12px;line-height:1.6}
+footer{text-align:center;padding:24px;border-top:1px solid var(--border);font-size:12px;color:var(--text3);line-height:1.8}
+footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
+.skip-link{position:absolute;left:1rem;top:-4rem;z-index:1000;padding:.75rem 1rem;background:#f3f3ef;color:#111113;font-weight:600;font-size:14px;text-decoration:none}
+.skip-link:focus{top:1rem}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-icon">&#x221E;</div>
+    <div>
+      <div class="nav-title">PHOENIX</div>
+      <div class="nav-sub">DATASET EXPLORER</div>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-chip">ZENODO v1.0.0 &middot; 14 NOVEMBER 2026</div>
+    <h1>Phoenix Dataset Explorer</h1>
+    <p>Aggregate facts from the BJ Beyond Phoenix Experiment dataset. No individual rows from the full dataset are shown here, because the full CSV is not included on this page.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">MAIN PERIOD</div>
+      <div class="card-value">53 <span>rows</span></div>
+      <p class="card-text">5 August &ndash; 13 November 2026.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">PUBLIC GROK REPLIES</div>
+      <div class="card-value">51 <span>of 53</span></div>
+      <p class="card-text">Each with one image. The other 2 rows are BJ&rsquo;s own posts, with five images attributed to Grok but without the original prompt.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">NO EXPLICIT REQUEST</div>
+      <div class="card-value">50 <span>of 51 &middot; 98%</span></div>
+      <p class="card-text">Of the 51 public replies, 50 were without an explicit request for an image.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">TIMING BEFORE EACH ILLUSTRATED REPLY</div>
+      <div class="card-value">49&ndash;98 <span>seconds</span></div>
+      <p class="card-text">In the 51 public replies, between 49 and 98 seconds before each illustrated reply, on average a little over a minute.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">DATASET</div>
+      <div class="card-value" style="font-size:18px;line-height:1.4">BJ Beyond, Phoenix Experiment &mdash; Grok image interactions dataset</div>
+      <p class="card-text">Zenodo v1.0.0, 14 November 2026. DOI <span class="mono">10.5281/zenodo.24209867</span>. <a href="https://zenodo.org/records/24209867">Full dataset on Zenodo</a>.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">WORKING PAPER</div>
+      <div class="card-value" style="font-size:18px;line-height:1.4">&ldquo;The Phoenix Experiment: An Observational Report of Template Convergence in Grok Image Replies on X&rdquo;</div>
+      <p class="card-text">Zenodo v1.0, 14 Nov 2026. DOI <span class="mono">10.5281/zenodo.24221578</span>.</p>
+    </div>
+  </div>
+
+  <div class="warning">
+    <h2>READ THIS FIRST &mdash; WHAT THE DATASET DOES NOT INCLUDE</h2>
+    <p>The dataset only includes exchanges with images. It does not include the times BJ wrote and received only text, the times nothing arrived, the friend&rsquo;s answer, or the banana.</p>
+    <p>So 98% does <strong>not</strong> say how often Grok produces images without being asked. It says only how BJ annotated the images he decided to keep.</p>
+  </div>
+
+  <div class="meta">
+    <p><strong>Dataset:</strong> BJ Beyond, Phoenix Experiment &mdash; Grok image interactions dataset, Zenodo v1.0.0, 14 November 2026, DOI 10.5281/zenodo.24209867. <a href="https://zenodo.org/records/24209867">Full dataset: zenodo.org/records/24209867</a></p>
+    <p><strong>Working paper:</strong> &ldquo;The Phoenix Experiment: An Observational Report of Template Convergence in Grok Image Replies on X&rdquo;, Zenodo v1.0, 14 Nov 2026, DOI 10.5281/zenodo.24221578.</p>
+    <p><strong>Scope:</strong> main period 5 August &ndash; 13 November 2026, 53 rows. 51 are public Grok replies with one image each. The other 2 are BJ&rsquo;s own posts, with five images attributed to Grok but without the original prompt.</p>
+  </div>
+
+  <h2 class="section">Sample rows</h2>
+  <p class="section-sub">Sample from the book timeline, not the full dataset. These are dated events from the book timeline only. They are not the 53 rows of the dataset.</p>
+
+  <div class="controls">
+    <label>SEARCH
+      <input type="search" id="searchInput" placeholder="Search the sample table&hellip;" aria-label="Search the sample table">
+    </label>
+    <label>MONTH
+      <select id="monthFilter" aria-label="Filter by month">
+        <option value="all">All months</option>
+        <option value="august">August</option>
+        <option value="november">November</option>
+      </select>
+    </label>
+    <label>TYPE
+      <select id="typeFilter" aria-label="Filter by type">
+        <option value="all">All types</option>
+        <option value="public-reply">Public reply</option>
+        <option value="bj-post">BJ post</option>
+        <option value="image">Image</option>
+        <option value="text-only">Text-only</option>
+      </select>
+    </label>
+  </div>
+
+  <p class="result-count" id="resultCount" aria-live="polite"></p>
+
+  <div class="table-wrap">
+    <table id="sampleTable">
+      <thead>
+        <tr>
+          <th scope="col">DATE</th>
+          <th scope="col">TYPE</th>
+          <th scope="col">WHAT HAPPENED</th>
+          <th scope="col">IN DATASET</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-month="august" data-type="public-reply image">
+          <td class="date">3 Aug 2026, 00:31</td>
+          <td>Public reply</td>
+          <td>&ldquo;@grok it&rsquo;s time to reborn phoenix&rdquo; &mdash; phoenix image, no explicit request</td>
+          <td><span class="tag tag-included">Included</span> <span class="tag tag-image">Image</span></td>
+        </tr>
+        <tr data-month="november" data-type="public-reply image">
+          <td class="date">7 Nov 2026, 12:39:52</td>
+          <td>Public reply</td>
+          <td>&ldquo;Shoes&rdquo; &mdash; sneakers image after 49 seconds, no explicit request</td>
+          <td><span class="tag tag-included">Included</span> <span class="tag tag-image">Image</span></td>
+        </tr>
+        <tr data-month="november" data-type="public-reply image">
+          <td class="date">14 Nov 2026, 12:28:50</td>
+          <td>Public reply</td>
+          <td>&ldquo;@grok&rdquo; only &mdash; image after 79 seconds</td>
+          <td><span class="tag tag-included">Included</span> <span class="tag tag-image">Image</span></td>
+        </tr>
+        <tr data-month="november" data-type="public-reply image">
+          <td class="date">13 Nov 2026, 00:36</td>
+          <td>Public reply</td>
+          <td>&ldquo;Fire&rdquo; &mdash; image, loop sequence begins</td>
+          <td><span class="tag tag-included">Included</span> <span class="tag tag-image">Image</span></td>
+        </tr>
+        <tr data-month="november" data-type="public-reply text-only">
+          <td class="date">6 Nov 2026</td>
+          <td>Public reply (friend&rsquo;s account)</td>
+          <td>Text-only, describes a phoenix &mdash; not in the dataset (text-only)</td>
+          <td><span class="tag tag-excluded">Excluded</span> <span class="tag tag-text">Text-only</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="empty" id="emptyMessage">No sample rows match these filters.</p>
+  </div>
+  <p class="note">Note: no BJ post appears in this sample. Filtering by &ldquo;BJ post&rdquo; therefore shows no rows; the 2 BJ posts are counted in the summary above, not listed here. The 14 Nov 2026 row is from the book timeline; the dataset&rsquo;s main period ends 13 Nov 2026.</p>
+</div>
+</main>
+
+<footer>
+  <p>Phoenix Dataset Explorer &middot; <a href="https://bjbeyond.it">BJ Beyond</a> &middot; Dataset: <a href="https://zenodo.org/records/24209867">Zenodo 10.5281/zenodo.24209867</a></p>
+  <p><a href="https://22.bjbeyond.it/">Ventidue &mdash; the book, out now</a> &middot; <a href="https://bjbeyond.it/phoenix-experiment/">Evidence room</a> &middot; <a href="https://bjbeyond.it/phoenix-simulator/">Simulator</a></p>
+</footer>
+
+<script>
+(function () {
+  var searchInput = document.getElementById('searchInput');
+  var monthFilter = document.getElementById('monthFilter');
+  var typeFilter = document.getElementById('typeFilter');
+  var resultCount = document.getElementById('resultCount');
+  var emptyMessage = document.getElementById('emptyMessage');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#sampleTable tbody tr'));
+
+  function applyFilters() {
+    var query = searchInput.value.trim().toLowerCase();
+    var month = monthFilter.value;
+    var type = typeFilter.value;
+    var visible = 0;
+    rows.forEach(function (row) {
+      var text = row.textContent.toLowerCase();
+      var monthOk = month === 'all' || row.getAttribute('data-month') === month;
+      var types = (row.getAttribute('data-type') || '').split(' ');
+      var typeOk = type === 'all' || types.indexOf(type) !== -1;
+      var searchOk = !query || text.indexOf(query) !== -1;
+      var show = monthOk && typeOk && searchOk;
+      row.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    resultCount.textContent = visible + ' of ' + rows.length + ' sample rows shown';
+    emptyMessage.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  searchInput.addEventListener('input', applyFilters);
+  monthFilter.addEventListener('change', applyFilters);
+  typeFilter.addEventListener('change', applyFilters);
+  applyFilters();
+})();
+</script>
+</body>
+</html>
