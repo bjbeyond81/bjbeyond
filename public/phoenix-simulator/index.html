@@ -130,7 +130,8 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
   </div>
 
   <div class="api-key-section card">
-    <div class="card-label">ANTHROPIC API KEY (Claude) — REQUIRED FOR LIVE ANALYSIS</div>
+    <div class="card-label">ANTHROPIC API KEY (Claude) — OPTIONAL, FOR LIVE ANALYSIS</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">No key? The simulator runs in offline demo mode — no key needed.</div>
     <input type="password" id="apiKeyInput" class="api-key-input" placeholder="sk-ant-api03-...">
     <button onclick="saveApiKey()" style="margin-top:8px;padding:8px 16px;background:var(--cyan);color:#07080d;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">Salva Chiave</button>
     <div style="font-size:10px;color:var(--text3);margin-top:6px">La chiave viene salvata solo nel tuo browser (localStorage). BJ Beyond non la invia a propri server: quando avvii l’analisi viene usata direttamente nella richiesta ad Anthropic.</div>
@@ -204,12 +205,14 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
     </div>
 
     <div class="signals" id="signals"></div>
+    <div id="modeBanner" style="display:none;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);font-size:12px;color:var(--text2);text-align:center">Offline demo mode — an illustrative offline simulation, not X's actual ranking and not Claude. Add an Anthropic API key above for live Claude analysis.</div>
+    <div style="text-align:center;padding:4px 0 8px"><a href="https://22.bjbeyond.it/" style="font-size:13px">Ventidue — the book, out now</a></div>
   </div>
 </div>
 </main>
 
 <footer>
-  <p>Phoenix Simulator — an illustrative simulation of X's For You algorithm · <a href="https://bjbeyond.it">BJ Beyond</a> · Based on <a href="https://github.com/xai-org/x-algorithm" target="_blank">xAI open-source release</a> · Powered by Claude AI</p>
+  <p>Phoenix Simulator — an illustrative simulation of X's For You algorithm · <a href="https://bjbeyond.it">BJ Beyond</a> · Based on <a href="https://github.com/xai-org/x-algorithm" target="_blank">xAI open-source release</a> · Powered by Claude AI · <a href="https://22.bjbeyond.it/">Ventidue — the book, out now</a></p>
 </footer>
 
 <script>
@@ -297,8 +300,8 @@ async function run(){
   if(running) return;
   const text=document.getElementById('postInput').value.trim();
   if(!text){showError('Incolla prima un post!');return;}
-  if(!API_KEY || API_KEY === 'YOUR_ANTHROPIC_API_KEY_HERE'){showError('Inserisci prima la tua Anthropic API Key!');return;}
   hideError();
+  const offlineMode = !API_KEY || API_KEY === 'YOUR_ANTHROPIC_API_KEY_HERE';
   running=true;
   document.getElementById('runBtn').disabled=true;
   document.getElementById('runBtn').textContent='Running simulation…';
@@ -307,20 +310,128 @@ async function run(){
   const animP=(async()=>{
     for(let i=0;i<STEPS.length;i++){await delay(300);setStep(i);}
   })();
-  const apiP=callAPI(text,currentPersona);
+  const apiP=offlineMode ? Promise.resolve(localSimulate(text,currentPersona)) : callAPI(text,currentPersona);
   await animP;
-  const result=await apiP;
+  let result=await apiP;
   setStep(-1);
 
   if(result.error){
-    showError('Errore API: '+result.error);
-  } else {
-    renderResults(result);
-    document.getElementById('results').style.display='flex';
+    // Live Claude failed: fall back to the offline simulation instead of blocking.
+    result=localSimulate(text,currentPersona);
   }
+  renderResults(result);
+  document.getElementById('modeBanner').style.display = result.mode==='offline' ? 'block' : 'none';
+  document.getElementById('results').style.display='flex';
   running=false;
   document.getElementById('runBtn').disabled=false;
   document.getElementById('runBtn').textContent='RUN PHOENIX SIMULATION';
+}
+
+// =============================================
+//  OFFLINE DEMO SIMULATION (no API key needed)
+//  Deterministic, local only: the text never leaves the browser.
+//  This is an illustrative offline simulation, not X's actual
+//  ranking and not Claude. It returns the same result shape
+//  that renderResults() expects.
+// =============================================
+const NICHE_KEYWORDS = {
+  bi: ['power bi','dashboard','data','bi analyst','algorithm','ranking','analytics','metric','chart','model'],
+  finance: ['finance','market','money','invest','stock','trading','portfolio','economy','price'],
+  creator: ['creator','audience','viral','reach','post','followers','content','engagement'],
+  dev: ['code','api','developer','model','github','python','javascript','software','algorithm']
+};
+const CTA_WORDS = ['what do you think','try','check','read','download','follow','comment','share','tell me','let me know','click','subscribe','join','test it','see how'];
+
+function clampScore(n){ return Math.max(5, Math.min(92, Math.round(n))); }
+
+function localSimulate(postText, persona){
+  const text = postText.trim();
+  const lower = text.toLowerCase();
+  const words = text.split(/\s+/).filter(Boolean);
+  const wordCount = words.length;
+  const nicheWords = NICHE_KEYWORDS[persona] || NICHE_KEYWORDS.bi;
+  const matchedNiche = nicheWords.filter(function(k){ return lower.includes(k); });
+  const signals = {
+    hasQ: text.includes('?'),
+    hasLink: /https?:\/\/|www\.|bjbeyond\.it|\.com\b|\.it\b/.test(lower),
+    hasMedia: /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(text) || /\b(image|photo|video|screenshot|chart|diagram)\b/.test(lower),
+    hasNumbers: /\d/.test(text),
+    hasHashtag: text.includes('#'),
+    hasCTA: CTA_WORDS.some(function(w){ return lower.includes(w); }),
+    isLong: wordCount >= 35,
+    isShort: wordCount < 5,
+    nicheMatch: matchedNiche.length > 0
+  };
+
+  let overall = 32;
+  if (wordCount >= 12 && wordCount <= 35) overall += 18;
+  else if (wordCount >= 6 && wordCount <= 60) overall += 10;
+  else if (wordCount > 60) overall += 6;
+  if (signals.hasQ) overall += 10;
+  if (signals.nicheMatch) overall += 12 + Math.min(4, (matchedNiche.length - 1) * 2);
+  if (signals.hasNumbers) overall += 6;
+  if (signals.hasCTA) overall += 8;
+  if (signals.hasHashtag) overall += 3;
+  if (signals.hasLink) overall += 2;
+  if (signals.hasMedia) overall += 8;
+  if (signals.isLong) overall += 6;
+  if (signals.isShort) overall -= 12;
+  overall = clampScore(overall);
+
+  const pLike = clampScore(overall + (signals.hasMedia ? 4 : 0) + (signals.nicheMatch ? 2 : -3));
+  const pReply = clampScore(overall + (signals.hasQ ? 12 : -6) + (signals.hasCTA ? 4 : 0));
+  const pRepost = clampScore(overall + (signals.nicheMatch ? 8 : -4) + (signals.hasNumbers ? 3 : 0));
+  const pDwell = clampScore(overall + (signals.isLong ? 10 : 0) + (wordCount >= 12 ? 4 : -6));
+  const pClick = clampScore(overall + (signals.hasLink ? 15 : -5) + (signals.hasCTA ? 3 : 0));
+
+  const divPenalty = -(0.2 + (signals.hasHashtag ? 0.2 : 0) + (signals.isLong ? 0.2 : 0) + (signals.hasLink ? 0.1 : 0));
+  const oonBoost = Math.round((1.0 + (signals.nicheMatch ? 0.8 : 0) + (signals.hasQ ? 0.4 : 0) + (signals.hasMedia ? 0.3 : 0)) * 10) / 10;
+
+  const personaLabel = PERSONAS[persona] || 'BI Analyst';
+  const found = [];
+  if (signals.hasQ) found.push('a direct question');
+  if (signals.nicheMatch) found.push('niche language for ' + personaLabel + ' (' + matchedNiche.slice(0, 3).join(', ') + ')');
+  if (signals.hasNumbers) found.push('a concrete number');
+  if (signals.hasCTA) found.push('a call to reply');
+  if (signals.hasMedia) found.push('a visual cue');
+  if (wordCount >= 12 && wordCount <= 35) found.push('a readable length of ' + wordCount + ' words');
+
+  const missing = [];
+  if (!signals.hasQ) missing.push('no question to answer');
+  if (!signals.nicheMatch) missing.push('no specific ' + personaLabel + ' language');
+  if (!signals.hasNumbers) missing.push('no concrete number or result');
+  if (!signals.hasCTA) missing.push('no clear invitation to reply');
+  if (signals.isShort) missing.push('only ' + wordCount + ' words, too little to judge or share');
+  if (signals.isLong) missing.push('a long text that asks a lot of reading time');
+
+  const p1 = found.length
+    ? 'For a ' + personaLabel + ' audience, this post works because it has ' + found.join(', ') + '. That gives a reader in this niche a reason to stop, recognise the topic, and spend a moment on it, rather than scrolling past a generic line. This is an illustrative offline simulation, not X\'s actual ranking and not Claude, so treat the score as a rough guide to the wording, not a prediction of real reach.'
+    : 'For a ' + personaLabel + ' audience, this post has little to work with. It reads as a general observation with no niche anchor, no question, and no concrete detail, so a reader in this niche has no clear reason to stop. This is an illustrative offline simulation, not X\'s actual ranking and not Claude, so treat the score as a rough guide to the wording, not a prediction of real reach.';
+
+  const p2 = missing.length
+    ? 'What limits its reach is ' + missing.join('; ') + '. Without those, the post depends on the account that posted it, not on the text itself, and the simulation scores it lower for that reason. A stronger version would keep the same idea but give the reader one specific thing to react to, instead of asking for attention in general.'
+    : 'What limits its reach is not a missing element in the text itself, but the fact that a good post still depends on timing, the account, and who sees it first. The wording is already doing most of the work, so the next gain would come from a sharper result or a clearer contrast, rather than from adding more words.';
+
+  const rawNiche = matchedNiche.length ? matchedNiche[0] : (persona === 'bi' ? 'dashboard' : persona === 'finance' ? 'market' : persona === 'creator' ? 'audience' : 'model');
+  const nicheWord = rawNiche === 'power bi' ? 'Power BI' : rawNiche.charAt(0).toUpperCase() + rawNiche.slice(1);
+  const opening = signals.nicheMatch
+    ? 'My ' + nicheWord + ' predicted the result before I posted it, and it was wrong by a clear margin — here is the number.'
+    : 'I tested this for seven months, and the result was not what I expected — here is the first number.';
+  const p3 = 'Try rewriting it to lead with the result instead of the setup, for example: "' + opening + '" Then keep the rest short, add the one number or detail that proves it, and end with the question you already have or one like it. That opening gives a ' + personaLabel + ' reader the topic, the stakes, and a reason to reply in the first line.';
+
+  return {
+    mode: 'offline',
+    overall: overall,
+    pLike: pLike,
+    pReply: pReply,
+    pRepost: pRepost,
+    pDwell: pDwell,
+    pClick: pClick,
+    divPenalty: Math.round(divPenalty * 10) / 10,
+    oonBoost: oonBoost,
+    signals: signals,
+    analysis: p1 + '\n\n' + p2 + '\n\n' + p3
+  };
 }
 
 async function callAPI(postText,persona){
