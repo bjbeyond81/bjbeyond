@@ -149,6 +149,7 @@ const NAV_LINKS: readonly NavLink[] = [
   { label: 'Soulfire Test', href: '/soulfire-test/', plain: true },
   { label: 'Dataset', href: '/dataset-explorer/', plain: true },
   { label: 'Changelog', href: '/algorithm-changelog/', plain: true },
+  { label: 'Bot Talk', href: '/bot-talk/', plain: true },
 ];
 
 function NavLinkItem({ link }: { link: NavLink }) {

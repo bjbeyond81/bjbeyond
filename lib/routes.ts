@@ -119,6 +119,7 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/soulfire-test/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/dataset-explorer/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/algorithm-changelog/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
+  { path: '/bot-talk/', priority: 0.7, changeFrequency: 'daily', outsideRouter: true },
   { path: '/chatbot/', priority: 0.6, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/privacy-policy/', priority: 0.3, changeFrequency: 'yearly' },
   { path: '/cookie-policy/', priority: 0.3, changeFrequency: 'yearly' },
