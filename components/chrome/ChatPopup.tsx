@@ -116,7 +116,6 @@ const VENTIDUE_PITCH: Record<string, string> = {
 };
 const VENTIDUE_INTERESTS = ["Phoenix / AI", "Art", "Human judgment"];
 function ventidueInterest(tokens: string[]): string | null {
-  const q = tokens.join(" ");
   if (tokens.indexOf("phoenix") !== -1 || tokens.indexOf("grok") !== -1 || tokens.indexOf("ai") !== -1) return "phoenix";
   if (tokens.indexOf("art") !== -1) return "art";
   if (tokens.indexOf("judgment") !== -1 || tokens.indexOf("judgement") !== -1 || tokens.indexOf("human") !== -1) return "judgment";
