@@ -12,7 +12,7 @@ export const BOOK_22 = {
   url: 'https://22.bjbeyond.it/',
   urlEn: 'https://22.bjbeyond.it/en/',
   paperbackEn: 'https://www.amazon.it/dp/B0HV4LXQNW',
-  launchDate: '2026-12-12',
+  launchDate: '2026-12-07',
   spotify: 'https://open.spotify.com/show/4c0y0UAQuC2X7ueY5kXUVp',
   amazonMusic:
     'https://music.amazon.com/podcasts/5811b679-576e-4388-9e0d-f786e8725880/22-twenty-two-%E2%80%93-sette-mesi-con-una-macchina-che-mi-dava-sempre-ragione',
@@ -26,8 +26,7 @@ export function BookLaunch({ className = '' }: { className?: string }) {
       <div className="bl-grid">
         <div>
           <p className="bl-eyebrow">
-            New book · Official release ·{' '}
-            <time dateTime={BOOK_22.launchDate}>December 12, 2026</time>
+            New book · Available now
           </p>
           <h2 id="book-22-title" className="bl-title">
             Ventidue<span aria-hidden="true">.</span>{' '}
@@ -35,8 +34,8 @@ export function BookLaunch({ className = '' }: { className?: string }) {
           </h2>
           <p className="bl-copy">A story about art, artificial intelligence and the need to be seen.</p>
           <div className="bl-actions">
-            <a className="bl-button" href={BOOK_22.paperbackEn}>
-              Buy the English paperback on Amazon.it <span aria-hidden="true">→</span>
+            <a className="bl-button" href={BOOK_22.urlEn}>
+              Explore the English edition and purchase options <span aria-hidden="true">→</span>
             </a>
             <a className="bl-link" href={BOOK_22.urlEn} hrefLang="en">
               About the book
@@ -68,9 +67,9 @@ export function BookSignupLine() {
   return (
     <p className="bl-footer-line">
       <span>
-        Ventidue — out <time dateTime={BOOK_22.launchDate}>December 12, 2026</time>.
+        Ventidue — available now.
       </span>{' '}
-      <a href={BOOK_22.paperbackEn}>Buy the English paperback on Amazon.it →</a>
+      <a href={BOOK_22.urlEn}>Explore the English edition and purchase options →</a>
     </p>
   );
 }
