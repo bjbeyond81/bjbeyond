@@ -62,6 +62,14 @@ const LASTMOD: Record<string, string> = {
   '/focus/': SITE_WIDE,
   '/contact/': SITE_WIDE,
   '/phoenix-simulator/': ONE_CLAIM,
+  /* Standalone public/*.html pages, added 8 Dec 2026: /timeline/,
+     /soulfire-test/, /dataset-explorer/, /algorithm-changelog/ in 72c2bdcf;
+     /chatbot/ in 7219cdca. */
+  '/timeline/': '2026-12-08',
+  '/soulfire-test/': '2026-12-08',
+  '/dataset-explorer/': '2026-12-08',
+  '/algorithm-changelog/': '2026-12-08',
+  '/chatbot/': '2026-12-08',
   '/phoenix/': ONE_CLAIM,
   '/tool/': ONE_CLAIM,
   '/it/': '2026-12-06',

@@ -97,7 +97,7 @@ export const HOME = {
     resultsCta: "One run's results",
     title: 'BJ Beyond — The Phoenix record',
     shareTitle: 'Phoenix images, mostly unasked for. The record.',
-    description: 'An AI assistant on X kept answering one writer with phoenix images, mostly without being asked. The full record is public, with a DOI.',
+    description: 'An AI assistant on X kept answering one writer with phoenix images, mostly without being asked. The full public record, tests and dataset.',
   },
   it: {
     claim: 'Un’AI su X ha risposto a uno scrittore con immagini di fenici, quasi sempre senza che le chiedesse. Il registro è pubblico.',

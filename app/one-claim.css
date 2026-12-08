@@ -144,7 +144,7 @@
   background: #12110c;
 }
 /* After the share block, far enough below the fold that the card is not the first thing under the hero. */
-.oc-home .oc-aside { margin-top: calc(100svh - 19rem); }
+.oc-home .oc-aside { margin-top: 3.5rem; }
 .oc-aside .oc-actions { margin-top: 0; }
 .oc-aside p {
   margin: 0 0 1.1rem;

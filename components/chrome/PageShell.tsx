@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { IntroProvider } from './Intro';
-import { Navigation } from './Navigation';
 import { Cursor } from './Cursor';
 import { SiteSchema } from './SiteSchema';
 import { Footer } from '@/components/sections/Footer';
@@ -9,7 +8,14 @@ import { Reveal } from '@/components/primitives/Reveal';
 import type { MediaSlot } from '@/lib/media';
 
 /**
- * The shell every inner page wears: navigation, a masthead, the footer.
+ * The shell every inner page wears: a masthead, the page, the footer.
+ *
+ * Navigation is NOT rendered here. It lives in the root layout
+ * (`app/layout.tsx`), which renders the shared sticky `SiteNav` above every
+ * page. The old fixed `<Navigation />` used to live here, and the masthead
+ * carried `pt-36 sm:pt-44` as clearance for it; with the nav sticky and
+ * in-flow that padding was pure air, so it is now `pt-16 sm:pt-20`
+ * (`pt-8 sm:pt-12` compact).
  *
  * WHY IT IS NOT `LegalPage`. That shell answers a different question. A privacy
  * policy is a detour — someone went there to check one thing and wants the way
@@ -17,7 +23,9 @@ import type { MediaSlot } from '@/lib/media';
  * These pages are the opposite: they are destinations, most of their traffic
  * arrives cold from a search result or an ad, and for that visitor this page IS
  * the site. It has to carry the real navigation, or the first thing a paid
- * click meets is a document with no way into anything else.
+ * click meets is a document with no way into anything else. That navigation
+ * now comes from the root layout, not from this shell — the requirement is
+ * unchanged, only the place that satisfies it moved.
  *
  * THE MASTHEAD IS THE `h1`. One per document, and on an inner page it is the
  * page's own name rather than the brand's — which is what a search result
@@ -71,15 +79,15 @@ export function PageShell({
   children,
 }: PageShellProps) {
   return (
-    /* No curtain: see the note on IntroProvider. The provider is still here,
-       because it is what tells the navigation it may appear. */
+    /* No curtain. The provider stays: page content rendered inside the shell
+       may still consume the intro context (useIntro), so removing it is a
+       separate check, not part of the nav dedup. */
     <IntroProvider curtain={false}>
       <SiteSchema data={schema} />
       <Cursor />
-      <Navigation />
 
       <main id="main" lang={lang} className="relative">
-        <header className={`relative overflow-hidden pb-16 sm:pb-20 ${compact ? 'pt-28 sm:pt-36' : 'pt-36 sm:pt-44'}`}>
+        <header className={`relative overflow-hidden pb-16 sm:pb-20 ${compact ? 'pt-8 sm:pt-12' : 'pt-16 sm:pt-20'}`}>
           <div className="absolute inset-0 z-0">
             <Atmosphere
               media={media}

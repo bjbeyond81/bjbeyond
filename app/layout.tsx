@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from 'next';
+import Link from 'next/link';
 import { Inter, Playfair_Display, JetBrains_Mono } from 'next/font/google';
 import { SITE } from '@/lib/content';
 import { CONSENT_SIGNALS } from '@/lib/analytics';
 import { ConsentProvider } from '@/components/chrome/Consent';
 import { Analytics } from '@/components/chrome/Analytics';
+import { ChatPopup } from '@/components/chrome/ChatPopup';
 import './globals.css';
 
 /**
@@ -111,9 +113,108 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   /* Never add maximumScale / userScalable — pinch-zoom stays enabled. */
-  themeColor: '#050505',
+  themeColor: '#07080d',
   colorScheme: 'dark',
 };
+
+/*
+ * The top navigation, on every Next.js page. It lives in the root layout (a
+ * server component) so it costs no client JavaScript: the mobile menu is a
+ * <details> element, and the desktop row is plain links.
+ *
+ * Link type matters here — see lib/routes.ts:
+ * - `plain`  — a static page in public/ (outside the App Router). It must be
+ *   a plain <a>; next/link would try to resolve it client-side and fail.
+ *   Today that is /phoenix-simulator/, /timeline/, /soulfire-test/,
+ *   /dataset-explorer/ and /algorithm-changelog/.
+ * - `external` — a different origin (the book). Plain <a>, new tab.
+ * - default  — an App Router route: next/link, with trailing slash as served.
+ */
+type NavLink = {
+  label: string;
+  href: string;
+  plain?: true;
+  external?: true;
+};
+
+const NAV_LINKS: readonly NavLink[] = [
+  { label: 'Record', href: '/phoenix-experiment/' },
+  { label: 'Simulator', href: '/phoenix-simulator/', plain: true },
+  { label: 'AI test', href: '/test/' },
+  { label: 'Book', href: 'https://22.bjbeyond.it/', external: true },
+  { label: 'Writing', href: '/writing/' },
+  { label: 'About', href: '/about/' },
+  { label: 'Labs', href: '/labs/' },
+  { label: 'Timeline', href: '/timeline/', plain: true },
+  { label: 'Soulfire Test', href: '/soulfire-test/', plain: true },
+  { label: 'Dataset', href: '/dataset-explorer/', plain: true },
+  { label: 'Changelog', href: '/algorithm-changelog/', plain: true },
+];
+
+function NavLinkItem({ link }: { link: NavLink }) {
+  const className = `site-nav__link${link.external ? ' site-nav__link--external' : ''}`;
+  if (link.external) {
+    return (
+      <a href={link.href} className={className} target="_blank" rel="noreferrer">
+        {link.label}
+      </a>
+    );
+  }
+  if (link.plain) {
+    return (
+      <a href={link.href} className={className}>
+        {link.label}
+      </a>
+    );
+  }
+  return (
+    <Link href={link.href} className={className}>
+      {link.label}
+    </Link>
+  );
+}
+
+function SiteNav() {
+  return (
+    <header className="site-nav">
+      <div className="site-nav__inner">
+        <Link href="/" className="site-nav__logo" aria-label={`${SITE.name} — home`}>
+          <span className="site-nav__logo-mark" aria-hidden="true" />
+          {SITE.wordmark}
+        </Link>
+
+        <nav className="site-nav__links" aria-label="Primary">
+          {NAV_LINKS.map((link) => (
+            <NavLinkItem key={link.href} link={link} />
+          ))}
+        </nav>
+
+        <div className="site-nav__actions">
+          {/* Italian edition. /it/ is a real route (see lib/routes.ts). */}
+          <a href="/it/" lang="it" className="site-nav__lang">
+            IT
+          </a>
+
+          <details className="site-nav__mobile">
+            <summary className="site-nav__toggle">
+              Menu
+              <span className="site-nav__burger" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+            </summary>
+            <nav className="site-nav__panel" aria-label="Mobile">
+              {NAV_LINKS.map((link) => (
+                <NavLinkItem key={link.href} link={link} />
+              ))}
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+  );
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -197,6 +298,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
+        <SiteNav />
         {/*
           Everything measurable now sits inside the consent gate.
 
@@ -208,6 +310,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         */}
         <ConsentProvider>
           {children}
+          <ChatPopup />
           <Analytics />
         </ConsentProvider>
       </body>

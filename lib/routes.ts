@@ -69,7 +69,7 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/', label: 'HOME', priority: 1.0, changeFrequency: 'weekly' },
   { path: '/phoenix/', label: 'RECORD', priority: 1.0, changeFrequency: 'weekly' },
   { path: '/human-edge/', label: 'HUMAN EDGE', title: 'Human Edge — Human Judgment for the AI Era', description: 'The BJ Beyond thesis: AI can generate and data can measure, but human judgment decides what matters. Principles, public record and essays on AI and authorship.', priority: 0.95, changeFrequency: 'monthly' },
-  { path: '/phoenix-experiment/', title: 'Phoenix Experiment: Grok’s Unrequested Images', description: 'BJ Beyond’s recovered X archive of Grok’s Phoenix image replies: the text-only call, reliability tests and the limits of what the evidence proves.', priority: 0.95, changeFrequency: 'monthly' },
+  { path: '/phoenix-experiment/', title: 'Phoenix Experiment: Grok Replied With Images I Never Asked For', description: 'A text-only call to Grok. Phoenix images in reply. The recovered X archive, 54 documented rows, tests and dataset, all public.', priority: 0.95, changeFrequency: 'monthly' },
   { path: '/method/', label: 'METHOD', title: 'Phoenix Soulfire: Five-Test Human Judgment Framework for AI', description: METHOD.description, priority: 0.9, changeFrequency: 'monthly' },
   { path: '/writing/', label: 'WRITING', title: 'BJ Beyond Articles — AI, Authorship & Human Judgment', description: 'Read BJ Beyond’s essays and experiments on AI detection, Pangram, authorship, human judgment and contemporary art, including articles published on HackerNoon.', priority: 0.8, changeFrequency: 'monthly' },
   { path: PANGRAM_PAGE.path, title: PANGRAM_PAGE.seoTitle, description: PANGRAM_PAGE.description, priority: 0.7, changeFrequency: 'yearly' },
@@ -112,6 +112,14 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/contact/', title: 'Contact — Editorial Enquiries & Interviews', description: CONTACT.description, priority: 0.8, changeFrequency: 'yearly' },
   { path: '/phoenix-simulator/', priority: 0.6, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/frequency/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
+  /* Standalone public/*.html pages, live since 8 Dec 2026 (HTTP 200 verified).
+     Same pattern as /phoenix-simulator/ and /frequency/ above: no title or
+     description here — each page carries its own metadata in its index.html. */
+  { path: '/timeline/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
+  { path: '/soulfire-test/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
+  { path: '/dataset-explorer/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
+  { path: '/algorithm-changelog/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
+  { path: '/chatbot/', priority: 0.6, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/privacy-policy/', priority: 0.3, changeFrequency: 'yearly' },
   { path: '/cookie-policy/', priority: 0.3, changeFrequency: 'yearly' },
   { path: '/terms/', priority: 0.3, changeFrequency: 'yearly' },

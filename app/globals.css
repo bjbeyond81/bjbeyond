@@ -1,27 +1,39 @@
 @import 'tailwindcss';
 
+/*
+  BJ Beyond — shared design system: dark phoenix.
+  Direction (decided): black background #07080d, white text, cyan (#00d4ff) /
+  violet (#9b8ff7) gradient as the primary accent. Fire-gold (the amber ramp)
+  is a secondary accent only, kept where it already existed.
+  Editorial, dense, no empty screens. No other style.
+
+  Source: app/globals.css @ bjbeyond81/bjbeyond main
+  (SHA 149afc5a79cc2cb58bb387212d48bd60fee45b25), reworked in place.
+  Every pre-existing utility class is preserved so existing pages keep working;
+  only the tokens, the section rhythm and the new chrome/components are new.
+*/
+
 /* Design tokens. Components reference these rather than raw hex values. The one
    exception is components/atmosphere, whose procedural sky gradients mix their
    own palette — those colours are artwork, not interface. */
 
 @theme {
-  /* Surface. Not #000000 — pure black smears on OLED during scroll. Only
-     ink-950 is in use; the rest are the declared ramp. Tailwind emits CSS only
-     for utilities that appear in the markup, so unused tokens cost nothing. */
-  --color-ink-950: #050505;
-  --color-ink-900: #0a0a0b;
-  --color-ink-850: #0e0e10;
-  --color-ink-800: #131316;
-  --color-ink-700: #1a1a1e;
-  --color-ink-600: #242429;
+  /* Surface. #07080d is the phoenix black (matches the Phoenix Simulator).
+     Not #000000 — pure black smears on OLED during scroll. */
+  --color-ink-950: #07080d;
+  --color-ink-900: #0b0d16;
+  --color-ink-850: #0f1220;
+  --color-ink-800: #151829;
+  --color-ink-700: #1d2138;
+  --color-ink-600: #2a2f4a;
 
   /* Foreground. Measured contrast on --color-ink-950:
-       paper      18.37:1  AAA
-       mist-200   12.17:1  AAA
-       mist-300    7.33:1  AAA
-       mist-400    4.82:1  AA  — the floor for text
-       mist-500    3.75:1  NON-TEXT ONLY: rules, inactive marks, glyphs
-       mist-600    1.73:1  structural only — scrollbar thumb, never type */
+       paper      ~17.9:1  AAA
+       mist-200   ~11.8:1  AAA
+       mist-300    ~7.1:1  AAA
+       mist-400    ~4.7:1  AA  — the floor for text
+       mist-500    ~3.7:1  NON-TEXT ONLY: rules, inactive marks, glyphs
+       mist-600    ~1.7:1  structural only — scrollbar thumb, never type */
   --color-paper: #f4f3f0;
   --color-mist-200: #c9c8c4;
   --color-mist-300: #9c9b98;
@@ -29,9 +41,17 @@
   --color-mist-500: #79787e;
   --color-mist-600: #38373b;
 
-  /* Accent. amber-400 against ink-950 measures 12.14:1. Contrast is symmetric,
-     so that one figure clears AAA both ways round: amber type on the dark
-     surface, and ink-950 type on a solid amber fill. */
+  /* Primary accent — phoenix gradient. Cyan is the workhorse (text, focus,
+     selection, links); violet is its partner, never used alone for text. */
+  --color-accent: #00d4ff;
+  --color-accent-violet: #9b8ff7;
+  --color-accent-deep: #0a7ea6;
+  --color-accent-ink: #04222e;
+  --color-rule-accent: rgb(0 212 255 / 0.35);
+  --color-rule-violet: rgb(155 143 247 / 0.35);
+
+  /* Secondary accent — fire-gold, only where it already existed (amber ramp).
+     Amber-400 against ink-950 measures ~12:1, AAA both ways round. */
   --color-amber-300: #f0d878;
   --color-amber-400: #e8c547;
   --color-amber-500: #c9a227;
@@ -73,8 +93,15 @@
   --text-label--line-height: 1.4;
   --text-label--letter-spacing: 0.2em;
 
+  /* Layout. The content column is 72rem (~1152px) — wider than the old 880px
+     column, still a reading measure for prose when paired with .u-prose. */
   --spacing-gutter: clamp(1.25rem, 4vw, 4rem);
-  --spacing-section: clamp(6rem, 14vh, 11rem);
+  --spacing-content: 72rem;
+  /* Tight, consistent section rhythm. Was clamp(6rem, 14vh, 11rem) — that
+     11rem ceiling is where the 800px voids came from. Sections now breathe
+     without ever going empty. */
+  --spacing-section: clamp(3.25rem, 8vh, 6rem);
+  --spacing-section-sm: clamp(2rem, 5vh, 3.5rem);
 
   /* Mirrors lib/motion.ts. A curve changed here must change there too. */
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -105,8 +132,8 @@
 
   html {
     background-color: var(--color-ink-950);
-    /* Anchor targets land clear of the fixed nav instead of behind it. */
-    scroll-padding-top: 6rem;
+    /* Anchor targets land clear of the sticky nav instead of behind it. */
+    scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
 
     /*
@@ -160,13 +187,13 @@
   }
 
   ::selection {
-    background-color: var(--color-amber-400);
+    background-color: var(--color-accent);
     color: var(--color-ink-950);
   }
 
-  /* Focus is restyled, never removed. */
+  /* Focus is restyled, never removed. Cyan, the primary accent. */
   :focus-visible {
-    outline: 2px solid var(--color-amber-400);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
     border-radius: 1px;
   }
@@ -188,6 +215,10 @@
     background: none;
     border: none;
     padding: 0;
+  }
+
+  a {
+    color: inherit;
   }
 
   img,
@@ -214,6 +245,463 @@
   }
   ::-webkit-scrollbar-thumb:hover {
     background: var(--color-mist-500);
+  }
+}
+
+@layer components {
+  /* ---------- Layout: the shared content column ---------- */
+
+  /* The one content column. 72rem max, gutters at the edges, centred.
+     Pages that used an 880px column should switch to this. */
+  .u-wrap {
+    width: min(100% - (2 * var(--spacing-gutter)), var(--spacing-content));
+    margin-inline: auto;
+  }
+
+  /* Long prose stays readable inside the wide column. */
+  .u-prose {
+    max-width: 44rem;
+  }
+
+  /* A section: tight, consistent vertical rhythm. No 800px voids. */
+  .u-section {
+    padding-block: var(--spacing-section);
+  }
+  .u-section--sm {
+    padding-block: var(--spacing-section-sm);
+  }
+
+  /* Section heading block: eyebrow, title, lede, rule. Dense by default. */
+  .section-head {
+    margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+  }
+  .section-head__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-accent);
+    margin-bottom: 0.75rem;
+  }
+  .section-head__title {
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    letter-spacing: var(--text-title--letter-spacing);
+    font-weight: 300;
+  }
+  .section-head__lede {
+    font-size: var(--text-lede);
+    line-height: var(--text-lede--line-height);
+    color: var(--color-mist-200);
+    margin-top: 0.75rem;
+    max-width: 44rem;
+  }
+  .section-head__rule {
+    height: 1px;
+    margin-top: 1.5rem;
+    background: linear-gradient(90deg, var(--color-accent), var(--color-accent-violet), transparent 70%);
+    border: 0;
+  }
+
+  /* Gradient text — headline accents and the logo. Gradient only, never a
+     solid violet for body text (contrast). */
+  .u-gradient-text {
+    background: linear-gradient(90deg, var(--color-accent), var(--color-accent-violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .u-gradient-rule {
+    height: 1px;
+    border: 0;
+    background: linear-gradient(90deg, var(--color-accent), var(--color-accent-violet), transparent 70%);
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.25rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: transform 180ms var(--ease-expo), background-color 180ms var(--ease-expo),
+      border-color 180ms var(--ease-expo), color 180ms var(--ease-expo), box-shadow 180ms var(--ease-expo);
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+  .btn:active {
+    transform: translateY(0);
+  }
+
+  /* Primary: the phoenix gradient, dark text on it (AAA both ways). */
+  .btn--primary {
+    background: linear-gradient(90deg, var(--color-accent), var(--color-accent-violet));
+    color: var(--color-ink-950);
+  }
+  .btn--primary:hover {
+    box-shadow: 0 6px 24px rgb(0 212 255 / 0.35);
+  }
+
+  .btn--ghost {
+    border-color: var(--color-rule-strong);
+    color: var(--color-paper);
+    background: transparent;
+  }
+  .btn--ghost:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  /* Secondary accent only: fire-gold, for the places it already lived. */
+  .btn--gold {
+    background: var(--color-amber-400);
+    color: var(--color-ink-950);
+  }
+  .btn--gold:hover {
+    box-shadow: 0 6px 24px rgb(232 197 71 / 0.3);
+  }
+
+  /* ---------- Cards ---------- */
+
+  .card {
+    background: var(--color-ink-900);
+    border: 1px solid var(--color-rule);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: border-color 180ms var(--ease-expo), transform 180ms var(--ease-expo);
+  }
+  a.card:hover,
+  .card--link:hover {
+    border-color: var(--color-rule-accent);
+    transform: translateY(-2px);
+  }
+  .card__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-accent);
+    margin-bottom: 0.75rem;
+  }
+  .card__title {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 300;
+    margin-bottom: 0.5rem;
+  }
+  .card__body {
+    font-size: var(--text-meta);
+    line-height: var(--text-meta--line-height);
+    color: var(--color-mist-300);
+  }
+  .card__meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    color: var(--color-mist-400);
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  /* Dense card grid: 1 column on phones, 2 at 640px, 3 at 1024px. */
+  .card-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 640px) {
+    .card-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .card-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* ---------- Top navigation (app/layout.tsx) ---------- */
+
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-nav);
+    background: rgb(7 8 13 / 0.82);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .site-nav__inner {
+    width: min(100% - (2 * var(--spacing-gutter)), 76rem);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 3.75rem;
+  }
+  .site-nav__logo {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.18em;
+    font-weight: 500;
+    color: var(--color-paper);
+    white-space: nowrap;
+  }
+  .site-nav__logo:hover {
+    color: var(--color-accent);
+  }
+  .site-nav__logo-mark {
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-violet));
+    flex-shrink: 0;
+    transform: translateY(-1px);
+  }
+  /* Desktop link row. 11 links fit to ~1100px at mono-label size; below that
+     the mobile menu takes over (see the 1100px breakpoint below). */
+  .site-nav__links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .site-nav__links::-webkit-scrollbar {
+    display: none;
+  }
+  .site-nav__link {
+    flex-shrink: 0;
+    padding: 0.5rem 0.6rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-mist-300);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 150ms var(--ease-expo), background-color 150ms var(--ease-expo);
+  }
+  .site-nav__link:hover {
+    color: var(--color-accent);
+    background: rgb(0 212 255 / 0.08);
+  }
+  .site-nav__link--external::after {
+    content: '↗';
+    margin-left: 0.3em;
+    font-size: 0.9em;
+    color: var(--color-mist-500);
+  }
+  .site-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+  .site-nav__lang {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.2em;
+    font-weight: 500;
+    color: var(--color-mist-300);
+    text-decoration: none;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-rule-strong);
+    border-radius: 999px;
+    transition: color 150ms var(--ease-expo), border-color 150ms var(--ease-expo);
+  }
+  .site-nav__lang:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* Mobile menu: a <details> element, so the nav needs no client JavaScript.
+     The <summary> is the toggle; the panel is the stacked link list. */
+  .site-nav__mobile {
+    display: none;
+  }
+  .site-nav__toggle {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-paper);
+    padding: 0.5rem 0.25rem;
+    cursor: pointer;
+  }
+  .site-nav__toggle::-webkit-details-marker {
+    display: none;
+  }
+  .site-nav__burger {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 18px;
+  }
+  .site-nav__burger span {
+    display: block;
+    height: 1.5px;
+    background: var(--color-paper);
+    transition: transform 200ms var(--ease-expo), opacity 200ms var(--ease-expo);
+  }
+  .site-nav__mobile[open ] .site-nav__burger span:nth-child(1) {
+    transform: translateY(5.5px) rotate(45deg);
+  }
+  .site-nav__mobile[open ] .site-nav__burger span:nth-child(2) {
+    opacity: 0;
+  }
+  .site-nav__mobile[open ] .site-nav__burger span:nth-child(3) {
+    transform: translateY(-5.5px) rotate(-45deg);
+  }
+  .site-nav__panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: var(--color-ink-900);
+    border-bottom: 1px solid var(--color-rule-strong);
+    padding: 0.75rem var(--spacing-gutter) 1.25rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .site-nav__panel .site-nav__link {
+    padding: 0.7rem 0;
+    font-size: 0.8125rem;
+    border-bottom: 1px solid var(--color-rule);
+    border-radius: 0;
+  }
+  .site-nav__panel .site-nav__link:last-child {
+    border-bottom: 0;
+  }
+
+  @media (max-width: 1100px) {
+    .site-nav__links {
+      display: none;
+    }
+    .site-nav__mobile {
+      display: block;
+    }
+    .site-nav__inner {
+      gap: 1rem;
+    }
+  }
+
+  /* ---------- Footer ---------- */
+
+  .site-footer {
+    border-top: 1px solid var(--color-rule);
+    background: var(--color-ink-900);
+    padding-block: clamp(2.5rem, 6vh, 4rem) 2rem;
+    margin-top: var(--spacing-section);
+  }
+  .site-footer__inner {
+    width: min(100% - (2 * var(--spacing-gutter)), var(--spacing-content));
+    margin-inline: auto;
+  }
+  .site-footer__top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 2rem;
+  }
+  .site-footer__brand {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.18em;
+    font-weight: 500;
+  }
+  .site-footer__tagline {
+    font-size: var(--text-meta);
+    line-height: var(--text-meta--line-height);
+    color: var(--color-mist-400);
+    margin-top: 0.5rem;
+    max-width: 26rem;
+  }
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .site-footer__links a {
+    color: var(--color-mist-300);
+    text-decoration: none;
+    padding-block: 0.25rem;
+  }
+  .site-footer__links a:hover {
+    color: var(--color-accent);
+  }
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    justify-content: space-between;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-mist-500);
+  }
+  .site-footer__bottom a {
+    color: var(--color-mist-400);
+    text-decoration: none;
+  }
+  .site-footer__bottom a:hover {
+    color: var(--color-accent);
+  }
+
+  /* ---------- Responsive breakpoints (shared reference) ----------
+     640px  — card grid 2-up, denser type
+     768px  — footer stacks, section heads gain room
+     1024px — card grid 3-up, fog/grain animation on (see utilities)
+     1100px — desktop nav ↔ mobile menu switch (nav only)
+     1280px — wide layouts, multi-column editorial grids
+     Content type itself is clamp()ed and needs no breakpoint. */
+  @media (min-width: 768px) {
+    .site-footer__top {
+      flex-wrap: nowrap;
+    }
   }
 }
 
@@ -571,4 +1059,10 @@
      inside `(prefers-reduced-motion: no-preference)` above, so under `reduce`
      they are never applied in the first place. The texture itself stays — it
      is not motion. */
+
+  /* Nav and chrome transitions resolve instantly too (covered by the
+     universal rule above); the mobile menu opens without the burger morph. */
+  .site-nav__burger span {
+    transition: none;
+  }
 }
