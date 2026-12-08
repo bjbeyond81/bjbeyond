@@ -115,6 +115,7 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
     <h1>Phoenix Soulfire Test</h1>
     <p>Five questions before you publish. Answer each one honestly — the test only works if you do.</p>
     <p class="disclaimer">Working criteria, not a scientific test. Nothing you type leaves your browser.</p>
+    <p id="sharedNote" style="display:none;font-size:13px;color:var(--text2);max-width:640px;margin:12px auto 0;padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface)"></p>
   </div>
 
   <div id="questions"></div>
@@ -139,6 +140,8 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
     </div>
 
     <div class="verdict-box" id="verdict"></div>
+
+    <div id="shareSection"></div>
   </div>
 
   <div class="habits">
@@ -159,6 +162,7 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
   <p>Phoenix Soulfire Test — five questions from the appendix of <a href="https://22.bjbeyond.it/">Twenty-Two</a> · <a href="https://bjbeyond.it">BJ Beyond</a> · Working criteria, not a scientific test · <a href="https://22.bjbeyond.it/">Ventidue — the book, out now</a></p>
 </footer>
 
+<script src="/share-card.js"></script>
 <script>
 'use strict';
 
@@ -377,10 +381,33 @@ function showResults() {
 
   document.getElementById('results').style.display = 'flex';
   document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Share card (local only): score + grade, never the answers or notes.
+  if (window.BJShareCard) {
+    window.BJShareCard.mountShareSection(document.getElementById('shareSection'), {
+      testName: 'Phoenix Soulfire Test',
+      score: result.total, max: result.max, grade: grade.label,
+      toolUrl: 'https://bjbeyond.it/soulfire-test/?s=' + result.total,
+      fileName: 'soulfire-test-' + result.total + '.png'
+    });
+  }
 }
 
 renderQuestions();
 document.getElementById('runBtn').addEventListener('click', showResults);
+
+// If someone opened a shared link (?s=8), say so. The number in the URL
+// is only a score; taking the test is local and nothing typed leaves
+// the visitor's browser.
+(function () {
+  if (!window.BJShareCard) return;
+  var shared = window.BJShareCard.parseSharedScore(window.location.search, 10);
+  if (shared === null) return;
+  var note = document.getElementById('sharedNote');
+  if (!note) return;
+  note.textContent = 'Someone shared a Phoenix Soulfire Test score of ' + shared + ' / 10. Take the test below to get your own — nothing you type leaves your browser.';
+  note.style.display = 'block';
+})();
 </script>
 </body>
 </html>
