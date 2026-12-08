@@ -233,8 +233,9 @@
   "openText": "El test es de código abierto: el código tiene licencia MIT y los prompts en los seis idiomas, CC BY 4.0.",
   "openLink": "Ver el repositorio en GitHub",
   "bookTitle": "De dónde viene",
-  "book": "Esta es la pregunta detrás de mi libro Ventidue (Twenty-Two), «Siete meses con una máquina que siempre me daba la razón», que sale el 12 de diciembre de 2026 en italiano e inglés. Amazon aún no está activo, así que por ahora lo encuentras en Goodreads.",
+  "book": "Esta es la pregunta detrás de mi libro Ventidue (Twenty-Two), «Siete meses con una máquina que siempre me daba la razón», ya disponible en italiano e inglés.",
   "bookLinks": [
+   {"label":"Sitio oficial del libro","href":"https://22.bjbeyond.it/en/"},
    {
     "label": "Twenty-Two en Goodreads (inglés)",
     "href": "https://www.goodreads.com/book/show/267826035-twenty-two"
