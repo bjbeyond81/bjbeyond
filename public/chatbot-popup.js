@@ -209,6 +209,21 @@ function nextReply(state, question) {
 }
 
 
+
+  /* Small phoenix mark — inline SVG, no external image. Stylised bird in
+     flight: raised wing, head with beak pointing right, forked flame tail.
+     Gradient cyan #00d4ff -> violet #9b8ff7, viewBox 0 0 24 24. Each
+     instance carries its own gradient defs with a unique id, so the button
+     and the header never share an id. */
+  var PHOENIX_PATH = "M21.5 7.2 C20.6 6 19.6 5.4 18.4 5.4 C16.2 5.6 13.8 4.4 11.2 2.4 C12.4 4.6 12.8 7 12.4 9.4 C10 9.2 6.8 9.8 3.4 11.2 C4.6 11.9 5.5 12.6 5.9 13.2 C4.9 14.2 4 15.4 3.5 16.8 C5.6 15.9 7.8 14.6 9.6 13 C11.4 13.4 13.2 13.1 14.6 12.2 C16.4 11.1 18.2 9.4 19.4 8 C20.3 7.6 21 7.4 21.5 7.2 Z";
+  /* fill: "gradient" for dark surfaces, "#07080d" for the gradient button
+     (a gradient bird on a gradient button would be invisible). */
+  function phoenixSVG(size, gradId, fill) {
+    var f = fill === "#07080d" ? "#07080d" : "url(#" + gradId + ")";
+    var defs = fill === "#07080d" ? "" : '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00d4ff"/><stop offset="1" stop-color="#9b8ff7"/></linearGradient></defs>';
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="flex:none;display:block">' + defs + '<path d="' + PHOENIX_PATH + '" fill="' + f + '"/></svg>';
+  }
+
   var QUICK = [
     { label: "What did Grok send?", question: "What did Grok send?" },
     { label: "Can I test my post?", question: "Can I test my post?" },
@@ -222,7 +237,7 @@ function nextReply(state, question) {
 
   function init() {
     var style = document.createElement("style");
-    style.textContent = "#b-bj-chat-btn{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;border:1px solid #2a3050;background:linear-gradient(135deg,#00d4ff,#9b8ff7);color:#07080d;font:600 14px/1 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.5)}\n#b-bj-chat-btn:hover{opacity:.9}\n#b-bj-chat-btn[aria-expanded=\"true\"]{background:#0e1018;color:#e8eaf2}\n#b-bj-chat-panel{position:fixed;right:16px;bottom:76px;z-index:80;width:min(360px,calc(100vw - 32px));max-height:min(520px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#0e1018;border:1px solid #1e2130;border-radius:18px;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.6);font-family:system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;color:#e8eaf2}\n#b-bj-chat-panel[hidden]{display:none}\n#b-bj-chat-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #1e2130}\n#b-bj-chat-head b{font-size:14px}\n#b-bj-chat-head span{display:block;font-size:11px;color:#7a7f96;font-weight:400}\n#b-bj-chat-close{background:transparent;border:1px solid #1e2130;border-radius:8px;color:#7a7f96;font-size:16px;line-height:1;width:30px;height:30px;cursor:pointer}\n#b-bj-chat-close:hover{color:#e8eaf2;border-color:#00d4ff}\n#b-bj-chat-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px;min-height:180px}\n#b-bj-chat-msgs .m{max-width:88%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word}\n#b-bj-chat-msgs .m a{color:#00d4ff}\n#b-bj-chat-msgs .bot{background:#141620;border:1px solid #1e2130;align-self:flex-start}\n#b-bj-chat-msgs .user{background:rgba(0,212,255,.12);border:1px solid #2a3050;align-self:flex-end}\n#b-bj-chat-quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}\n#b-bj-chat-quick button{background:transparent;border:1px solid #1e2130;border-radius:999px;padding:6px 10px;cursor:pointer;color:#7a7f96;font-size:12px;font-family:inherit}\n#b-bj-chat-quick button:hover{border-color:#00d4ff;color:#00d4ff}\n#b-bj-chat-row{display:flex;gap:8px;padding:0 14px 12px}\n#b-bj-chat-row input{flex:1;min-width:0;background:#141620;border:1px solid #1e2130;border-radius:10px;padding:11px;font-size:14px;color:#e8eaf2;outline:none;font-family:inherit}\n#b-bj-chat-row input:focus{border-color:#00d4ff}\n#b-bj-chat-row button{padding:11px 16px;background:linear-gradient(135deg,#00d4ff,#9b8ff7);border:none;border-radius:10px;font-size:14px;font-weight:600;color:#07080d;cursor:pointer;font-family:inherit}\n#b-bj-chat-foot{padding:8px 14px 10px;border-top:1px solid #1e2130;font-size:11px;color:#4a4f66;text-align:center}\n#b-bj-chat-foot a{color:#7a7f96}";
+    style.textContent = "#b-bj-chat-btn{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;border:1px solid #2a3050;background:linear-gradient(135deg,#00d4ff,#9b8ff7);color:#07080d;font:600 14px/1 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.5)}\n#b-bj-chat-btn svg{flex:none;display:block}\n#b-bj-chat-head svg{flex:none;display:block}\n#b-bj-chat-btn:hover{opacity:.9}\n#b-bj-chat-btn[aria-expanded=\"true\"]{background:#0e1018;color:#e8eaf2}\n#b-bj-chat-panel{position:fixed;right:16px;bottom:76px;z-index:80;width:min(360px,calc(100vw - 32px));max-height:min(520px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#0e1018;border:1px solid #1e2130;border-radius:18px;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.6);font-family:system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;color:#e8eaf2}\n#b-bj-chat-panel[hidden]{display:none}\n#b-bj-chat-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #1e2130}\n#b-bj-chat-head b{font-size:14px}\n#b-bj-chat-head span{display:block;font-size:11px;color:#7a7f96;font-weight:400}\n#b-bj-chat-close{background:transparent;border:1px solid #1e2130;border-radius:8px;color:#7a7f96;font-size:16px;line-height:1;width:30px;height:30px;cursor:pointer}\n#b-bj-chat-close:hover{color:#e8eaf2;border-color:#00d4ff}\n#b-bj-chat-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px;min-height:180px}\n#b-bj-chat-msgs .m{max-width:88%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word}\n#b-bj-chat-msgs .m a{color:#00d4ff}\n#b-bj-chat-msgs .bot{background:#141620;border:1px solid #1e2130;align-self:flex-start}\n#b-bj-chat-msgs .user{background:rgba(0,212,255,.12);border:1px solid #2a3050;align-self:flex-end}\n#b-bj-chat-quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}\n#b-bj-chat-quick button{background:transparent;border:1px solid #1e2130;border-radius:999px;padding:6px 10px;cursor:pointer;color:#7a7f96;font-size:12px;font-family:inherit}\n#b-bj-chat-quick button:hover{border-color:#00d4ff;color:#00d4ff}\n#b-bj-chat-row{display:flex;gap:8px;padding:0 14px 12px}\n#b-bj-chat-row input{flex:1;min-width:0;background:#141620;border:1px solid #1e2130;border-radius:10px;padding:11px;font-size:14px;color:#e8eaf2;outline:none;font-family:inherit}\n#b-bj-chat-row input:focus{border-color:#00d4ff}\n#b-bj-chat-row button{padding:11px 16px;background:linear-gradient(135deg,#00d4ff,#9b8ff7);border:none;border-radius:10px;font-size:14px;font-weight:600;color:#07080d;cursor:pointer;font-family:inherit}\n#b-bj-chat-foot{padding:8px 14px 10px;border-top:1px solid #1e2130;font-size:11px;color:#4a4f66;text-align:center}\n#b-bj-chat-foot a{color:#7a7f96}";
     document.head.appendChild(style);
 
     var btn = document.createElement("button");
@@ -230,7 +245,7 @@ function nextReply(state, question) {
     btn.type = "button";
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-controls", "b-bj-chat-panel");
-    btn.textContent = "Ask Muse";
+    btn.innerHTML = phoenixSVG(18, "bj-phx-btn", "#07080d") + "<span>Ask Muse</span>";
     document.body.appendChild(btn);
 
     var panel = document.createElement("div");
@@ -239,8 +254,8 @@ function nextReply(state, question) {
     panel.setAttribute("aria-label", "Ask Muse");
     panel.hidden = true;
     panel.innerHTML =
-      '<div id="b-bj-chat-head"><div><b>Ask Muse</b>' +
-      '<span>Muse \u00b7 BJ\u2019s assistant</span></div>' +
+      '<div id="b-bj-chat-head"><div style="display:flex;align-items:center;gap:8px">' + phoenixSVG(16, "bj-phx-head") + '<div><b>Ask Muse</b>' +
+      '<span>Muse \u00b7 BJ\u2019s assistant</span></div></div>' +
       '<button type="button" id="b-bj-chat-close" aria-label="Close chat">\u00d7</button></div>' +
       '<div id="b-bj-chat-msgs"></div>' +
       '<div id="b-bj-chat-quick"></div>' +

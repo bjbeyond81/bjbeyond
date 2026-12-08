@@ -15,7 +15,24 @@
  * and the skip link (110).
  */
 
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
+
+/* Small phoenix mark — inline SVG, no external image. Stylised bird in
+   flight: raised wing, head with beak pointing right, forked flame tail.
+   Gradient cyan #00d4ff -> violet #9b8ff7, viewBox 0 0 24 24. The gradient
+   defs live once in a hidden svg (see ChatPopup); both icons reference it. */
+const PHOENIX_PATH =
+  'M21.5 7.2 C20.6 6 19.6 5.4 18.4 5.4 C16.2 5.6 13.8 4.4 11.2 2.4 C12.4 4.6 12.8 7 12.4 9.4 C10 9.2 6.8 9.8 3.4 11.2 C4.6 11.9 5.5 12.6 5.9 13.2 C4.9 14.2 4 15.4 3.5 16.8 C5.6 15.9 7.8 14.6 9.6 13 C11.4 13.4 13.2 13.1 14.6 12.2 C16.4 11.1 18.2 9.4 19.4 8 C20.3 7.6 21 7.4 21.5 7.2 Z';
+
+/* fill: "gradient" on dark surfaces; "#07080d" on the gradient button
+   (a gradient bird on a gradient button would be invisible). */
+function PhoenixIcon({ size, gradId, fill }: { size: number; gradId: string; fill?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+      <path d={PHOENIX_PATH} fill={fill === '#07080d' ? '#07080d' : `url(#${gradId})`} />
+    </svg>
+  );
+}
 
 const LINKS: Record<string, string> = {
   evidence: "https://bjbeyond.it/phoenix-experiment/",
@@ -236,6 +253,9 @@ function linkify(text: string): string {
 
 export function ChatPopup() {
   const [open, setOpen] = useState(false);
+  /* One gradient id per mounted popup (useId, colons stripped); the hidden
+     svg below defines it once, button and header icons both reference it. */
+  const gradId = `phx-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [messages, setMessages] = useState<Msg[]>([{ who: 'bot', text: OPENING }]);
   const [value, setValue] = useState('');
   const [chatState, setChatState] = useState<ChatState>({ selling: false, surpriseOffered: false, surprisePending: false });
@@ -268,6 +288,14 @@ export function ChatPopup() {
 
   return (
     <>
+      <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#00d4ff" />
+            <stop offset="1" stopColor="#9b8ff7" />
+          </linearGradient>
+        </defs>
+      </svg>
       <button
         type="button"
         onClick={toggle}
@@ -275,7 +303,8 @@ export function ChatPopup() {
         aria-controls="bj-chat-panel"
         className="fixed bottom-4 right-4 z-[80] flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-violet-400 px-5 py-3 text-sm font-semibold text-ink-950 shadow-lg transition-opacity hover:opacity-90"
       >
-        {open ? 'Close chat' : 'Ask Muse'}
+        <PhoenixIcon size={18} gradId={gradId} fill="#07080d" />
+        <span>{open ? 'Close chat' : 'Ask Muse'}</span>
       </button>
 
       {open ? (
@@ -286,9 +315,12 @@ export function ChatPopup() {
           className="fixed bottom-20 right-4 z-[80] flex w-[min(360px,calc(100vw-2rem))] max-h-[min(520px,calc(100dvh-7rem))] flex-col overflow-hidden rounded-2xl border border-[#1e2130] bg-[#0e1018] text-[#e8eaf2] shadow-2xl"
         >
           <div className="flex items-center justify-between border-b border-[#1e2130] px-4 py-3">
-            <div>
-              <p className="text-sm font-semibold">Ask Muse</p>
-              <p className="text-xs text-[#7a7f96]">Muse &middot; BJ&rsquo;s assistant</p>
+            <div className="flex items-center gap-2">
+              <PhoenixIcon size={16} gradId={gradId} />
+              <div>
+                <p className="text-sm font-semibold">Ask Muse</p>
+                <p className="text-xs text-[#7a7f96]">Muse &middot; BJ&rsquo;s assistant</p>
+              </div>
             </div>
             <button
               type="button"
