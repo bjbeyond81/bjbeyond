@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BJ Beyond Chat — Ask about Phoenix, Ventidue and the Simulator</title>
+<meta name="description" content="Ask about the Phoenix Experiment, Ventidue, and the Phoenix Simulator. Built from X's published code. No API key needed.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://bjbeyond.it/chatbot/">
+<meta property="og:title" content="BJ Beyond Chat — Ask about Phoenix, Ventidue and the Simulator">
+<meta property="og:description" content="Ask about the Phoenix Experiment, Ventidue, and the Phoenix Simulator.">
+<meta property="og:url" content="https://bjbeyond.it/chatbot/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BJ Beyond">
+<meta property="og:image" content="https://bjbeyond.it/opengraph-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BJ Beyond Chat — Ask about Phoenix, Ventidue and the Simulator">
+<meta name="twitter:description" content="Ask about the Phoenix Experiment, Ventidue, and the Phoenix Simulator.">
+<meta name="twitter:image" content="https://bjbeyond.it/opengraph-image.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"BJ Beyond Chat","url":"https://bjbeyond.it/chatbot/","description":"Ask about the Phoenix Experiment, Ventidue, and the Phoenix Simulator.","applicationCategory":"UtilitiesApplication","provider":{"@type":"Organization","name":"BJ Beyond","url":"https://bjbeyond.it/","address":{"@type":"PostalAddress","addressLocality":"Verona","addressCountry":"IT"}},"isPartOf":{"@type":"WebSite","name":"BJ Beyond","url":"https://bjbeyond.it/"}}
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07080d;--surface:#0e1018;--surface2:#141620;--border:#1e2130;
+  --border-active:#2a3050;--text:#e8eaf2;--text2:#7a7f96;--text3:#4a4f66;
+  --cyan:#00d4ff;--cyan-dim:rgba(0,212,255,.12);--green:#22d3a0;--violet:#9b8ff7;
+  --r-sm:8px;--r-md:12px;--r-lg:18px;
+}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;line-height:1.6}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:rgba(7,8,13,.9)}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#00d4ff,#9b8ff7);display:flex;align-items:center;justify-content:center;font-size:16px;color:#07080d;font-weight:700}
+.nav-title{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.nav-sub{font-size:10px;color:var(--text3);letter-spacing:.15em;margin-top:-2px}
+.wrap{max-width:800px;margin:0 auto;padding:40px 24px 80px}
+.hero{text-align:center;margin-bottom:28px}
+.hero h1{font-size:clamp(32px,6vw,52px);font-weight:700;letter-spacing:-.03em;margin-bottom:8px}
+.hero p{font-size:16px;color:var(--text2)}
+.chat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px}
+.messages{display:flex;flex-direction:column;gap:12px;min-height:220px;max-height:480px;overflow-y:auto;margin-bottom:16px}
+.msg{max-width:85%;padding:12px 14px;border-radius:var(--r-md);font-size:14px;line-height:1.7;white-space:pre-wrap}
+.msg a{color:var(--cyan)}
+.msg.bot{background:var(--surface2);border:1px solid var(--border);align-self:flex-start}
+.msg.user{background:var(--cyan-dim);border:1px solid var(--border-active);align-self:flex-end}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.quick button{background:transparent;border:1px solid var(--border);border-radius:20px;padding:7px 12px;cursor:pointer;color:var(--text2);font-size:12px;font-family:inherit}
+.quick button:hover{border-color:var(--cyan);color:var(--cyan)}
+.input-row{display:flex;gap:8px}
+.input-row input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;font-size:14px;color:var(--text);outline:none;font-family:inherit}
+.input-row input:focus{border-color:var(--cyan)}
+.input-row button{padding:12px 18px;background:linear-gradient(135deg,var(--cyan),var(--violet));border:none;border-radius:var(--r-md);font-size:14px;font-weight:600;color:#07080d;cursor:pointer;font-family:inherit}
+.input-row button:hover{opacity:.88}
+.note{font-size:12px;color:var(--text3);margin-top:12px;text-align:center}
+footer{text-align:center;padding:24px;border-top:1px solid var(--border);font-size:12px;color:var(--text3)}
+footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
+@media(max-width:640px){.msg{max-width:95%}.wrap{padding:24px 16px 60px}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-icon">B</div>
+    <div>
+      <div class="nav-title">BJ BEYOND</div>
+      <div class="nav-sub">CHAT</div>
+    </div>
+  </div>
+  <div><a href="https://22.bjbeyond.it/" style="font-size:12px">Ventidue — the book, out now</a></div>
+</nav>
+
+<main>
+<div class="wrap">
+  <div class="hero">
+    <h1>BJ Beyond Chat</h1>
+    <p>Ask about Phoenix, Ventidue and the Simulator. No API key, no signup. Answers come from the public record on this site.</p>
+  </div>
+
+  <div class="chat">
+    <div class="messages" id="messages"></div>
+    <div class="quick" id="quick">
+      <button type="button" data-q="What is the Phoenix Experiment?">What is the Phoenix Experiment?</button>
+      <button type="button" data-q="What is Ventidue?">What is Ventidue?</button>
+      <button type="button" data-q="How does the Phoenix Simulator work?">How does the Phoenix Simulator work?</button>
+      <button type="button" data-q="Who is BJ Beyond?">Who is BJ Beyond?</button>
+      <button type="button" data-q="How do I use the Simulator?">How do I use the Simulator?</button>
+    </div>
+    <div class="input-row">
+      <input type="text" id="chatInput" placeholder="Type your question…" autocomplete="off">
+      <button type="button" id="sendBtn">Send</button>
+    </div>
+    <p class="note">This chatbot runs fully in your browser. It does not call an external AI service.</p>
+  </div>
+</div>
+</main>
+
+<footer>
+  <p>BJ Beyond Chat · <a href="https://bjbeyond.it">BJ Beyond</a> · <a href="https://22.bjbeyond.it/">Ventidue — the book, out now</a> · <a href="https://bjbeyond.it/phoenix-simulator/">Phoenix Simulator</a></p>
+</footer>
+
+<script>
+var LINKS = {
+  evidence: "https://bjbeyond.it/phoenix-experiment/",
+  simulator: "https://bjbeyond.it/phoenix-simulator/",
+  book: "https://22.bjbeyond.it/",
+  dataset: "https://zenodo.org/records/24209867",
+  about: "https://bjbeyond.it/about/",
+  hackerNoon: "https://hackernoon.com/u/bj_beyond",
+  frequency: "https://bjbeyond.it/frequency/",
+  test: "https://bjbeyond.it/test/"
+};
+
+var ANSWERS = {
+  phoenix: "The Phoenix Experiment is a public record of Grok on X answering BJ Beyond with phoenix images that were not explicitly requested.\n\nOn 7 November 2026, at 15:29 Rome time, BJ typed \"@grok bj beyond\". Grok replied in six lines and sent a phoenix image not explicitly requested.\n\nOn 14 November 2026, at 12:28 Rome time, BJ typed only \"@grok\". 79 seconds later Grok replied: \"Signal received. Phoenix claims the night sky.\"\n\nEvidence room: " + LINKS.evidence + "\nDataset: " + LINKS.dataset,
+  ventidue: "Ventidue is BJ's book, released 7 December 2026.\n\nVentidue — the book, out now: " + LINKS.book,
+  simulator: "The Phoenix Simulator is built from X's published code. It is not X's actual ranking, because X also uses context this tool cannot see: who sees the post, their history, timing, and network.\n\nIt updates automatically when X changes the weights. No API key is needed, it runs in offline mode. An Anthropic API key is optional, for live Claude analysis.\n\nTry it: " + LINKS.simulator,
+  simulatorHow: "How to use the Phoenix Simulator:\n\n1. Open " + LINKS.simulator + "\n2. Paste your X post in the text box.\n3. Pick a persona: BI Analyst, Finance Pro, X Creator, or Developer.\n4. Run it. You get a score and a rewritten opening line.\n\nNo API key is needed. It runs in offline mode.",
+  who: "BJ Beyond is an independent writer in Verona, exploring art, AI and human judgment. Human Edge, Phoenix Experiment, Phoenix Soulfire.\n\nAbout: " + LINKS.about + "\nHackerNoon: BJ is a five-time HackerNoon top writer — " + LINKS.hackerNoon,
+  dataset: "The Phoenix Experiment dataset is on Zenodo: " + LINKS.dataset + "\n\nEvidence room: " + LINKS.evidence,
+  hackerNoon: "BJ is a five-time HackerNoon top writer.\n\nProfile: " + LINKS.hackerNoon,
+  frequency: "Frequency Studio is a binaural sound generator on this site: pure tones, binaural beats, and solfeggio frequencies.\n\n" + LINKS.frequency,
+  test: "The AI Test on this site is a short test with 3 prompts. It gives an Agreement Index and a profile.\n\n" + LINKS.test,
+  contact: "About BJ Beyond: " + LINKS.about,
+  buy: "Ventidue is BJ's book, released 7 December 2026.\n\nVentidue — the book, out now: " + LINKS.book
+};
+
+function answerFor(question) {
+  var q = String(question || "").toLowerCase();
+  if (!q.trim()) return "Type a question, or tap one of the quick questions above.";
+  if (q.indexOf("ventidue") !== -1 || q.indexOf("book") !== -1 || q.indexOf("buy") !== -1 || q.indexOf("price") !== -1 || q === "22" || q.indexOf(" 22 ") !== -1) return ANSWERS.ventidue;
+  if (q.indexOf("dataset") !== -1 || q.indexOf("zenodo") !== -1) return ANSWERS.dataset;
+  if (q.indexOf("hackernoon") !== -1 || q.indexOf("hacker noon") !== -1 || q.indexOf("top writer") !== -1) return ANSWERS.hackerNoon;
+  if (q.indexOf("frequency") !== -1) return ANSWERS.frequency;
+  if (q.indexOf("ai test") !== -1 || q.indexOf("agreement index") !== -1) return ANSWERS.test;
+  if (q.indexOf("how") !== -1 && (q.indexOf("simulator") !== -1 || q.indexOf("use") !== -1)) return ANSWERS.simulatorHow;
+  if (q.indexOf("simulator") !== -1 || q.indexOf("score") !== -1) return ANSWERS.simulator;
+  if (q.indexOf("phoenix") !== -1 || q.indexOf("grok") !== -1) return ANSWERS.phoenix;
+  if (q.indexOf("who is bj") !== -1 || q.indexOf("who is bj beyond") !== -1 || q.indexOf("about") !== -1) return ANSWERS.who;
+  if (q.indexOf("contact") !== -1) return ANSWERS.contact;
+  return "I don't have that answer. Try the evidence room, the Simulator, or the book.\n\nEvidence room: " + LINKS.evidence + "\nSimulator: " + LINKS.simulator + "\nVentidue — the book, out now: " + LINKS.book;
+}
+
+if (typeof document !== "undefined") {
+  var messagesEl = document.getElementById("messages");
+  var inputEl = document.getElementById("chatInput");
+  var sendBtn = document.getElementById("sendBtn");
+
+  function addMessage(text, who) {
+    var div = document.createElement("div");
+    div.className = "msg " + who;
+    var html = String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    html = html.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    div.innerHTML = html;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function ask(question) {
+    if (!question || !question.trim()) return;
+    addMessage(question, "user");
+    addMessage(answerFor(question), "bot");
+  }
+
+  sendBtn.addEventListener("click", function () {
+    var v = inputEl.value;
+    inputEl.value = "";
+    ask(v);
+    inputEl.focus();
+  });
+  inputEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") sendBtn.click();
+  });
+  document.getElementById("quick").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button[data-q]") : null;
+    if (b) ask(b.getAttribute("data-q"));
+  });
+
+  addMessage("Hi. Ask me about the Phoenix Experiment, Ventidue, or the Phoenix Simulator.", "bot");
+}
+</script>
+</body>
+</html>
