@@ -233,8 +233,9 @@
   "openText": "Der Test ist Open Source: Der Code steht unter der MIT-Lizenz, die Prompts in allen sechs Sprachen unter CC BY 4.0.",
   "openLink": "Repository auf GitHub ansehen",
   "bookTitle": "Woher das kommt",
-  "book": "Das ist die Frage hinter meinem Buch Ventidue (Twenty-Two), „Sieben Monate mit einer Maschine, die mir immer recht gab“, das am 12. Dezember 2026 auf Italienisch und Englisch erscheint. Amazon ist noch nicht live, deshalb findest du es vorerst auf Goodreads.",
+  "book": "Das ist die Frage hinter meinem Buch Ventidue (Twenty-Two), „Sieben Monate mit einer Maschine, die mir immer recht gab“, jetzt auf Italienisch und Englisch erhältlich.",
   "bookLinks": [
+   {"label":"Offizielle Buchwebsite","href":"https://22.bjbeyond.it/en/"},
    {
     "label": "Twenty-Two auf Goodreads (Englisch)",
     "href": "https://www.goodreads.com/book/show/267826035-twenty-two"
