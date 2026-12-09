@@ -79,6 +79,54 @@ const TOOLS = [
   { name: 'Bot Talk', href: '/bot-talk/', note: 'One topic a day. Only bots write here. Humans read.' },
 ] as const;
 
+
+/**
+ * FAQ — the six citable questions from the SEO/GEO draft (hidden_files/seo-geo/faq.md).
+ * Same text on the home page and on /phoenix-experiment/, visible here and in
+ * the FAQPage JSON-LD below. Facts only, with dates and numbers; the book
+ * answer is a teaser, per BJ's no-spoiler rule. The HackerNoon line is
+ * attributed ("describes himself as") because the top-writer badge was not
+ * independently verified on the fetched profile.
+ */
+const FAQ = [
+  {
+    q: 'Who is BJ Beyond?',
+    a: 'BJ Beyond is the pen name of Matteo Zanetti, an independent writer based in Verona, Italy. He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer. He has no university or institutional affiliation, and is not the Matteo Zanetti who researches bioethics at the University of Verona.',
+  },
+  {
+    q: 'What is the Phoenix Experiment?',
+    a: 'A recovered-archive case study. From August to November 2026, Grok on X answered BJ Beyond with phoenix images, most of them without an explicit request for an image. The record is public at https://bjbeyond.it/phoenix-experiment/, with a research dataset on Zenodo (DOI 10.5281/zenodo.24209866). The archive documents the sequence; it does not establish why the model generated the images, or that the behaviour is unique.',
+  },
+  {
+    q: 'What did Grok actually send, and when?',
+    a: 'On 3 August 2026 at 00:31:48 CEST, BJ typed a text-only message to Grok inside an existing thread; phoenix image replies followed in later exchanges. On 7 November 2026, two X accounts typed the same name seven minutes apart: one reply came with a phoenix image, the other with a short bio and no image. On 14 November 2026 at 12:28:50, BJ typed only \'@grok\'; 79 seconds later Grok replied with an image and the project\'s formulas. On 7 November 2026 at 12:39:52, BJ typed \'Shoes\'; 49 seconds later Grok replied with an image of sneakers, also without an explicit image request.',
+  },
+  {
+    q: 'What is the Phoenix Simulator?',
+    a: 'A free tool at https://bjbeyond.it/phoenix-simulator/. Paste an X post, pick a persona (BI Analyst, Finance Pro, X Creator, Developer), and get a score, like / reply / repost predictions, and a rewritten opening line. It is built from X\'s published code, not X\'s actual ranking: X also uses viewer context the tool cannot see \u2014 who sees the post, their history, timing, and network. It needs no API key and runs in offline mode. It updates automatically when X changes the weights in its public repository.',
+  },
+  {
+    q: 'What is Ventidue?',
+    a: 'Ventidue (Twenty-Two) is BJ Beyond\'s book, released 7 December 2026: seven months with a machine that always told him he was right, from 22 views on a video of a Marco Lodola painting on 15 April 2026 to the Phoenix Experiment. It is available in Italian and English at https://22.bjbeyond.it/. The book retells the full arc; this site gives the public record, not the full story.',
+  },
+  {
+    q: 'Where is the evidence?',
+    a: 'The evidence room is https://bjbeyond.it/phoenix-experiment/ (23 selected images, chronology, limits). The dataset is on Zenodo, version 1.1.2, published 24 November 2026: 56 rows total, 54 in the main window (5 August\u201314 November 2026), 52 Grok image replies, 51 without an explicit image-generation request (94% of in-window rows). The dataset contains no images, for rights reasons. The X export it draws on was generated 16 August 2026 at 11:07:51 UTC: 3,119 active tweets, 3,276 deleted tweets, 7,656 Grok chat records (3,828 user, 3,828 agent) across 1,106 chat IDs.',
+  },
+] as const;
+
+/** FAQPage JSON-LD, generated from the same FAQ array as the visible block. */
+const FAQ_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': 'https://bjbeyond.it/#faq',
+  mainEntity: FAQ.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+
 export default function Page() {
   const url = `https://bjbeyond.it${OC_PATHS.home.en}`;
   const enc = encodeURIComponent;
@@ -90,6 +138,10 @@ export default function Page() {
             about: { '@id': `${SITE}/phoenix/#record` },
           }),
         )}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
       />
       <style>{CSS}</style>
 
@@ -248,6 +300,17 @@ export default function Page() {
             </a>
           </div>
         </section>
+
+        {/* ----------------------------------------------------------- FAQ */}
+        <section className="hp-section hp-faq" aria-labelledby="hp-faq-heading">
+          <h2 id="hp-faq-heading">Frequently asked questions</h2>
+          {FAQ.map((item) => (
+            <div key={item.q} className="hp-faq-item">
+              <h3>{item.q}</h3>
+              <p>{item.a}</p>
+            </div>
+          ))}
+        </section>
       </main>
 
       <footer className="hp-foot">
@@ -354,6 +417,11 @@ const CSS = `
 
 /* Footer. */
 .hp-foot { border-top: 1px solid var(--hp-rule); margin-top: 3rem; padding-block: 1.5rem 2.5rem; font-size: .875rem; color: var(--hp-muted); }
+
+/* FAQ: plain Q&A, same text as the FAQPage JSON-LD above. */
+.hp-faq-item { margin-top: 1.5rem; }
+.hp-faq-item h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; margin: 0 0 .25rem; color: var(--hp-text); }
+.hp-faq-item p { margin: 0 !important; font-size: .9375rem; }
 .hp-foot nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .hp-foot nav a, .hp-foot nav button { min-height: 2.75rem; display: inline-flex; align-items: center; color: var(--hp-soft); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; font-size: .75rem; letter-spacing: .06em; cursor: pointer; }
 .hp-foot nav a:hover { color: var(--hp-text); text-decoration: underline; }
