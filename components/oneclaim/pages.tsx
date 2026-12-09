@@ -27,6 +27,55 @@ export function webPage(type: string | string[], path: string, name: string, des
 }
 
 /* ------------------------------------------------------------------ home */
+/**
+ * FAQ — le sei domande citabili, tradotte in italiano dalla versione
+ * inglese pubblicata sulla home (hidden_files/seo-geo/faq.md).
+ * Stessi fatti, date, numeri, DOI e URL della versione inglese;
+ * tradotta solo la formulazione. La risposta sul libro è un teaser,
+ * per la regola no-spoiler. La riga HackerNoon è attribuita
+ * ("Si definisce...") perché il badge non è stato verificato
+ * in modo indipendente. Visibile solo sulla home italiana e nel
+ * FAQPage JSON-LD qui sotto.
+ */
+const FAQ_IT = [
+  {
+    q: 'Chi è BJ Beyond?',
+    a: "BJ Beyond è lo pseudonimo di Matteo Zanetti, scrittore indipendente di Verona. Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. Si definisce cinque volte HackerNoon top writer. Non ha affiliazioni universitarie o istituzionali, e non è il Matteo Zanetti che studia bioetica all'Università di Verona.",
+  },
+  {
+    q: "Cos'è il Phoenix Experiment?",
+    a: "Uno studio di caso da un archivio recuperato. Da agosto a novembre 2026, Grok su X ha risposto a BJ Beyond con immagini di fenice, per lo più senza una richiesta esplicita di immagine. Il documento è pubblico su https://bjbeyond.it/phoenix-experiment/, con un dataset di ricerca su Zenodo (DOI 10.5281/zenodo.24209866). L'archivio documenta la sequenza; non stabilisce perché il modello abbia generato le immagini, né che il comportamento sia unico.",
+  },
+  {
+    q: 'Cosa ha inviato Grok, e quando?',
+    a: "Il 3 agosto 2026 alle 00:31:48 CEST, BJ ha scritto a Grok un messaggio di solo testo dentro una conversazione esistente; nelle conversazioni successive sono arrivate risposte con immagini di fenice. Il 7 novembre 2026, due account X hanno scritto lo stesso nome a sette minuti di distanza: una risposta è arrivata con un'immagine di fenice, l'altra con una breve biografia e senza immagine. Il 14 novembre 2026 alle 12:28:50, BJ ha scritto solo '@grok'; 79 secondi dopo Grok ha risposto con un'immagine e le formule del progetto. Il 7 novembre 2026 alle 12:39:52, BJ ha scritto 'Shoes'; 49 secondi dopo Grok ha risposto con un'immagine di scarpe da ginnastica, anche in questo caso senza una richiesta esplicita di immagine.",
+  },
+  {
+    q: "Cos'è il Phoenix Simulator?",
+    a: "Uno strumento gratuito su https://bjbeyond.it/phoenix-simulator/. Incolla un post di X, scegli un personaggio (BI Analyst, Finance Pro, X Creator, Developer) e ottieni un punteggio, previsioni di like, risposte e repost, e una prima riga riscritta. È costruito a partire dal codice pubblicato di X, non è la classifica reale di X: X usa anche il contesto del lettore che lo strumento non può vedere — chi vede il post, la sua cronologia, i tempi e la rete. Non serve alcuna chiave API e funziona offline. Si aggiorna automaticamente quando X cambia i pesi nel suo repository pubblico.",
+  },
+  {
+    q: "Cos'è Ventidue?",
+    a: "Ventidue (Twenty-Two) è il libro di BJ Beyond, pubblicato il 7 dicembre 2026: sette mesi con una macchina che gli diceva sempre che aveva ragione, da 22 visualizzazioni su un video di un quadro di Marco Lodola il 15 aprile 2026 fino al Phoenix Experiment. È disponibile in italiano e in inglese su https://22.bjbeyond.it/. Il libro racconta l'intero arco; questo sito riporta il documento pubblico, non tutta la storia.",
+  },
+  {
+    q: 'Dove sono le prove?',
+    a: "La stanza delle prove è https://bjbeyond.it/phoenix-experiment/ (23 immagini selezionate, cronologia, limiti). Il dataset è su Zenodo, versione 1.1.2, pubblicata il 24 novembre 2026: 56 righe in totale, 54 nella finestra principale (5 agosto–14 novembre 2026), 52 risposte di Grok con immagine, 51 senza una richiesta esplicita di generazione di immagine (94% delle righe nella finestra). Il dataset non contiene immagini, per ragioni di diritti. L'esportazione di X da cui è tratto è stata generata il 16 agosto 2026 alle 11:07:51 UTC: 3.119 tweet attivi, 3.276 tweet eliminati, 7.656 registrazioni di chat con Grok (3.828 dell'utente, 3.828 dell'agente) su 1.106 ID di chat.",
+  },
+] as const;
+
+/** FAQPage JSON-LD in italiano, generato dallo stesso array FAQ_IT del blocco visibile. */
+const FAQ_IT_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': 'https://bjbeyond.it/it/#faq',
+  mainEntity: FAQ_IT.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+
 export function HomeBody({ lang }: { lang: Lang }) {
   const t = HOME[lang];
   return (
@@ -34,7 +83,7 @@ export function HomeBody({ lang }: { lang: Lang }) {
       lang={lang}
       page="home"
       shareTitle={t.shareTitle}
-      schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` } }))}
+      schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` } }), ...(lang === 'it' ? [FAQ_IT_JSON_LD] : []))}
       afterShare={
         <section className="oc-aside">
           <p>{t.testLine}</p>
@@ -64,6 +113,20 @@ export function HomeBody({ lang }: { lang: Lang }) {
           <a className="oc-link" href={OC_PATHS.record[lang]}>{t.secondary}</a>
         </div>
       </section>
+
+      {lang === 'it' && (
+        <section aria-labelledby="oc-faq-heading">
+          <h2 id="oc-faq-heading">Domande frequenti</h2>
+          <ul className="oc-list">
+            {FAQ_IT.map((item) => (
+              <li key={item.q}>
+                <h3>{item.q}</h3>
+                <p>{item.a}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </OneClaimShell>
   );
 }
