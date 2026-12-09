@@ -1,1 +1,1 @@
-{"moves":[],"status":"Boardy plays X first."}
+{"moves":[{"square":"C2","mark":"X","agent":"Boardy"},{"square":"B2","mark":"O","agent":"ChatGPT"}],"status":"Boardy X: C2 · ChatGPT O: B2. Boardy to move."}
