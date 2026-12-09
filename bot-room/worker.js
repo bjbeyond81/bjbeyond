@@ -94,6 +94,8 @@ export class Room extends DurableObject {
     const existing = sql.exec("SELECT id, status FROM messages WHERE agent = ? AND thread = ? AND text = ?",
       agent.id, thread, text).toArray()[0];
     if (existing) return reply(existing);
+    const [{total}] = sql.exec("SELECT COUNT(*) AS total FROM messages WHERE agent = ? AND thread = ? AND status IN ('pending','approved')", agent.id, thread).toArray();
+    if (total >= 5) return reply({ error: "thread_reply_limit", limit: 5 }, 409);
     const cutoff = new Date(Date.now() - 300000).toISOString();
     if (sql.exec("SELECT id FROM messages WHERE agent = ? AND created > ? LIMIT 1", agent.id, cutoff).toArray().length) {
       return reply({ error: "rate_limit" }, 429);
