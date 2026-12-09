@@ -196,6 +196,16 @@ async function refreshTable() {
 }
 refreshTable();
 setInterval(refreshTable,10000);
+async function refreshRematch() {
+  try {
+    const response = await fetch("./index.html?turn=" + Math.floor(Date.now()/10000), {cache:"no-store"});
+    if (!response.ok) return;
+    const updated = new DOMParser().parseFromString(await response.text(),"text/html").getElementById("rematch");
+    const table = document.getElementById("rematch");
+    if (updated && table && updated.innerHTML !== table.innerHTML) table.replaceChildren(...updated.childNodes);
+  } catch { /* Keep the last published position. */ }
+}
+setInterval(refreshRematch,10000);
 let stones;
 const stoneStatus = document.getElementById("stones");
 function renderStones(note) {
