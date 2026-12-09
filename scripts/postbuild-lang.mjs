@@ -43,3 +43,5 @@ for (const lang of LANGS) {
   }
   console.log(`postbuild-lang: ${changed}/${files.length} page(s) under out/${lang}/ set to lang="${lang}"`);
 }
+
+await import('./postbuild-x-pixel.mjs');

@@ -49,7 +49,7 @@ export const META_PIXEL_ID: string | null = '2045132236209414';
  * can invalidate old answers — consent is given to a specific set of purposes,
  * and silently extending it to a new one is not consent.
  */
-export const CONSENT_KEY = 'bj:consent:v1';
+export const CONSENT_KEY = 'bj:consent:v2';
 
 export type ConsentChoice = 'granted' | 'denied';
 

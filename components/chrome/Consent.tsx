@@ -76,17 +76,25 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
          remembered is asked again, which is inconvenient and correct. */
     }
     setHydrated(true);
+    const sync = (event: StorageEvent) => {
+      if ((event.key === CONSENT_KEY || event.key === null) && event.newValue !== 'granted') window.location.reload();
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
   }, []);
 
   const record = useCallback((choice: 'granted' | 'denied') => {
+    const withdrawing = choice === 'denied' && status === 'granted';
     setStatus(choice);
     setReopened(false);
     try {
       window.localStorage.setItem(CONSENT_KEY, choice);
     } catch {
       /* Unstored consent still governs this page view. */
+      if (choice === 'denied') { try { window.localStorage.removeItem(CONSENT_KEY); } catch {} }
     }
-  }, []);
+    if (withdrawing) window.location.reload();
+  }, [status]);
 
   const value = useMemo<ConsentValue>(
     () => ({
@@ -148,7 +156,7 @@ function Banner({
             <p id="consent-body" className="mt-3 text-meta font-light text-mist-200">
               This site uses technical cookies, required for it to work, and —
               only with your consent — analytics and marketing cookies to measure
-              visits and advertising campaigns. You can change your mind at any
+              visits and advertising campaigns (Google, Meta and X). You can change your mind at any
               time from the link in the footer.{' '}
               {/* Plain anchor, not next/link — see Analytics.tsx. */}
               <a

@@ -113,7 +113,7 @@ export const PRIVACY: LegalDocument = {
         {
           kind: 'text',
           value:
-            'Request counts for the Journal feeds on bjbeyond.it are aggregate only: volume, which feed, and a coarse reader family such as Feedly or a browser. No names, IP addresses, or raw User-Agent strings are stored. The Journal remains without tracking cookies. These counts are private, not a public stats page.',
+            'Request counts for the Journal feeds on bjbeyond.it are aggregate only: volume, which feed, and a coarse reader family such as Feedly or a browser. No names, IP addresses, or raw User-Agent strings are stored. The Journal feed counts themselves remain without tracking cookies. Website pages may load the X pixel with consent. These counts are private, not a public stats page.',
         },
       ],
     },
@@ -139,8 +139,8 @@ export const PRIVACY: LegalDocument = {
         {
           kind: 'text',
           value: META_PIXEL_ID
-            ? 'We use processors (hosting, Anthropic, Groq, Google Ireland Ltd., Meta Platforms Ireland Ltd.) under Standard Contractual Clauses or an adequacy decision. Google and Meta may transfer data to the United States under the EU-US Data Privacy Framework.'
-            : 'We use processors (hosting, Anthropic, Groq, Google Ireland Ltd.) under Standard Contractual Clauses or an adequacy decision. Google may transfer data to the United States under the EU-US Data Privacy Framework.',
+            ? 'We use processors (hosting, Anthropic, Groq, Google Ireland Ltd., Meta Platforms Ireland Ltd.) under Standard Contractual Clauses or an adequacy decision. Google and Meta may transfer data to the United States under the EU-US Data Privacy Framework. With consent, X receives advertising measurement data; see its privacy notice (https://x.com/en/privacy) for details on processing and international transfers.'
+            : 'We use processors (hosting, Anthropic, Groq, Google Ireland Ltd.) under Standard Contractual Clauses or an adequacy decision. Google may transfer data to the United States under the EU-US Data Privacy Framework. With consent, X receives advertising measurement data; see its privacy notice (https://x.com/en/privacy) for details on processing and international transfers.',
         },
       ],
     },
@@ -193,10 +193,10 @@ export const COOKIES: LegalDocument = {
   index: '02',
   eyebrow: 'LEGAL',
   title: ['COOKIE', 'POLICY'],
-  updated: '4 October 2026',
+  updated: '10 December 2026',
   legacyPath: '/pages/cookie-policy.html',
   intro:
-    'This Cookie Policy supplements the Privacy Policy and explains how BJ Beyond uses cookies on bjbeyond.it.',
+    'This Cookie Policy supplements the Privacy Policy and explains how BJ Beyond uses cookies on bjbeyond.it and 22.bjbeyond.it.',
   sections: [
     {
       id: 'cosa-sono',
@@ -240,14 +240,15 @@ export const COOKIES: LegalDocument = {
                   ],
                 ]
               : []),
+            ['Marketing', 'X Pixel: campaign measurement and advertising audiences, only after consent. See https://x.com/en/privacy and https://help.x.com/en/rules-and-policies/x-cookies.', 'Varies by cookie; see X cookie information', 'You can refuse'],
             ['Functional', 'For tools such as Phoenix Simulator', 'Session', 'Required'],
           ],
         },
         {
           kind: 'callout',
           value: META_PIXEL_ID
-            ? 'No analytics or marketing cookie is set before your consent. If you refuse, or if you ignore the banner, Google and Meta scripts are not loaded.'
-            : 'No analytics cookie is set before your consent. If you refuse, or if you ignore the banner, Google scripts are not loaded. This site does not currently use advertising profiling cookies.',
+            ? 'No analytics or marketing cookie is set before your consent. If you refuse, or if you ignore the banner, Google, Meta and X scripts are not loaded.'
+            : 'No analytics cookie is set before your consent. If you refuse, or if you ignore the banner, Google and X scripts are not loaded.',
         },
       ],
     },
