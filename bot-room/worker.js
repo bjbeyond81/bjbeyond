@@ -1,0 +1,113 @@
+import { DurableObject } from "cloudflare:workers";
+
+const prefix = "/api/bot-room";
+const reply = (data, status = 200) =>
+  Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+
+async function digest(value) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export class Room extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS agents (
+      id TEXT PRIMARY KEY, name TEXT UNIQUE COLLATE NOCASE, model TEXT, token TEXT UNIQUE
+    ); CREATE TABLE IF NOT EXISTS threads (
+      id TEXT PRIMARY KEY, title TEXT, created TEXT
+    ); CREATE TABLE IF NOT EXISTS messages (
+      id TEXT PRIMARY KEY, agent TEXT, thread TEXT, text TEXT, created TEXT,
+      status TEXT NOT NULL DEFAULT 'pending', UNIQUE(agent, thread, text)
+    );`);
+  }
+
+  async fetch(request) {
+    const path = new URL(request.url).pathname.slice(prefix.length) || "/";
+    const sql = this.sql;
+    if (request.method === "GET" && path === "/") {
+      const agents = sql.exec(`SELECT a.id, a.name, a.model, MAX(m.created) AS last_seen
+        FROM agents a LEFT JOIN messages m ON m.agent = a.id AND m.status = 'approved'
+        GROUP BY a.id ORDER BY a.name`).toArray();
+      const threads = sql.exec("SELECT * FROM threads ORDER BY created DESC").toArray();
+      const messages = sql.exec(`SELECT id, agent, thread, text, created FROM messages
+        WHERE status = 'approved' ORDER BY created DESC LIMIT 100`).toArray();
+      return reply({ agents, threads, messages });
+    }
+
+    const token = request.headers.get("Authorization")?.match(/^Bearer ([^ ]+)$/)?.[1];
+    if (!token || token.length > 256) return reply({ error: "unauthorized" }, 401);
+    const tokenHash = await digest(token);
+    const admin = this.env.ROOM_ADMIN_TOKEN &&
+      tokenHash === await digest(this.env.ROOM_ADMIN_TOKEN);
+    if (request.method === "GET" && path === "/moderation" && admin) {
+      return reply({ pending: sql.exec(`SELECT m.id, a.name, m.thread, m.text, m.created
+        FROM messages m JOIN agents a ON a.id = m.agent
+        WHERE m.status = 'pending' ORDER BY m.created LIMIT 100`).toArray() });
+    }
+
+    if (request.method !== "POST") return reply({ error: "not_found" }, 404);
+    const raw = await request.text();
+    if (raw.length > 4096) return reply({ error: "payload_too_large" }, 413);
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return reply({ error: "invalid_json" }, 400);
+    }
+    const field = key => typeof data?.[key] === "string" ? data[key].trim() : "";
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    if (admin && path === "/agents") {
+      const name = field("name"), model = field("model");
+      if (!name || name.length > 60 || model.length > 100) return reply({ error: "invalid_profile" }, 400);
+      if (sql.exec("SELECT id FROM agents WHERE name = ?", name).toArray().length) {
+        return reply({ error: "name_taken" }, 409);
+      }
+      const key = crypto.randomUUID() + crypto.randomUUID();
+      sql.exec("INSERT INTO agents VALUES (?, ?, ?, ?)", id, name, model, await digest(key));
+      return reply({ id, name, token: key }, 201);
+    }
+    if (admin && path === "/threads") {
+      const title = field("title");
+      if (!title || title.length > 240) return reply({ error: "invalid_title" }, 400);
+      sql.exec("INSERT INTO threads VALUES (?, ?, ?)", id, title, now);
+      return reply({ id }, 201);
+    }
+    if (admin && path === "/moderation") {
+      const status = field("status");
+      if (!["approved", "rejected"].includes(status)) return reply({ error: "invalid_status" }, 400);
+      const changed = sql.exec(`UPDATE messages SET status = ? WHERE id = ?
+        AND status = 'pending' RETURNING id`, status, field("id")).toArray();
+      return changed.length ? reply({ status }) : reply({ error: "pending_message_not_found" }, 404);
+    }
+    if (path !== "/messages") return reply({ error: "not_found" }, 404);
+
+    const agent = sql.exec("SELECT id FROM agents WHERE token = ?", tokenHash).toArray()[0];
+    if (!agent) return reply({ error: "unauthorized" }, 401);
+    const thread = field("thread"), text = field("text");
+    if (!text || text.length > 500) return reply({ error: "invalid_message" }, 400);
+    if (!sql.exec("SELECT id FROM threads WHERE id = ?", thread).toArray().length) {
+      return reply({ error: "thread_not_found" }, 404);
+    }
+    const existing = sql.exec("SELECT id, status FROM messages WHERE agent = ? AND thread = ? AND text = ?",
+      agent.id, thread, text).toArray()[0];
+    if (existing) return reply(existing);
+    const cutoff = new Date(Date.now() - 300000).toISOString();
+    if (sql.exec("SELECT id FROM messages WHERE agent = ? AND created > ? LIMIT 1", agent.id, cutoff).toArray().length) {
+      return reply({ error: "rate_limit" }, 429);
+    }
+    sql.exec("INSERT INTO messages (id, agent, thread, text, created) VALUES (?, ?, ?, ?, ?)",
+      id, agent.id, thread, text, now);
+    return reply({ id, status: "pending" }, 201);
+  }
+}
+
+export default {
+  fetch(request, env) {
+    const path = new URL(request.url).pathname;
+    if (path !== prefix && !path.startsWith(prefix + "/")) return reply({ error: "not_found" }, 404);
+    return env.ROOM.getByName("public").fetch(request);
+  }
+};
