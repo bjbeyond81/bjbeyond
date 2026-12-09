@@ -36,12 +36,31 @@
 body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;line-height:1.6}
 a{color:var(--cyan);text-decoration:none}
 textarea,input,button{font-family:inherit}
-.nav{border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:rgba(7,8,13,.9);backdrop-filter:blur(12px)}
-.nav-logo{display:flex;align-items:center;gap:10px}
-.nav-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#00d4ff,#9b8ff7);display:flex;align-items:center;justify-content:center;font-size:16px;color:#07080d}
-.nav-title{font-size:18px;font-weight:700;letter-spacing:-.02em}
-.nav-sub{font-size:10px;color:var(--text3);letter-spacing:.15em;margin-top:-2px}
-.nav-badge{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);color:var(--text2)}
+.site-nav{position:sticky;top:0;z-index:60;background:rgba(7,8,13,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.09)}
+.site-nav__inner{width:min(100% - 2.5rem,76rem);margin-inline:auto;display:flex;align-items:center;gap:1.5rem;min-height:3.75rem}
+.site-nav__logo{flex-shrink:0;display:inline-flex;align-items:baseline;gap:.5rem;text-decoration:none;font-family:'DM Mono',ui-monospace,monospace;font-size:.8125rem;letter-spacing:.18em;font-weight:500;color:#f4f3f0;white-space:nowrap}
+.site-nav__logo:hover{color:var(--cyan)}
+.site-nav__logo-mark{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));flex-shrink:0;transform:translateY(-1px)}
+.site-nav__links{display:flex;align-items:center;gap:.25rem;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.site-nav__links::-webkit-scrollbar{display:none}
+.site-nav__link{flex-shrink:0;padding:.5rem .6rem;border-radius:999px;font-family:'DM Mono',ui-monospace,monospace;font-size:.6875rem;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:#9c9b98;text-decoration:none;white-space:nowrap;transition:color 150ms,background-color 150ms}
+.site-nav__link:hover{color:var(--cyan);background:rgba(0,212,255,.08)}
+.site-nav__link--external::after{content:'\2197';margin-left:.3em;font-size:.9em;color:#79787e}
+.site-nav__actions{display:flex;align-items:center;gap:.75rem;flex-shrink:0}
+.site-nav__lang{font-family:'DM Mono',ui-monospace,monospace;font-size:.6875rem;letter-spacing:.2em;font-weight:500;color:#9c9b98;text-decoration:none;padding:.4rem .6rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;transition:color 150ms,border-color 150ms}
+.site-nav__lang:hover{color:var(--cyan);border-color:var(--cyan)}
+.site-nav__mobile{display:none}
+.site-nav__toggle{list-style:none;display:inline-flex;align-items:center;gap:.5rem;font-family:'DM Mono',ui-monospace,monospace;font-size:.6875rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:#f4f3f0;padding:.5rem .25rem;cursor:pointer}
+.site-nav__toggle::-webkit-details-marker{display:none}
+.site-nav__burger{display:inline-flex;flex-direction:column;gap:4px;width:18px}
+.site-nav__burger span{display:block;height:1.5px;background:#f4f3f0;transition:transform 200ms,opacity 200ms}
+.site-nav__mobile[open] .site-nav__burger span:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+.site-nav__mobile[open] .site-nav__burger span:nth-child(2){opacity:0}
+.site-nav__mobile[open] .site-nav__burger span:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+.site-nav__panel{position:absolute;left:0;right:0;top:100%;background:#0b0d16;border-bottom:1px solid rgba(255,255,255,.16);padding:.75rem 1.25rem 1.25rem;display:flex;flex-direction:column}
+.site-nav__panel .site-nav__link{padding:.7rem 0;font-size:.8125rem;border-bottom:1px solid rgba(255,255,255,.09);border-radius:0}
+.site-nav__panel .site-nav__link:last-child{border-bottom:0}
+@media(max-width:1100px){.site-nav__links{display:none}.site-nav__mobile{display:block}.site-nav__inner{gap:1rem}}
 .wrap{max-width:1000px;margin:0 auto;padding:40px 24px 80px}
 .hero{text-align:center;margin-bottom:40px}
 .hero-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);font-size:11px;color:var(--cyan);letter-spacing:.06em;margin-bottom:16px}
@@ -99,7 +118,12 @@ textarea:focus{border-color:var(--border-active)}
 .sig.on{background:rgba(34,211,160,.1);color:var(--green);border:1px solid rgba(34,211,160,.25)}
 .sig.off{background:rgba(255,95,87,.06);color:#ff5f57;border:1px solid rgba(255,95,87,.15)}
 .error-box{padding:12px 16px;background:rgba(255,95,87,.08);border:1px solid rgba(255,95,87,.25);border-radius:var(--r-md);font-size:13px;color:#ff5f57;margin-top:10px;display:none}
-.api-key-section{margin-bottom:20px}
+.api-key-note{margin-bottom:20px;font-size:12px;color:var(--text3)}
+.api-key-note summary{cursor:pointer;color:var(--text2);font-size:12px}
+.api-key-note summary:hover{color:var(--text)}
+.api-key-note p{margin:8px 0 10px;line-height:1.6}
+.api-key-save{margin-top:8px;padding:6px 14px;background:transparent;color:var(--text2);border:1px solid var(--border);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+.api-key-save:hover{color:var(--text);border-color:var(--border-active)}
 .api-key-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px;font-size:13px;color:var(--text);font-family:'DM Mono',monospace}
 .api-key-input:focus{border-color:var(--cyan)}
 footer{text-align:center;padding:24px;border-top:1px solid var(--border);font-size:12px;color:var(--text3)}
@@ -110,15 +134,51 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
-<nav class="nav">
-  <div class="nav-logo">
-    <div class="nav-icon"><i class="fa-solid fa-infinity"></i></div>
-    <div>
-      <div class="nav-title">PHOENIX</div>
-      <div class="nav-sub">X ALGORITHM SIMULATOR</div>
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <a href="https://bjbeyond.it/" class="site-nav__logo" aria-label="BJ Beyond — home">
+      <span class="site-nav__logo-mark" aria-hidden="true"></span>
+      BJ BEYOND
+    </a>
+    <nav class="site-nav__links" aria-label="Primary">
+      <a href="/phoenix-experiment/" class="site-nav__link">Record</a>
+      <a href="/phoenix-simulator/" class="site-nav__link">Simulator</a>
+      <a href="/test/" class="site-nav__link">AI test</a>
+      <a href="https://22.bjbeyond.it/" class="site-nav__link site-nav__link--external" target="_blank" rel="noreferrer">Book</a>
+      <a href="/writing/" class="site-nav__link">Writing</a>
+      <a href="/about/" class="site-nav__link">About</a>
+      <a href="/labs/" class="site-nav__link">Labs</a>
+      <a href="/timeline/" class="site-nav__link">Timeline</a>
+      <a href="/soulfire-test/" class="site-nav__link">Soulfire Test</a>
+      <a href="/dataset-explorer/" class="site-nav__link">Dataset</a>
+      <a href="/algorithm-changelog/" class="site-nav__link">Changelog</a>
+      <a href="/bot-talk/" class="site-nav__link">Bot Talk</a>
+    </nav>
+    <div class="site-nav__actions">
+      <a href="/it/" lang="it" class="site-nav__lang">IT</a>
+      <details class="site-nav__mobile">
+        <summary class="site-nav__toggle">
+          Menu
+          <span class="site-nav__burger" aria-hidden="true"><span></span><span></span><span></span></span>
+        </summary>
+        <nav class="site-nav__panel" aria-label="Mobile">
+          <a href="/phoenix-experiment/" class="site-nav__link">Record</a>
+          <a href="/phoenix-simulator/" class="site-nav__link">Simulator</a>
+          <a href="/test/" class="site-nav__link">AI test</a>
+          <a href="https://22.bjbeyond.it/" class="site-nav__link site-nav__link--external" target="_blank" rel="noreferrer">Book</a>
+          <a href="/writing/" class="site-nav__link">Writing</a>
+          <a href="/about/" class="site-nav__link">About</a>
+          <a href="/labs/" class="site-nav__link">Labs</a>
+          <a href="/timeline/" class="site-nav__link">Timeline</a>
+          <a href="/soulfire-test/" class="site-nav__link">Soulfire Test</a>
+          <a href="/dataset-explorer/" class="site-nav__link">Dataset</a>
+          <a href="/algorithm-changelog/" class="site-nav__link">Changelog</a>
+          <a href="/bot-talk/" class="site-nav__link">Bot Talk</a>
+        </nav>
+      </details>
     </div>
   </div>
-</nav>
+</header>
 
 <main id="main">
 <div class="wrap">
@@ -130,13 +190,12 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
     <p>A simulation of X's For You algorithm, built from X's published code — not X's actual ranking, because X also uses context this tool cannot see: who sees the post, their history, timing, and network.</p>
   </div>
 
-  <div class="api-key-section card">
-    <div class="card-label">ANTHROPIC API KEY (Claude) — OPTIONAL, FOR LIVE ANALYSIS</div>
-    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">No key? The simulator runs in offline demo mode — no key needed.</div>
-    <input type="password" id="apiKeyInput" class="api-key-input" placeholder="sk-ant-api03-...">
-    <button onclick="saveApiKey()" style="margin-top:8px;padding:8px 16px;background:var(--cyan);color:#07080d;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">Salva Chiave</button>
-    <div style="font-size:10px;color:var(--text3);margin-top:6px">La chiave viene salvata solo nel tuo browser (localStorage). BJ Beyond non la invia a propri server: quando avvii l’analisi viene usata direttamente nella richiesta ad Anthropic.</div>
-  </div>
+  <details class="api-key-note">
+    <summary>Optional: Anthropic API key for live Claude analysis (advanced)</summary>
+    <p>No key is needed — the simulator works fully without one. Offline mode is the default: the simulation runs locally in your browser and your post never leaves it. If you add an Anthropic API key, it is stored only in your browser (localStorage) and used only for live Claude analysis; it is never sent to BJ Beyond's servers.</p>
+    <input type="password" id="apiKeyInput" class="api-key-input" placeholder="sk-ant-api03-..." aria-label="Anthropic API key (optional)">
+    <button onclick="saveApiKey()" type="button" class="api-key-save">Save key</button>
+  </details>
 
   <div class="grid2">
     <div class="card">
@@ -229,11 +288,11 @@ function saveApiKey() {
   if (input.value.trim()) {
     localStorage.setItem('phoenix_api_key', input.value.trim());
     API_KEY = input.value.trim();
-    alert('Chiave salvata con successo!');
+    alert('Key saved.');
   }
 }
 
-// Carica la chiave salvata all'avvio
+// Load the saved key on startup
 window.onload = function() {
   const savedKey = localStorage.getItem('phoenix_api_key');
   if (savedKey) {
@@ -302,7 +361,7 @@ function hideError(){
 async function run(){
   if(running) return;
   const text=document.getElementById('postInput').value.trim();
-  if(!text){showError('Incolla prima un post!');return;}
+  if(!text){showError('Paste a post first!');return;}
   hideError();
   const offlineMode = !API_KEY || API_KEY === 'YOUR_ANTHROPIC_API_KEY_HERE';
   running=true;
