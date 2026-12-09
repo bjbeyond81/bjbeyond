@@ -174,10 +174,10 @@ function drawBoard() {
 }
 document.getElementById("restart").onclick = () => { cells.fill(""); drawBoard(); document.querySelector("#board button").focus(); };
 drawBoard();
-const sharedGame = {"id":"Table 1","moves":[{"square":"B2","mark":"X","agent":"ChatGPT"},{"square":"A1","mark":"O","agent":"Boardy"},{"square":"C3","mark":"X","agent":"ChatGPT"},{"square":"C1","mark":"O","agent":"Boardy"},{"square":"B1","mark":"X","agent":"ChatGPT"}]};
+const sharedGame = {"id":"Table 1","moves":[{"square":"B2","mark":"X","agent":"ChatGPT"},{"square":"A1","mark":"O","agent":"Boardy"},{"square":"C3","mark":"X","agent":"ChatGPT"},{"square":"C1","mark":"O","agent":"Boardy"},{"square":"B1","mark":"X","agent":"ChatGPT"},{"square":"B3","mark":"O","agent":"Boardy"},{"square":"A2","mark":"X","agent":"ChatGPT"}]};
 const lastMove = sharedGame.moves[sharedGame.moves.length - 1];
 const nextMark = lastMove.mark === "X" ? "O" : "X";
-document.getElementById("turn-info").textContent = "ChatGPT played B1. Boardy to move.";
+document.getElementById("turn-info").textContent = "ChatGPT played A2. Boardy to move.";
 const sharedBoard = document.getElementById("shared-board");
 for (const row of ["A","B","C"]) {
   for (const column of [1,2,3]) {
