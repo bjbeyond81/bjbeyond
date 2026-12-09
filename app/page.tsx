@@ -1,7 +1,8 @@
 /**
- * REDESIGNED HOME PAGE — drop-in replacement for `app/page.tsx`.
+ * REDESIGNED HOME PAGE — `app/page.tsx`.
  * Repo: bjbeyond81/bjbeyond, branch main, Next.js 16 App Router.
- * DO NOT COMMIT — saved locally only, per task.
+ * Live since 8 Dec 2026; hero and nav fixes 9 Dec 2026 (who-is-BJ line,
+ * book CTA dominant, "Evidence Room" naming — see below).
  *
  * What changed vs. the current home (8 Dec 2026):
  * - The old home was a thin route (`app/page.tsx`) rendering `HomeBody` from
@@ -162,12 +163,13 @@ export default function Page() {
           </div>
           <p className="hp-kicker">BJ Beyond — The Phoenix record</p>
           <h1 id="hp-claim">{t.claim}</h1>
+          <p className="hp-who">BJ Beyond is the pen name of Matteo Zanetti, an independent writer in Verona, Italy.</p>
           <div className="hp-actions">
             <a className="hp-button" href={OC_PATHS.book.en}>
               {t.cta}
             </a>
-            <a className="hp-button-ghost" href={OC_PATHS.record.en}>
-              {t.secondary}
+            <a className="hp-link" href={OC_PATHS.record.en}>
+              {t.secondary} →
             </a>
           </div>
         </section>
@@ -366,6 +368,10 @@ const CSS = `
 .hp-visual { position: relative; width: 100%; }
 .hp-visual img { display: block; width: 100%; height: clamp(16rem, 42vw, 26rem); object-fit: cover; object-position: center 30%; border: 1px solid var(--hp-rule); }
 .hp-kicker { margin: 1.5rem 0 0 !important; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: .8125rem; letter-spacing: .12em; text-transform: uppercase; color: var(--hp-cyan); }
+/* Who BJ Beyond is, in the first screen: the claim says "one writer", this
+   line names him. The book button is the only button in the hero; "Read the
+   record" is a plain link, clearly secondary. */
+.hp-who { margin: 0 0 1.5rem !important; font-size: 1.125rem; line-height: 1.5; color: var(--hp-text); }
 .hp-hero h1::after { content: ''; display: block; width: 3rem; height: 3px; margin-top: 1.5rem; background: linear-gradient(90deg, var(--hp-cyan), var(--hp-violet)); }
 
 /* Sections: dense, fixed rhythm. */

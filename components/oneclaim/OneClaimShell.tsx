@@ -1,16 +1,21 @@
 import type { ReactNode } from 'react';
 import '@/app/one-claim.css';
 import { ConsentToggle } from '@/components/chrome/Consent';
-import { LOGO, srcSet } from '@/lib/media';
 import { SiteSchema } from '@/components/chrome/SiteSchema';
 import { OC_PATHS, RECORD_DOI, UI, ogThumb, type Lang, type OcPage } from '@/lib/one-claim';
 import { TEST_PATH } from '@/lib/agreement-test';
 import { GUIDE_HUB } from '@/lib/guides';
 
 /**
- * The frame of every one-claim page: a wordmark, the page, a share block, a
- * footer. Server-rendered HTML only; the single client island is the cookie
+ * The frame of every one-claim page: the page, a share block, a footer.
+ * Server-rendered HTML only; the single client island is the cookie
  * preferences button the consent banner promises.
+ *
+ * No header of its own: the root layout renders the shared sticky SiteNav
+ * above every page, including this one. The wordmark + language switch this
+ * shell used to render below it was a second header row (and its "IT" link
+ * pointed at /it/ even on /it/); the nav now carries the one language
+ * switch, pointing at the other language's version of the current page.
  */
 export function OneClaimShell({
   lang,
@@ -28,28 +33,11 @@ export function OneClaimShell({
   children: ReactNode;
 }) {
   const t = UI[lang];
-  const other: Lang = lang === 'en' ? 'it' : 'en';
   const url = `https://bjbeyond.it${OC_PATHS[page][lang]}`;
   const enc = encodeURIComponent;
   return (
     <div className={`oc${page === 'home' ? ' oc-home' : ''}`} lang={lang}>
       {schema ? <SiteSchema data={schema} /> : <SiteSchema />}
-      <header className="oc-wrap oc-top">
-        <a className="oc-mark" href={OC_PATHS.home[lang]} aria-label={t.home}>
-          <img
-            className="oc-logo"
-            src="/media/logo-128.webp"
-            srcSet={srcSet(LOGO.src, LOGO.widths)}
-            sizes="48px"
-            width={LOGO.width}
-            height={LOGO.height}
-            alt={LOGO.alt}
-            decoding="async"
-          />
-          <span aria-hidden="true">BJ Beyond</span>
-        </a>
-        <a className="oc-lang" href={OC_PATHS[page][other]} hrefLang={other} lang={other}>{t.langSwitch}</a>
-      </header>
       <main id="main" className="oc-main oc-wrap">
         {children}
         <section className="oc-share" aria-labelledby="oc-share-heading">

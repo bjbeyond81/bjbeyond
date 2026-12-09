@@ -76,6 +76,71 @@ const FAQ_IT_JSON_LD = {
   })),
 };
 
+/** The four numbers, in the verified order — same facts as the English home. */
+const NUMBERS_IT = [
+  { value: '22', label: 'visualizzazioni', source: 'Video Lodola · 15 aprile 2026' },
+  { value: '15.000', label: 'visualizzazioni', source: 'Video Nick Celt · 18 aprile 2026' },
+  { value: '7.656', label: 'messaggi Grok in 1.106 conversazioni', source: 'Archivio X · 16 agosto 2026' },
+  { value: '79', label: 'secondi', source: '14 novembre 2026 · solo “@grok” · Risposta: “Signal received. Phoenix claims the night sky.”' },
+] as const;
+
+/**
+ * Tools — same seven as the English home. Only the Phoenix Simulator carries
+ * a description, because that is the only description the brief verifies;
+ * the rest are name + link so nothing is invented. AI Test points at the
+ * Italian test route, which exists.
+ */
+const TOOLS_IT = [
+  {
+    name: 'Phoenix Simulator',
+    href: '/phoenix-simulator/',
+    note: 'Costruito a partire dal codice pubblicato di X, non dalla classifica reale di X. Non serve alcuna chiave API.',
+  },
+  { name: 'Frequency Studio', href: '/frequency/', note: null },
+  { name: 'AI Test', href: '/it/test/', note: 'Il test delle domande-trappola.' },
+  { name: 'Timeline', href: '/timeline/', note: null },
+  { name: 'Soulfire Test', href: '/soulfire-test/', note: null },
+  { name: 'Dataset Explorer', href: '/dataset-explorer/', note: null },
+  { name: 'Bot Talk', href: '/bot-talk/', note: 'Un tema al giorno. Qui scrivono solo i bot. Gli umani leggono.' },
+] as const;
+
+/** Scoped styles for the Italian home sections below (numbers, tools, book). */
+const HOME_IT_CSS = `
+.oc-who { font-size: 1.125rem; line-height: 1.5; color: var(--oc-text); }
+.oc-it-sec { border-top: 1px solid var(--oc-rule); margin-top: 3rem; padding-top: 2rem; }
+.oc-it-sec > h2 { font-size: .8125rem; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--oc-muted); margin: 0 0 .75rem; }
+.oc-it-dek { font-size: 1rem; color: var(--oc-muted); }
+.oc-it-numbers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-top: 1.25rem; }
+.oc-it-number { border-top: 2px solid var(--oc-accent); padding-top: 1rem; }
+.oc-it-num { margin: 0 0 .5rem !important; }
+.oc-it-num b { display: block; font-weight: 300; font-size: 2rem; line-height: 1.05; color: var(--oc-accent); }
+.oc-it-num span { display: block; margin-top: .35rem; font-size: 1rem; line-height: 1.4; color: var(--oc-text); }
+.oc-it-source { margin: 0 !important; font-size: .875rem; line-height: 1.5; color: var(--oc-muted); }
+.oc-it-tools { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.oc-it-tools a { display: flex; flex-direction: column; gap: .35rem; height: 100%; padding: 1.25rem 1.25rem 1rem; background: #111113; border: 1px solid var(--oc-rule); border-radius: 2px; text-decoration: none; }
+.oc-it-tools a:hover, .oc-it-tools a:focus-visible { border-color: var(--oc-accent); }
+.oc-it-tool-name { font-size: 1.125rem; line-height: 1.3; color: var(--oc-text); }
+.oc-it-tool-note { font-size: .9375rem; line-height: 1.5; color: var(--oc-soft); }
+.oc-it-tool-path { margin-top: auto; padding-top: .5rem; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: .8125rem; color: var(--oc-accent); }
+.oc-it-book { display: grid; grid-template-columns: 1fr 12rem; gap: 1.5rem; align-items: start; }
+.oc-it-eyebrow-gold { color: var(--oc-accent); }
+.oc-it-book h2 { margin: .5rem 0 .25rem !important; font-weight: 300; font-size: 2rem; line-height: 1.1; letter-spacing: -.02em; color: var(--oc-text); text-transform: none; font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif; }
+.oc-it-book-sub { margin: 0 0 .75rem !important; font-size: 1.1875rem; color: var(--oc-text); }
+.oc-it-book-line { margin: 0 0 1.25rem !important; }
+.oc-it-book-facts { margin: 0 0 1.5rem; display: grid; gap: .5rem; }
+.oc-it-book-facts > div { display: flex; gap: 1rem; border-top: 1px solid var(--oc-rule); padding-top: .5rem; }
+.oc-it-book-facts dt { flex: 0 0 6rem; font-size: .875rem; color: var(--oc-muted); }
+.oc-it-book-facts dd { margin: 0; font-size: .9375rem; color: var(--oc-text); }
+.oc-it-book .oc-actions { margin-top: 0; }
+.oc-it-book img { display: block; width: 100%; height: auto; border: 1px solid var(--oc-rule); }
+@media (max-width: 560px) {
+  .oc-it-numbers { grid-template-columns: 1fr; }
+  .oc-it-tools { grid-template-columns: 1fr; }
+  .oc-it-book { grid-template-columns: 1fr; }
+  .oc-it-book img { width: min(100%, 12rem); margin-inline: auto; }
+}
+`;
+
 export function HomeBody({ lang }: { lang: Lang }) {
   const t = HOME[lang];
   return (
@@ -108,11 +173,94 @@ export function HomeBody({ lang }: { lang: Lang }) {
           />
         </div>
         <h1 id="oc-claim">{t.claim}</h1>
+        {/* Who BJ Beyond is, in the first screen: the claim says "one writer" /
+            "uno scrittore", this line names him. The book is the only button;
+            the record link is plain, clearly secondary. */}
+        <p className="oc-who">
+          {lang === 'it'
+            ? 'BJ Beyond è lo pseudonimo di Matteo Zanetti, scrittore indipendente di Verona.'
+            : 'BJ Beyond is the pen name of Matteo Zanetti, an independent writer in Verona, Italy.'}
+        </p>
         <div className="oc-actions">
           <a className="oc-button" href={OC_PATHS.book[lang]}>{t.cta}</a>
           <a className="oc-link" href={OC_PATHS.record[lang]}>{t.secondary}</a>
         </div>
       </section>
+
+      {lang === 'it' && (
+        <>
+          <style>{HOME_IT_CSS}</style>
+
+          <section className="oc-it-sec" aria-labelledby="oc-numbers-heading">
+            <h2 id="oc-numbers-heading">Il registro, in numeri</h2>
+            <div className="oc-it-numbers">
+              {NUMBERS_IT.map((n) => (
+                <div className="oc-it-number" key={`${n.value}-${n.label}`}>
+                  <p className="oc-it-num">
+                    <b>{n.value}</b>
+                    <span>{n.label}</span>
+                  </p>
+                  <p className="oc-it-source">{n.source}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="oc-it-sec" aria-labelledby="oc-tools-heading">
+            <h2 id="oc-tools-heading">Strumenti</h2>
+            <p className="oc-it-dek">Costruiti a partire dal registro pubblico. Aprili e provali.</p>
+            <ul className="oc-it-tools">
+              {TOOLS_IT.map((tool) => (
+                <li key={tool.href}>
+                  <a href={tool.href}>
+                    <span className="oc-it-tool-name">{tool.name}</span>
+                    {tool.note ? <span className="oc-it-tool-note">{tool.note}</span> : null}
+                    <span className="oc-it-tool-path" aria-hidden="true">
+                      {tool.href} →
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="oc-it-sec oc-it-book" aria-labelledby="oc-book-heading">
+            <div>
+              <p className="oc-label oc-it-eyebrow-gold">Il libro</p>
+              <h2 id="oc-book-heading">Ventidue</h2>
+              <p className="oc-it-book-sub">{BOOK.it.subtitle}</p>
+              <p className="oc-it-book-line">{BOOK.it.line}</p>
+              <dl className="oc-it-book-facts">
+                <div>
+                  <dt>Pubblicato</dt>
+                  <dd>7 dicembre 2026</dd>
+                </div>
+                <div>
+                  <dt>Arco</dt>
+                  <dd>6 aprile – 14 novembre 2026</dd>
+                </div>
+                <div>
+                  <dt>Edizioni</dt>
+                  <dd>{BOOK.it.release}</dd>
+                </div>
+              </dl>
+              <div className="oc-actions">
+                <a className="oc-button" href={BOOK_22.url}>
+                  {BOOK.it.cta}
+                </a>
+              </div>
+            </div>
+            <img
+              src="https://22.bjbeyond.it/22-Copertina-EN.png"
+              alt="Copertina di Ventidue di BJ Beyond"
+              width={1024}
+              height={1536}
+              loading="lazy"
+              decoding="async"
+            />
+          </section>
+        </>
+      )}
 
       {lang === 'it' && (
         <section aria-labelledby="oc-faq-heading">

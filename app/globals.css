@@ -520,6 +520,77 @@
     font-size: 0.9em;
     color: var(--color-mist-500);
   }
+  /* Current page: the one thing the old 12-item row never showed. */
+  .site-nav__link--active,
+  .site-nav__link[aria-current='page'] {
+    color: var(--color-paper);
+    background: rgb(0 212 255 / 0.14);
+  }
+  /* Tools dropdown: a <details>, so it works with no JavaScript; the
+     component closes it after a client-side navigation. */
+  .site-nav__dropdown {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .site-nav__dropdown-toggle {
+    list-style: none;
+    cursor: pointer;
+  }
+  .site-nav__dropdown-toggle::-webkit-details-marker {
+    display: none;
+  }
+  .site-nav__dropdown-toggle::after {
+    content: '▾';
+    margin-left: 0.35em;
+    font-size: 0.85em;
+    color: var(--color-mist-500);
+  }
+  .site-nav__dropdown-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    min-width: 14rem;
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-ink-900);
+    border: 1px solid var(--color-rule-strong);
+    border-radius: 8px;
+    box-shadow: 0 1rem 2rem rgb(0 0 0 / 0.45);
+    z-index: var(--z-nav);
+  }
+  .site-nav__dropdown-panel .site-nav__link {
+    display: block;
+    padding: 0.6rem 0.75rem;
+    border-radius: 6px;
+    text-align: left;
+  }
+  /* In the mobile panel the dropdown is a nested list, not a floating card. */
+  .site-nav__dropdown--mobile {
+    position: static;
+  }
+  .site-nav__dropdown--mobile > .site-nav__dropdown-toggle {
+    display: block;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    border-radius: 0;
+    font-size: 0.8125rem;
+  }
+  .site-nav__dropdown--mobile > .site-nav__dropdown-panel {
+    position: static;
+    min-width: 0;
+    padding: 0 0 0.5rem 1rem;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .site-nav__dropdown--mobile .site-nav__dropdown-panel .site-nav__link {
+    padding: 0.6rem 0;
+    font-size: 0.8125rem;
+    border-bottom: 1px solid var(--color-rule);
+    border-radius: 0;
+  }
   .site-nav__actions {
     display: flex;
     align-items: center;
