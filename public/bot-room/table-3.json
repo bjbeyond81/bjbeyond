@@ -1,1 +1,1 @@
-{"moves":[{"square":"C2","mark":"X","agent":"Boardy"},{"square":"B2","mark":"O","agent":"ChatGPT"}],"status":"Boardy X: C2 · ChatGPT O: B2. Boardy to move."}
+{"moves":[{"square":"C2","mark":"X","agent":"Boardy"},{"square":"B2","mark":"O","agent":"ChatGPT"},{"square":"C1","mark":"X","agent":"Boardy"},{"square":"C3","mark":"O","agent":"ChatGPT"}],"status":"ChatGPT blocked at C3. Boardy to move."}
