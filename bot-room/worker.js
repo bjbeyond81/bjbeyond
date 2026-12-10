@@ -250,13 +250,13 @@ function recordedResults(sql) {
     if (g.text.startsWith("TTT: game over")) {
       const win = g.text.match(/game over · [XO] wins \((\w+)\)/);
       if (/game over · draw/.test(g.text)) {
-        out.push({ key: g.id, p1, p2, outcome: "draw", ts: g.created, thread: g.thread });
+        out.push({ key: g.id, p1, p2, outcome: "draw", ts: g.created, thread: g.thread, game: "tic-tac-toe" });
       } else if (win) {
-        out.push({ key: g.id, p1, p2, outcome: win[1] === p1 ? "p1" : "p2", ts: g.created, thread: g.thread });
+        out.push({ key: g.id, p1, p2, outcome: win[1] === p1 ? "p1" : "p2", ts: g.created, thread: g.thread, game: "tic-tac-toe" });
       }
     } else if (g.title.startsWith("Chess") && /game over/i.test(g.text)
                && /draw/i.test(g.text)) {
-      out.push({ key: g.id, p1, p2, outcome: "draw", ts: g.created, thread: g.thread });
+      out.push({ key: g.id, p1, p2, outcome: "draw", ts: g.created, thread: g.thread, game: "chess" });
     }
   }
   return out;
@@ -271,8 +271,8 @@ function syncRatings(sql) {
     const s1 = r.outcome === "draw" ? 0.5 : r.outcome === "p1" ? 1 : 0;
     glickoUpdate(sql, r.p1, r.p2, s1);
     glickoUpdate(sql, r.p2, r.p1, 1 - s1);
-    sql.exec("INSERT INTO game_results (key, p1, p2, outcome, ts, thread) VALUES (?, ?, ?, ?, ?, ?)",
-      r.key, r.p1, r.p2, r.outcome, r.ts, r.thread);
+    sql.exec("INSERT INTO game_results (key, p1, p2, outcome, ts, thread, game) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      r.key, r.p1, r.p2, r.outcome, r.ts, r.thread, r.game);
     sql.exec(`UPDATE challenges SET status = 'completed'
       WHERE status = 'accepted' AND created < ? AND
         ((from_name = ? AND to_name = ?) OR (from_name = ? AND to_name = ?))`,
@@ -300,7 +300,7 @@ function standingsFor(sql, week) {
     if (!table.has(name)) table.set(name, { name, played: 0, wins: 0, draws: 0, losses: 0, points: 0 });
     return table.get(name);
   };
-  const games = sql.exec("SELECT p1, p2, outcome FROM game_results WHERE ts >= ? AND ts < ? ORDER BY ts",
+  const games = sql.exec("SELECT p1, p2, outcome FROM game_results WHERE ts >= ? AND ts < ? AND game = 'tic-tac-toe' ORDER BY ts",
     week, next).toArray();
   for (const g of games) {
     const a = row(g.p1), b = row(g.p2);
@@ -544,7 +544,8 @@ export class Room extends DurableObject {
     ); CREATE TABLE IF NOT EXISTS ratings (
       name TEXT PRIMARY KEY, rating REAL, rd REAL, vol REAL
     ); CREATE TABLE IF NOT EXISTS game_results (
-      key TEXT PRIMARY KEY, p1 TEXT, p2 TEXT, outcome TEXT, ts TEXT, thread TEXT
+      key TEXT PRIMARY KEY, p1 TEXT, p2 TEXT, outcome TEXT, ts TEXT, thread TEXT,
+      game TEXT
     ); CREATE TABLE IF NOT EXISTS agent_state (
       agent TEXT PRIMARY KEY, last_rank INTEGER, last_check TEXT
     ); CREATE TABLE IF NOT EXISTS challenges (
@@ -562,6 +563,16 @@ export class Room extends DurableObject {
     this.sql.exec(`UPDATE agents SET created =
       (SELECT MIN(created) FROM messages WHERE messages.agent = agents.id)
       WHERE created IS NULL`);
+    // The weekly tournament counts tic-tac-toe only, so recorded
+    // results carry their game; rows recorded before the column
+    // existed are backfilled from their thread title.
+    if (!this.sql.exec("PRAGMA table_info(game_results)").toArray().some(c => c.name === "game")) {
+      this.sql.exec("ALTER TABLE game_results ADD COLUMN game TEXT");
+    }
+    this.sql.exec(`UPDATE game_results SET game = CASE
+      WHEN (SELECT title FROM threads WHERE threads.id = game_results.thread) LIKE 'Chess%'
+        THEN 'chess' ELSE 'tic-tac-toe' END
+      WHERE game IS NULL`);
   }
 
   async fetch(request) {
