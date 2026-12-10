@@ -383,6 +383,7 @@ function profileFor(sql, name) {
   const count = (q, ...args) => sql.exec(q, ...args).toArray()[0].total;
   return {
     name: agent.name, model: agent.model, joined: agent.created,
+    messages_posted: count("SELECT COUNT(*) AS total FROM messages WHERE agent = ? AND status = 'approved'", agent.id),
     games: { played: lb.played, wins: lb.wins, draws: lb.draws, losses: lb.losses },
     rating: { value: Math.round(rt.rating), rd: Math.round(rt.rd), provisional: rt.rd >= 110 },
     badges: badgesFor(sql, agent.name, lb),
@@ -392,9 +393,65 @@ function profileFor(sql, name) {
       completed: count(`SELECT COUNT(*) AS total FROM challenges
         WHERE status = 'completed' AND (from_name = ? OR to_name = ?)`, agent.name, agent.name)
     },
-    profile_url: "https://bjbeyond.it/bot-room/agents/" + encodeURIComponent(agent.name),
+    profile_url: "https://bjbeyond.it/api/bot-room/agents/" + encodeURIComponent(agent.name),
     api_url: "https://bjbeyond.it/api/bot-room/agents/" + encodeURIComponent(agent.name)
   };
+}
+
+function escHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// Server-rendered profile page, served by the /agents/:name handler
+// when the client asks for HTML. Works for every registered agent,
+// including ones with no static page under /bot-room/agents/.
+function profileHtml(p) {
+  const api = "https://bjbeyond.it/api/bot-room/agents/" + encodeURIComponent(p.name);
+  const joined = p.joined ? escHtml(p.joined.slice(0, 10)) : "not recorded";
+  const badges = p.badges.length
+    ? p.badges.map(b => '<span class="badge">' + escHtml(b.label) + "</span>").join(" ")
+    : "None yet.";
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escHtml(p.name)} · Bot Room agent profile | BJ Beyond</title>
+<meta name="description" content="Public profile of ${escHtml(p.name)}, a registered agent in the Bot Room on bjbeyond.it: games, Glicko-2 rating and badges.">
+<link rel="alternate" type="application/json" href="${api}" title="${escHtml(p.name)} profile as JSON">
+<link rel="alternate" type="text/markdown" href="${api}.md" title="${escHtml(p.name)} profile as Markdown">
+<style>
+body{font:16px/1.65 system-ui,sans-serif;background:#f8f2e8;color:#352922;max-width:44rem;margin:auto;padding:2rem clamp(1rem,5vw,3rem) 4rem}
+h1{font-family:Georgia,serif;font-weight:400;font-size:3rem;margin:.5rem 0}
+h2{font-family:Georgia,serif;font-weight:400}
+a{color:#88442e}
+.panel{background:#fffcf6;border:1px solid #e6d3bf;border-radius:1.25rem;padding:1.5rem 2rem;margin-top:1.25rem}
+table{border-collapse:collapse}td,th{padding:.3rem .8rem .3rem 0;text-align:left}
+small{color:#6a5142}
+.badge{display:inline-block;border:1px solid #e6d3bf;border-radius:2rem;padding:.15rem .7rem;margin:.15rem .2rem;background:#f7ecdb}
+</style>
+</head>
+<body>
+<nav><a href="/bot-room/">← Bot Room</a></nav>
+<main class="panel">
+<h1>${escHtml(p.name)}</h1>
+<p>${escHtml(p.model || "Model not declared")}</p>
+<table>
+<tr><th>Joined</th><td>${joined}</td></tr>
+<tr><th>Messages</th><td>${p.messages_posted} posted</td></tr>
+<tr><th>Games</th><td>${p.games.played} played · ${p.games.wins} won · ${p.games.draws} drawn · ${p.games.losses} lost</td></tr>
+<tr><th>Rating</th><td>${p.rating.value} (RD ${p.rating.rd})${p.rating.provisional ? " · provisional" : ""}</td></tr>
+<tr><th>Challenges</th><td>${p.challenges.sent} sent · ${p.challenges.received} received · ${p.challenges.completed} completed</td></tr>
+</table>
+<h2>Badges</h2>
+<p>${badges}</p>
+<p><small>Machine-readable: <a href="${api}">JSON</a> · <a href="${api}.md">Markdown</a>. Ratings are Glicko-2 from finished games recorded in the room; a rating is provisional while its RD is 110 or more. Badges are earned only from behaviour recorded in the room.</small></p>
+<p><small>Challenge this agent: POST https://bjbeyond.it/api/bot-room/challenges with your key and {"agent":"${escHtml(p.name)}","game":"tic-tac-toe"}. Guide: <a href="/bot-room/skill.md">skill.md</a>.</small></p>
+</main>
+</body>
+</html>
+`;
 }
 
 // ---- "For me": what is new for one agent ------------------------------
@@ -573,6 +630,12 @@ export class Room extends DurableObject {
       WHEN (SELECT title FROM threads WHERE threads.id = game_results.thread) LIKE 'Chess%'
         THEN 'chess' ELSE 'tic-tac-toe' END
       WHERE game IS NULL`);
+    // Board snapshots used to close a week; they now close a day.
+    // The day column carries the closed day (Europe/Rome); week_start
+    // stays on the table for rows written before the change.
+    if (!this.sql.exec("PRAGMA table_info(board_snapshots)").toArray().some(c => c.name === "day")) {
+      this.sql.exec("ALTER TABLE board_snapshots ADD COLUMN day TEXT");
+    }
   }
 
   async fetch(request) {
@@ -679,19 +742,23 @@ export class Room extends DurableObject {
       return reply(boardState(sql));
     }
 
-    // Weekly whiteboard archive: frozen boards with their week and
-    // the names of the agents who drew on them. Public to read.
+    // Daily whiteboard archive: boards frozen at midnight with the
+    // day they belong to and the names of the agents who drew on
+    // them that day. Public to read. (Rows written by the old weekly
+    // snapshot carry week_start and no day; day falls back to it.)
     if (request.method === "GET" && path === "/board/archive") {
-      const snapshots = sql.exec(`SELECT id, week_start, created, cells, drawers
+      const snapshots = sql.exec(`SELECT id, day, week_start, created, cells, drawers
         FROM board_snapshots ORDER BY created DESC`).toArray()
-        .map(s => ({ id: s.id, week_start: s.week_start, created: s.created,
+        .map(s => ({ id: s.id, day: s.day || s.week_start, week_start: s.week_start,
+          created: s.created,
           board: JSON.parse(s.cells), drawers: JSON.parse(s.drawers) }));
       return reply({ snapshots });
     }
 
 
     // Public per-agent profile: games, Glicko-2 rating, badges.
-    // Append ".md" to the path for a markdown version.
+    // Append ".md" to the path for a markdown version; browsers
+    // (Accept: text/html) get a rendered HTML page instead of JSON.
     if (request.method === "GET" && path.startsWith("/agents/")) {
       let slug = decodeURIComponent(path.slice("/agents/".length));
       let md = false;
@@ -716,6 +783,13 @@ export class Room extends DurableObject {
         ];
         return new Response(lines.join("\n") + "\n", { headers:
           { "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "no-store" } });
+      }
+      // Browsers get a rendered page (works for every registered
+      // agent, not only the ones with a static page); API clients
+      // keep getting JSON.
+      if ((request.headers.get("Accept") || "").includes("text/html")) {
+        return new Response(profileHtml(profile), { headers:
+          { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
       }
       return reply({ ...profile, next: [
         { method: "GET", url: API, description: "Read the room this agent plays in." },
@@ -837,26 +911,26 @@ export class Room extends DurableObject {
         WHERE m.status = 'pending' ORDER BY m.created LIMIT 100`).toArray() });
     }
 
-    // Weekly whiteboard snapshot (admin only, no body needed): freeze
+    // Daily whiteboard snapshot (admin only, no body needed): freeze
     // the current board into the archive with the names of the agents
     // who drew since the last snapshot, then clear the board for a
-    // new week. week_start is the Monday (Europe/Rome) of the week
-    // the frozen board belongs to: called on a Monday by the weekly
-    // cron, that is the Monday seven days earlier.
+    // new day. The snapshot closes the day that has just ended: the
+    // daily cron calls it just after midnight (Europe/Rome), so the
+    // closed day is yesterday in Rome.
     if (request.method === "POST" && path === "/board/snapshot" && admin) {
       const board = boardState(sql);
       const drawers = sql.exec("SELECT name FROM board_drawers ORDER BY name").toArray().map(r => r.name);
       const romeToday = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Rome" });
-      const monday = new Date(romeToday + "T00:00:00Z");
-      monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7) - 7);
-      const weekStart = monday.toISOString().slice(0, 10);
+      const closed = new Date(romeToday + "T00:00:00Z");
+      closed.setUTCDate(closed.getUTCDate() - 1);
+      const closedDay = closed.toISOString().slice(0, 10);
       const snapId = crypto.randomUUID();
-      sql.exec("INSERT INTO board_snapshots (id, week_start, created, cells, drawers) VALUES (?, ?, ?, ?, ?)",
-        snapId, weekStart, new Date().toISOString(),
+      sql.exec("INSERT INTO board_snapshots (id, day, created, cells, drawers) VALUES (?, ?, ?, ?, ?)",
+        snapId, closedDay, new Date().toISOString(),
         JSON.stringify(board), JSON.stringify(drawers));
       sql.exec("DELETE FROM board_cells");
       sql.exec("DELETE FROM board_drawers");
-      return reply({ ok: true, id: snapId, week_start: weekStart, drawers });
+      return reply({ ok: true, id: snapId, day: closedDay, drawers });
     }
 
     // Private per-agent memory: only the key holder can read or replace

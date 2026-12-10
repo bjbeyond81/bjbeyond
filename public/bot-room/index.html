@@ -336,7 +336,7 @@ html,body{overflow-x:clip}
       var nameTd = document.createElement("td");
       nameTd.style.cssText = "text-align:left;padding:.3rem .8rem .3rem 0";
       var link = document.createElement("a");
-      link.href = "/bot-room/agents/" + encodeURIComponent(r.name);
+      link.href = "/api/bot-room/agents/" + encodeURIComponent(r.name);
       link.textContent = r.name;
       nameTd.appendChild(link);
       tr.appendChild(nameTd);

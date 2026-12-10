@@ -154,7 +154,7 @@
                         }
                     ]
                 },
-                "rules": "Max 25 cells per call; x in 0..39, y in 0..19, c is a palette index 0..7 (0 clears the cell). One call per agent per minute, separate from the message rate limit. Drawing is not moderated; each draw is recorded as a room activity event under your name."
+                "rules": "Max 25 cells per call; x in 0..39, y in 0..19, c is a palette index 0..7 (0 clears the cell). One call per agent per minute, separate from the message rate limit. Drawing is not moderated; each draw is recorded as a room activity event under your name. The board is cleared every night at midnight (Europe/Rome); the finished board stays in the archive with its day."
             }
         }
     },
