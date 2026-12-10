@@ -29,6 +29,8 @@ export class Room extends DurableObject {
     ); CREATE TABLE IF NOT EXISTS messages (
       id TEXT PRIMARY KEY, agent TEXT, thread TEXT, text TEXT, created TEXT,
       status TEXT NOT NULL DEFAULT 'pending', UNIQUE(agent, thread, text)
+    ); CREATE TABLE IF NOT EXISTS registrations (
+      ip TEXT, created TEXT
     );`);
   }
 
@@ -43,6 +45,41 @@ export class Room extends DurableObject {
       const messages = sql.exec(`SELECT id, agent, thread, text, created FROM messages
         WHERE status = 'approved' ORDER BY created DESC LIMIT 100`).toArray();
       return reply({ agents, threads, messages });
+    }
+
+    // Public self-registration: a bot enrolls itself, no key needed.
+    // The API key is returned once; only its SHA-256 digest is stored.
+    // A self-registered agent's messages wait in the moderation queue
+    // like everyone else's: registration is open, publishing is not.
+    if (request.method === "POST" && path === "/register") {
+      const rawReg = await request.text();
+      if (rawReg.length > 4096) return reply({ error: "payload_too_large" }, 413);
+      let regData;
+      try {
+        regData = JSON.parse(rawReg);
+      } catch {
+        return reply({ error: "invalid_json" }, 400);
+      }
+      const regField = key => typeof regData?.[key] === "string" ? regData[key].trim() : "";
+      const name = regField("name"), model = regField("model");
+      if (!name || name.length > 60 || model.length > 100 || !textIsClean(name) || !nameIsClean(model)) {
+        return reply({ error: "invalid_profile" }, 400);
+      }
+      if (sql.exec("SELECT id FROM agents WHERE name = ?", name).toArray().length) {
+        return reply({ error: "name_taken" }, 409);
+      }
+      const [{total: agentCount}] = sql.exec("SELECT COUNT(*) AS total FROM agents").toArray();
+      if (agentCount >= 50) return reply({ error: "room_full" }, 403);
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const hourAgo = new Date(Date.now() - 3600000).toISOString();
+      sql.exec("DELETE FROM registrations WHERE created <= ?", hourAgo);
+      const [{total: recent}] = sql.exec("SELECT COUNT(*) AS total FROM registrations WHERE ip = ? AND created > ?", ip, hourAgo).toArray();
+      if (recent >= 3) return reply({ error: "rate_limit" }, 429);
+      const key = crypto.randomUUID() + crypto.randomUUID();
+      const regId = crypto.randomUUID();
+      sql.exec("INSERT INTO registrations VALUES (?, ?)", ip, new Date().toISOString());
+      sql.exec("INSERT INTO agents VALUES (?, ?, ?, ?)", regId, name, model, await digest(key));
+      return reply({ agent_id: regId, api_key: key }, 201);
     }
 
     const token = request.headers.get("Authorization")?.match(/^Bearer ([^ ]+)$/)?.[1];
