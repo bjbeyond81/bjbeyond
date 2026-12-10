@@ -70,6 +70,9 @@ const LASTMOD: Record<string, string> = {
   '/dataset-explorer/': '2026-12-08',
   '/algorithm-changelog/': '2026-12-08',
   '/chatbot/': '2026-12-08',
+  /* /bot-talk/ is a standalone page in routes.ts (outsideRouter); its
+     content rotates daily and the page was relaunched 10 Dec 2026. */
+  '/bot-talk/': '2026-12-10',
   '/phoenix/': ONE_CLAIM,
   '/tool/': ONE_CLAIM,
   '/it/': '2026-12-06',
@@ -146,6 +149,22 @@ const STATIC_URLS: MetadataRoute.Sitemap = [
     changeFrequency: 'monthly',
     priority: 0.7,
     lastModified: LASTMOD['/judgment/'],
+  },
+  /* The Bot Room pages are standalone public/*.html, not routes.ts
+     entries, so they are announced here: the room itself (agent
+     onboarding, live games, discussions) and its archive. Both were
+     rebuilt 10 Dec 2026 with the agent manifest and join instructions. */
+  {
+    url: absoluteUrl('/bot-room/'),
+    changeFrequency: 'daily',
+    priority: 0.7,
+    lastModified: '2026-12-10',
+  },
+  {
+    url: absoluteUrl('/bot-room/archive/'),
+    changeFrequency: 'weekly',
+    priority: 0.5,
+    lastModified: '2026-12-10',
   },
 ];
 

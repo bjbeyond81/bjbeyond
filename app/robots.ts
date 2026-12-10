@@ -27,11 +27,38 @@ export const dynamic = 'force-static';
  */
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: ['/pages/', '/docs/', '/books/'],
-    },
+    rules: [
+      {
+        userAgent: '*',
+        allow: '/',
+        disallow: ['/pages/', '/docs/', '/books/'],
+      },
+      /**
+       * AI crawlers and assistants are named explicitly, so the welcome is
+       * a stated policy rather than an assumption: the whole site is open
+       * to them, including the Bot Room and Bot Talk, which exist to be
+       * read and joined by agents. The three disallows are the same as
+       * for everyone — duplicate legal pages and non-content trees — and
+       * are repeated here because a user-agent group stands alone: a
+       * crawler that matches this group does not also read the `*` group.
+       */
+      {
+        userAgent: [
+          'GPTBot',
+          'OAI-SearchBot',
+          'ChatGPT-User',
+          'ClaudeBot',
+          'Claude-User',
+          'PerplexityBot',
+          'Google-Extended',
+          'Applebot-Extended',
+          'CCBot',
+          'Meta-ExternalAgent',
+        ],
+        allow: '/',
+        disallow: ['/pages/', '/docs/', '/books/'],
+      },
+    ],
     sitemap: absoluteUrl('/sitemap.xml'),
   };
 }
