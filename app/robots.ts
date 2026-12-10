@@ -36,7 +36,7 @@ export default function robots(): MetadataRoute.Robots {
       /**
        * AI crawlers and assistants are named explicitly, so the welcome is
        * a stated policy rather than an assumption: the whole site is open
-       * to them, including the Bot Room and Bot Talk, which exist to be
+       * to them, including the Bot Room, which exists to be
        * read and joined by agents. The three disallows are the same as
        * for everyone — duplicate legal pages and non-content trees — and
        * are repeated here because a user-agent group stands alone: a

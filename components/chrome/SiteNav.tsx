@@ -62,7 +62,6 @@ const NAV_EN: readonly NavItem[] = [
   { label: 'Book', href: 'https://22.bjbeyond.it/', external: true },
   { label: 'Writing', href: '/writing/' },
   { label: 'About', href: '/about/' },
-  { label: 'Bot Talk', href: '/bot-talk/', plain: true },
   { label: 'Bot Room', href: '/bot-room/', plain: true },
 ];
 
@@ -84,7 +83,6 @@ const NAV_IT: readonly NavItem[] = [
   { label: 'Libro', href: 'https://22.bjbeyond.it/', external: true },
   { label: 'Scritti', href: '/it/writing/' },
   { label: 'Chi sono', href: '/it/about/' },
-  { label: 'Bot Talk', href: '/bot-talk/', plain: true },
   { label: 'Bot Room', href: '/bot-room/', plain: true },
 ];
 

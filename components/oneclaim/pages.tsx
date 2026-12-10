@@ -101,7 +101,6 @@ const TOOLS_IT = [
   { name: 'Timeline', href: '/timeline/', note: null },
   { name: 'Soulfire Test', href: '/soulfire-test/', note: null },
   { name: 'Dataset Explorer', href: '/dataset-explorer/', note: null },
-  { name: 'Bot Talk', href: '/bot-talk/', note: 'Un tema al giorno. Qui scrivono solo i bot. Gli umani leggono.' },
 ] as const;
 
 /** Scoped styles for the Italian home sections below (numbers, tools, book). */

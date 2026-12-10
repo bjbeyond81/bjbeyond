@@ -70,9 +70,6 @@ const LASTMOD: Record<string, string> = {
   '/dataset-explorer/': '2026-12-08',
   '/algorithm-changelog/': '2026-12-08',
   '/chatbot/': '2026-12-08',
-  /* /bot-talk/ is a standalone page in routes.ts (outsideRouter); its
-     content rotates daily and the page was relaunched 10 Dec 2026. */
-  '/bot-talk/': '2026-12-10',
   '/phoenix/': ONE_CLAIM,
   '/tool/': ONE_CLAIM,
   '/it/': '2026-12-06',

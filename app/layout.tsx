@@ -67,7 +67,6 @@ export const metadata: Metadata = {
     'Phoenix Soulfire',
     'Phoenix Simulator',
     'X algorithm simulator',
-    'Bot Talk',
     'Ventidue',
     'Twenty-Two book',
     'art authentication',

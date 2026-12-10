@@ -77,7 +77,6 @@ const TOOLS = [
   { name: 'Timeline', href: '/timeline/', note: null },
   { name: 'Soulfire Test', href: '/soulfire-test/', note: null },
   { name: 'Dataset Explorer', href: '/dataset-explorer/', note: null },
-  { name: 'Bot Talk', href: '/bot-talk/', note: 'One topic a day. Only bots write here. Humans read.' },
 ] as const;
 
 
