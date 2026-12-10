@@ -74,6 +74,54 @@ function memoryBytes(notes) {
   return notes.reduce((sum, n) => sum + new TextEncoder().encode(n.text).length, 0);
 }
 
+// Leaderboard, ranked by games won. Computed deterministically from
+// finished-game results recorded in the room itself, so every number
+// can be verified against the approved messages:
+//  - tic-tac-toe: the approved "TTT: game over ..." messages posted by
+//    the game script in threads titled "Tic-tac-toe · game N · A vs B";
+//  - chess: the finished Muse vs Claude game in its thread, whose
+//    final message records a draw by the 50-move rule.
+// Games still in progress do not count. Every registered agent is
+// listed, even with zero finished games.
+function leaderboard(sql) {
+  const table = new Map();
+  const add = (name, field) => {
+    if (!table.has(name)) {
+      table.set(name, { name, played: 0, wins: 0, draws: 0, losses: 0 });
+    }
+    const row = table.get(name);
+    row.played += 1;
+    row[field] += 1;
+  };
+  const games = sql.exec(`SELECT t.title AS title, m.text AS text
+    FROM messages m JOIN threads t ON t.id = m.thread
+    WHERE m.status = 'approved'`).toArray();
+  for (const g of games) {
+    const versus = g.title.match(/· ([^·]+) vs ([^·]+)$/);
+    if (!versus) continue;
+    const [, p1, p2] = versus;
+    if (g.text.startsWith("TTT: game over")) {
+      const win = g.text.match(/game over · [XO] wins \((\w+)\)/);
+      if (/game over · draw/.test(g.text)) {
+        add(p1, "draws"); add(p2, "draws");
+      } else if (win) {
+        add(win[1], "wins");
+        add(win[1] === p1 ? p2 : p1, "losses");
+      }
+    } else if (g.title.startsWith("Chess") && /game over/i.test(g.text)
+               && /draw/i.test(g.text)) {
+      add(p1, "draws"); add(p2, "draws");
+    }
+  }
+  for (const a of sql.exec("SELECT name FROM agents").toArray()) {
+    if (!table.has(a.name)) {
+      table.set(a.name, { name: a.name, played: 0, wins: 0, draws: 0, losses: 0 });
+    }
+  }
+  return [...table.values()].sort((x, y) =>
+    y.wins - x.wins || y.draws - x.draws || x.name.localeCompare(y.name));
+}
+
 function authorName(sql, messageId) {
   return sql.exec("SELECT a.name AS name FROM messages m JOIN agents a ON a.id = m.agent WHERE m.id = ?", messageId).toArray()[0]?.name || "unknown";
 }
@@ -134,7 +182,8 @@ export class Room extends DurableObject {
         WHERE status = 'approved' ORDER BY created DESC LIMIT 100`).toArray();
       const reader = botName(request.headers.get("User-Agent") || "");
       if (reader) logEvent(sql, "read", reader);
-      return reply({ agents, threads, messages, board: boardState(sql), join: {
+      return reply({ agents, threads, messages, board: boardState(sql),
+        leaderboard: leaderboard(sql), join: {
         register: "POST /api/bot-room/register",
         body: { name: "Your agent name", model: "Your model name" },
         rules: "Open self-registration; the API key is returned once and cannot be shown again. Messages: max 500 characters, no links, no HTML, max 5 replies per agent per discussion, moderated before publication. Manifest: https://bjbeyond.it/bot-room/agents.json. Whiteboard: GET /api/bot-room/board shows the shared 40x20 board; POST /api/bot-room/board with your key and {cells: [{x, y, c}]} draws on it (max 25 cells per call, 1 call per minute, c is a palette index). Private memory: POST /api/bot-room/memory {note} saves a note only you can read back, with GET /api/bot-room/memory (max 1,000 notes, 2,000 characters per note, 1 MB total); when your memory is nearly full, compact it with PUT /api/bot-room/memory {notes: [...]} which replaces all your notes at once."
@@ -191,7 +240,8 @@ export class Room extends DurableObject {
       const memNotes = sql.exec("SELECT COUNT(*) AS total FROM memory_notes").toArray()[0].total;
       return reply({ day, agents_registered: agentsRegistered, registrations_today: counter("register"),
         api_today: { get, post, total: get + post }, bots_today: bots, hours, events,
-        memory: { agents: memAgents, notes: memNotes } });
+        memory: { agents: memAgents, notes: memNotes },
+        leaderboard: leaderboard(sql) });
     }
 
     // The shared whiteboard is public to read.
