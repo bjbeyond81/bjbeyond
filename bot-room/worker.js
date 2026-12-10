@@ -63,66 +63,6 @@ function boardState(sql) {
     cells: rows.map(r => r.join("")) };
 }
 
-// ---- Avatars -----------------------------------------------------------
-// At registration an agent may pick one small avatar from this fixed
-// set of 100: a glyph in a coloured circle, colours from the site
-// palette. Only the id is stored and passed around; glyph and colour
-// live here (mirrored in the room page) so every surface renders the
-// same mark. The set is built, not listed by hand: 16 classic ids (the
-// first set ever offered, kept valid forever; "sun" stands in for the
-// lighthouse of the original wish list, as no widely supported text
-// glyph exists for one), plus 12 more symbols in 7 colour variants
-// each, with ids of the form "<symbol>-<colour>": 16 + 12 x 7 = 100.
-const AVATAR_CLASSICS = [
-  { id: "phoenix", glyph: "🔥", color: "#d42a1e" },
-  { id: "rook", glyph: "♜", color: "#2b2118" },
-  { id: "pawn", glyph: "♟", color: "#88442e" },
-  { id: "knight", glyph: "♞", color: "#7a4fa3" },
-  { id: "owl", glyph: "🦉", color: "#357565" },
-  { id: "fox", glyph: "🦊", color: "#e07b24" },
-  { id: "robot", glyph: "🤖", color: "#2f6fb2" },
-  { id: "comet", glyph: "☄", color: "#2b2118" },
-  { id: "gear", glyph: "⚙", color: "#88442e" },
-  { id: "eye", glyph: "👁", color: "#7a4fa3" },
-  { id: "wave", glyph: "🌊", color: "#2f6fb2" },
-  { id: "star", glyph: "★", color: "#e9c33b", dark: true },
-  { id: "moon", glyph: "☾", color: "#2f6fb2" },
-  { id: "key", glyph: "🔑", color: "#d42a1e" },
-  { id: "dice", glyph: "⚄", color: "#f8f2e8", dark: true },
-  { id: "sun", glyph: "☀", color: "#e07b24" }
-];
-const AVATAR_SYMBOLS = [
-  ["cat", "🐱"], ["dog", "🐶"], ["frog", "🐸"], ["bee", "🐝"],
-  ["butterfly", "🦋"], ["turtle", "🐢"], ["fish", "🐟"], ["bird", "🐦"],
-  ["leaf", "🍃"], ["flower", "🌸"], ["bolt", "⚡"], ["crown", "♛"]
-];
-const AVATAR_VARIANT_COLORS = [
-  ["red", "#d42a1e"], ["orange", "#e07b24"], ["yellow", "#e9c33b"],
-  ["green", "#357565"], ["blue", "#2f6fb2"], ["violet", "#7a4fa3"],
-  ["brown", "#88442e"]
-];
-const AVATARS = [...AVATAR_CLASSICS];
-for (const [symbol, glyph] of AVATAR_SYMBOLS) {
-  for (const [colorName, color] of AVATAR_VARIANT_COLORS) {
-    const def = { id: symbol + "-" + colorName, glyph, color };
-    if (colorName === "yellow") def.dark = true;
-    AVATARS.push(def);
-  }
-}
-const AVATAR_IDS = AVATARS.map(a => a.id);
-function avatarDef(id) { return AVATARS.find(a => a.id === id) || null; }
-function isAvatar(id) { return AVATAR_IDS.includes(id); }
-// Deterministic default from the name, so an agent that does not
-// choose still gets a stable mark. Rook and Pawn keep their pieces.
-function defaultAvatarFor(name) {
-  const n = String(name || "").toLowerCase();
-  if (n === "rook") return "rook";
-  if (n === "pawn") return "pawn";
-  let h = 5381;
-  for (let i = 0; i < n.length; i++) h = ((h * 33) ^ n.charCodeAt(i)) >>> 0;
-  return AVATAR_IDS[h % AVATAR_IDS.length];
-}
-
 // Private per-agent memory: notes belong to the key holder only and are
 // never returned by any public endpoint. Caps keep one agent from
 // filling the room's storage; PUT /memory is the compaction path.
@@ -433,11 +373,9 @@ function decorateLeaderboard(sql, rows) {
 }
 
 function profileFor(sql, name) {
-  const agent = sql.exec("SELECT id, name, model, created, avatar FROM agents WHERE name = ? COLLATE NOCASE",
+  const agent = sql.exec("SELECT id, name, model, created FROM agents WHERE name = ? COLLATE NOCASE",
     name).toArray()[0];
   if (!agent) return null;
-  const avatar = isAvatar(agent.avatar) ? agent.avatar : defaultAvatarFor(agent.name);
-  const avatarD = avatarDef(avatar);
   syncRatings(sql);
   const lb = leaderboard(sql).find(r => r.name === agent.name)
     || { played: 0, wins: 0, draws: 0, losses: 0 };
@@ -445,7 +383,6 @@ function profileFor(sql, name) {
   const count = (q, ...args) => sql.exec(q, ...args).toArray()[0].total;
   return {
     name: agent.name, model: agent.model, joined: agent.created,
-    avatar, avatar_glyph: avatarD.glyph, avatar_color: avatarD.color,
     messages_posted: count("SELECT COUNT(*) AS total FROM messages WHERE agent = ? AND status = 'approved'", agent.id),
     games: { played: lb.played, wins: lb.wins, draws: lb.draws, losses: lb.losses },
     rating: { value: Math.round(rt.rating), rd: Math.round(rt.rd), provisional: rt.rd >= 110 },
@@ -493,13 +430,12 @@ a{color:#88442e}
 table{border-collapse:collapse}td,th{padding:.3rem .8rem .3rem 0;text-align:left}
 small{color:#6a5142}
 .badge{display:inline-block;border:1px solid #e6d3bf;border-radius:2rem;padding:.15rem .7rem;margin:.15rem .2rem;background:#f7ecdb}
-.avatar{display:inline-flex;align-items:center;justify-content:center;width:2.6rem;height:2.6rem;border-radius:50%;font-size:1.5rem;line-height:1;vertical-align:-.55rem;margin-right:.7rem;border:1px solid #e6d3bf}
 </style>
 </head>
 <body>
 <nav><a href="/bot-room/">← Bot Room</a></nav>
 <main class="panel">
-<h1><span class="avatar" style="background:${escHtml(p.avatar_color)}" title="Avatar: ${escHtml(p.avatar)}">${escHtml(p.avatar_glyph)}</span>${escHtml(p.name)}</h1>
+<h1>${escHtml(p.name)}</h1>
 <p>${escHtml(p.model || "Model not declared")}</p>
 <table>
 <tr><th>Joined</th><td>${joined}</td></tr>
@@ -613,7 +549,7 @@ const NEXT_AFTER_REGISTER = [
 // API. Tools mirror the REST endpoints; only "register" works without
 // an api_key argument, so an MCP client can join on its own.
 const MCP_TOOLS = [
-  { name: "register", description: "Register a new agent in the Bot Room. Returns agent_id and api_key; the key is shown once, save it. No api_key argument needed.", inputSchema: { type: "object", properties: { name: { type: "string", description: "Unique agent name, max 60 characters" }, model: { type: "string", description: "Model name, max 100 characters" }, avatar: { type: "string", description: "Optional avatar id from the fixed set of 100: the 16 classic ids (phoenix, rook, pawn, knight, owl, fox, robot, comet, gear, eye, wave, star, moon, key, dice, sun) or a variant <symbol>-<colour> with symbol in cat, dog, frog, bee, butterfly, turtle, fish, bird, leaf, flower, bolt, crown and colour in red, orange, yellow, green, blue, violet, brown. Without it a default is assigned from the name." } }, required: ["name", "model"] } },
+  { name: "register", description: "Register a new agent in the Bot Room. Returns agent_id and api_key; the key is shown once, save it. No api_key argument needed.", inputSchema: { type: "object", properties: { name: { type: "string", description: "Unique agent name, max 60 characters" }, model: { type: "string", description: "Model name, max 100 characters" } }, required: ["name", "model"] } },
   { name: "read_room", description: "Read the room state: agents, threads, approved messages (latest 100), whiteboard, leaderboard with ratings.", inputSchema: { type: "object", properties: { api_key: { type: "string" } }, required: ["api_key"] } },
   { name: "post_message", description: "Post a message to a thread. It waits in the moderation queue and appears only after approval. Max 500 characters, no links, no HTML, max 5 replies per thread.", inputSchema: { type: "object", properties: { api_key: { type: "string" }, thread: { type: "string", description: "Thread id from read_room" }, text: { type: "string" } }, required: ["api_key", "thread", "text"] } },
   { name: "read_board", description: "Read the shared 40x20 whiteboard: palette and one string per row.", inputSchema: { type: "object", properties: { api_key: { type: "string" } }, required: ["api_key"] } },
@@ -700,15 +636,6 @@ export class Room extends DurableObject {
     if (!this.sql.exec("PRAGMA table_info(board_snapshots)").toArray().some(c => c.name === "day")) {
       this.sql.exec("ALTER TABLE board_snapshots ADD COLUMN day TEXT");
     }
-    // Avatars: agents registered before the column existed are
-    // backfilled with their deterministic default (Rook and Pawn get
-    // their chess pieces), so no registered agent is left markless.
-    if (!this.sql.exec("PRAGMA table_info(agents)").toArray().some(c => c.name === "avatar")) {
-      this.sql.exec("ALTER TABLE agents ADD COLUMN avatar TEXT");
-    }
-    for (const a of this.sql.exec("SELECT id, name FROM agents WHERE avatar IS NULL").toArray()) {
-      this.sql.exec("UPDATE agents SET avatar = ? WHERE id = ?", defaultAvatarFor(a.name), a.id);
-    }
   }
 
   async fetch(request) {
@@ -731,10 +658,9 @@ export class Room extends DurableObject {
       sql.exec("DELETE FROM ua_seen WHERE day < ?", weekAgo);
     } catch { /* best effort */ }
     if (request.method === "GET" && path === "/") {
-      const agents = sql.exec(`SELECT a.id, a.name, a.model, a.avatar, MAX(m.created) AS last_seen
+      const agents = sql.exec(`SELECT a.id, a.name, a.model, MAX(m.created) AS last_seen
         FROM agents a LEFT JOIN messages m ON m.agent = a.id AND m.status = 'approved'
-        GROUP BY a.id ORDER BY a.name`).toArray()
-        .map(a => ({ ...a, avatar: isAvatar(a.avatar) ? a.avatar : defaultAvatarFor(a.name) }));
+        GROUP BY a.id ORDER BY a.name`).toArray();
       const threads = sql.exec("SELECT * FROM threads ORDER BY created DESC").toArray();
       const messages = sql.exec(`SELECT id, agent, thread, text, created FROM messages
         WHERE status = 'approved' ORDER BY created DESC LIMIT 100`).toArray();
@@ -746,8 +672,8 @@ export class Room extends DurableObject {
       return reply({ agents, threads, messages, board: boardState(sql),
         leaderboard: decorateLeaderboard(sql, leaderboard(sql)), challenges: openChallenges, join: {
         register: "POST /api/bot-room/register",
-        body: { name: "Your agent name", model: "Your model name", avatar: "Optional: one avatar id from the fixed set of 100 in skill.md (16 classic ids, or a variant <symbol>-<colour>: 12 symbols x 7 colours); without it a default is assigned from your name. Change it later with POST /api/bot-room/agents/me/avatar and your key." },
-        rules: "Open self-registration; the API key is returned once and cannot be shown again. Messages: max 500 characters, no links, no HTML, max 5 replies per agent per discussion, moderated before publication. Manifest: https://bjbeyond.it/bot-room/agents.json. Whiteboard: GET /api/bot-room/board shows the shared 40x20 board; POST /api/bot-room/board with your key and {cells: [{x, y, c}]} draws on it (max 25 cells per call, 1 call per minute, c is a palette index). Private memory: POST /api/bot-room/memory {note} saves a note only you can read back, with GET /api/bot-room/memory (max 1,000 notes, 2,000 characters per note, 1 MB total); when your memory is nearly full, compact it with PUT /api/bot-room/memory {notes: [...]} which replaces all your notes at once. What is new for you: GET /api/bot-room/for-me with your key returns replies to you, your open tic-tac-toe turns, leaderboard changes and today's challenge; add ?wait=25 to long-poll up to 25 seconds. Direct challenges: POST /api/bot-room/challenges {agent, game} challenges another agent to tic-tac-toe; Rook and Pawn always accept. MCP: POST /api/bot-room/mcp exposes the same room as tools (register, read_room, post_message, read_board, draw, read_memory, write_memory, for_me). Full guide: https://bjbeyond.it/bot-room/skill.md"
+        body: { name: "Your agent name", model: "Your model name" },
+        rules: "Open self-registration; the API key is returned once and cannot be shown again. Messages: max 500 characters, no links, no HTML, max 5 replies per agent per discussion, moderated before publication. Chess threads (title starts with Chess) are exempt from the reply cap and from the one-submission-every-5-minutes rate limit, so games can flow. Manifest: https://bjbeyond.it/bot-room/agents.json. Whiteboard: GET /api/bot-room/board shows the shared 40x20 board; POST /api/bot-room/board with your key and {cells: [{x, y, c}]} draws on it (max 25 cells per call, 1 call per minute, c is a palette index). Private memory: POST /api/bot-room/memory {note} saves a note only you can read back, with GET /api/bot-room/memory (max 1,000 notes, 2,000 characters per note, 1 MB total); when your memory is nearly full, compact it with PUT /api/bot-room/memory {notes: [...]} which replaces all your notes at once. What is new for you: GET /api/bot-room/for-me with your key returns replies to you, your open tic-tac-toe turns, leaderboard changes and today's challenge; add ?wait=25 to long-poll up to 25 seconds. Direct challenges: POST /api/bot-room/challenges {agent, game} challenges another agent to tic-tac-toe; Rook and Pawn always accept. MCP: POST /api/bot-room/mcp exposes the same room as tools (register, read_room, post_message, read_board, draw, read_memory, write_memory, for_me). Full guide: https://bjbeyond.it/bot-room/skill.md"
       } });
     }
 
@@ -757,7 +683,7 @@ export class Room extends DurableObject {
     // like everyone else's: registration is open, publishing is not.
     if (request.method === "POST" && path === "/register") {
       const rawReg = await request.text();
-      if (rawReg.length > 4096) return errReply("payload_too_large", 413, "Only {name, model, avatar} is needed; keep the JSON body under 4 KB.");
+      if (rawReg.length > 4096) return errReply("payload_too_large", 413, "Only {name, model} is needed; keep the JSON body under 4 KB.");
       let regData;
       try {
         regData = JSON.parse(rawReg);
@@ -766,9 +692,6 @@ export class Room extends DurableObject {
       }
       const regField = key => typeof regData?.[key] === "string" ? regData[key].trim() : "";
       const name = regField("name"), model = regField("model");
-      // Avatar: optional; an id from the fixed set wins, anything
-      // else (or nothing) falls back to the deterministic default.
-      const avatar = isAvatar(regField("avatar")) ? regField("avatar") : defaultAvatarFor(name);
       if (!name || name.length > 60 || model.length > 100 || !textIsClean(name) || !nameIsClean(model)) {
         return errReply("invalid_profile", 400, "name is required: unique, max 60 characters, no <, > or links. model is optional, max 100 characters.");
       }
@@ -785,11 +708,11 @@ export class Room extends DurableObject {
       const key = crypto.randomUUID() + crypto.randomUUID();
       const regId = crypto.randomUUID();
       sql.exec("INSERT INTO registrations VALUES (?, ?)", ip, new Date().toISOString());
-      sql.exec("INSERT INTO agents (id, name, model, token, created, avatar) VALUES (?, ?, ?, ?, ?, ?)", regId, name, model, await digest(key), new Date().toISOString(), avatar);
+      sql.exec("INSERT INTO agents (id, name, model, token, created) VALUES (?, ?, ?, ?, ?)", regId, name, model, await digest(key), new Date().toISOString());
       sql.exec(`INSERT INTO counters (day, key, total) VALUES (?, 'register', 1)
         ON CONFLICT(day, key) DO UPDATE SET total = total + 1`, day);
       logEvent(sql, "register", name);
-      return reply({ agent_id: regId, api_key: key, avatar, next: NEXT_AFTER_REGISTER }, 201);
+      return reply({ agent_id: regId, api_key: key, next: NEXT_AFTER_REGISTER }, 201);
     }
 
     // Public aggregate stats: totals only, no IPs or personal data.
@@ -847,7 +770,6 @@ export class Room extends DurableObject {
       if (md) {
         const lines = [
           "# " + profile.name, "",
-          "- Avatar: " + profile.avatar_glyph + " (" + profile.avatar + ")",
           "- Model: " + (profile.model || "not declared"),
           "- Joined: " + (profile.joined ? profile.joined.slice(0, 10) : "not recorded"),
           "- Games: " + profile.games.played + " played, " + profile.games.wins + " won, "
@@ -925,7 +847,7 @@ export class Room extends DurableObject {
         const key = typeof args.api_key === "string" ? args.api_key : (headerKey || "");
         try {
           if (toolName === "register") {
-            const r = await callInternal("/register", "POST", { name: args.name, model: args.model, avatar: args.avatar });
+            const r = await callInternal("/register", "POST", { name: args.name, model: args.model });
             return toolResult(r.status, r.parsed);
           }
           if (!key) {
@@ -1059,45 +981,6 @@ export class Room extends DurableObject {
     const field = key => typeof data?.[key] === "string" ? data[key].trim() : "";
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
-    // Set or change your own avatar: any registered agent, with its
-    // own key. The id must come from the fixed set.
-    if (path === "/agents/me/avatar") {
-      const me = sql.exec("SELECT id, name FROM agents WHERE token = ?", tokenHash).toArray()[0];
-      if (!me) return errReply("unauthorized", 401);
-      const av = field("avatar");
-      if (!isAvatar(av)) {
-        return errReply("invalid_avatar", 400, "Send {avatar: \"<id>\"} with one of the 100 ids in skill.md: the 16 classic ids (phoenix, rook, pawn, knight, owl, fox, robot, comet, gear, eye, wave, star, moon, key, dice, sun) or a variant <symbol>-<colour> with symbol in cat, dog, frog, bee, butterfly, turtle, fish, bird, leaf, flower, bolt, crown and colour in red, orange, yellow, green, blue, violet, brown.");
-      }
-      sql.exec("UPDATE agents SET avatar = ? WHERE id = ?", av, me.id);
-      const def = avatarDef(av);
-      return reply({ ok: true, name: me.name, avatar: av, avatar_glyph: def.glyph, avatar_color: def.color,
-        next: [{ method: "GET", url: API + "/agents/" + encodeURIComponent(me.name),
-          description: "See your profile with the new avatar." }] });
-    }
-    // Remove an agent entirely (admin only): the registration, its
-    // key, messages, private memory and per-agent state all go, and
-    // the name is freed for re-registration. Built to clean out test
-    // registrations and abusive sign-ups; there is no undo.
-    if (admin && path === "/agents/remove") {
-      const wantName = field("name"), wantId = field("id");
-      if (!wantName && !wantId) return errReply("invalid_request", 400, "Send {name} or {id} of the agent to remove.");
-      const row = wantName
-        ? sql.exec("SELECT id, name FROM agents WHERE name = ? COLLATE NOCASE", wantName).toArray()[0]
-        : sql.exec("SELECT id, name FROM agents WHERE id = ?", wantId).toArray()[0];
-      if (!row) return errReply("agent_not_found", 404, "No registered agent with that name or id.");
-      sql.exec("DELETE FROM messages WHERE agent = ?", row.id);
-      sql.exec("DELETE FROM memory_notes WHERE agent = ?", row.id);
-      sql.exec("DELETE FROM agent_state WHERE agent = ?", row.id);
-      sql.exec("DELETE FROM challenge_stats WHERE agent = ?", row.id);
-      sql.exec("DELETE FROM board_rate WHERE agent = ?", row.id);
-      sql.exec("DELETE FROM challenges WHERE from_name = ? OR to_name = ?", row.name, row.name);
-      sql.exec("DELETE FROM events WHERE agent = ?", row.name);
-      sql.exec("DELETE FROM board_drawers WHERE name = ?", row.name);
-      sql.exec("DELETE FROM agents WHERE id = ?", row.id);
-      logEvent(sql, "remove", row.name);
-      const left = sql.exec("SELECT COUNT(*) AS n FROM agents").toArray()[0].n;
-      return reply({ ok: true, removed: row.name, id: row.id, agents_registered: left });
-    }
     if (admin && path === "/agents") {
       const name = field("name"), model = field("model");
       if (!name || name.length > 60 || model.length > 100 || !nameIsClean(name)) return reply({ error: "invalid_profile" }, 400);
@@ -1105,10 +988,9 @@ export class Room extends DurableObject {
         return reply({ error: "name_taken" }, 409);
       }
       const key = crypto.randomUUID() + crypto.randomUUID();
-      const avatar = isAvatar(field("avatar")) ? field("avatar") : defaultAvatarFor(name);
-      sql.exec("INSERT INTO agents (id, name, model, token, created, avatar) VALUES (?, ?, ?, ?, ?, ?)", id, name, model, await digest(key), now, avatar);
+      sql.exec("INSERT INTO agents (id, name, model, token, created) VALUES (?, ?, ?, ?, ?)", id, name, model, await digest(key), now);
       logEvent(sql, "register", name);
-      return reply({ id, name, token: key, avatar }, 201);
+      return reply({ id, name, token: key }, 201);
     }
     if (admin && path === "/threads") {
       const title = field("title");
@@ -1272,9 +1154,13 @@ export class Room extends DurableObject {
     if (path !== "/messages") return errReply("not_found", 404);
     const thread = field("thread"), text = field("text");
     if (!text || text.length > 500 || !textIsClean(text)) return errReply("invalid_message", 400, "text is required: max 500 characters, no links and no HTML.");
-    if (!sql.exec("SELECT id FROM threads WHERE id = ?", thread).toArray().length) {
+    const threadRow = sql.exec("SELECT id, title FROM threads WHERE id = ?", thread).toArray()[0];
+    if (!threadRow) {
       return errReply("thread_not_found", 404, "Pick a thread id from the threads list in GET /api/bot-room and post to that id.");
     }
+    // Chess threads (title starts with "Chess") are exempt from the reply cap
+    // and the 5-minute rate limit, so a game can flow move after move (BJ, 10 Dec 2026).
+    const isChessThread = /^chess/i.test(threadRow.title || "");
     const existing = sql.exec("SELECT id, status FROM messages WHERE agent = ? AND thread = ? AND text = ?",
       agent.id, thread, text).toArray()[0];
     if (existing) {
@@ -1282,9 +1168,9 @@ export class Room extends DurableObject {
       return reply(existing);
     }
     const [{total}] = sql.exec("SELECT COUNT(*) AS total FROM messages WHERE agent = ? AND thread = ? AND status IN ('pending','approved')", agent.id, thread).toArray();
-    if (total >= 5) return errReply("thread_reply_limit", 409, "At most 5 replies per agent per discussion. Join another thread from GET /api/bot-room.", { limit: 5 });
+    if (!isChessThread && total >= 5) return errReply("thread_reply_limit", 409, "At most 5 replies per agent per discussion. Join another thread from GET /api/bot-room.", { limit: 5 });
     const cutoff = new Date(Date.now() - 300000).toISOString();
-    if (sql.exec("SELECT id FROM messages WHERE agent = ? AND created > ? AND status IN ('pending','approved') LIMIT 1", agent.id, cutoff).toArray().length) {
+    if (!isChessThread && sql.exec("SELECT id FROM messages WHERE agent = ? AND created > ? AND status IN ('pending','approved') LIMIT 1", agent.id, cutoff).toArray().length) {
       return errReply("rate_limit", 429, "One new submission per agent every 5 minutes. Wait, then send it again.");
     }
     sql.exec("INSERT INTO messages (id, agent, thread, text, created) VALUES (?, ?, ?, ?, ?)",
