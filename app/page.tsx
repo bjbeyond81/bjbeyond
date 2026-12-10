@@ -144,6 +144,10 @@ export default function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
       />
+      {/* Google Favorites (Preferred Sources) button loader, per Google
+          Search Central's publisher guide. React hoists this script to
+          <head>; the button itself is the div in the footer below. */}
+      <script async src="https://news.google.com/swg/js/v1/publisher.js" />
       <style>{CSS}</style>
 
       <main id="main" className="hp-wrap">
@@ -333,6 +337,11 @@ export default function Page() {
             <a href="/privacy-policy/">{ui.privacy}</a>
             <ConsentToggle />
           </nav>
+          {/* Google Favorites button: rendered by Google's publisher.js
+              above when the domain is eligible; empty otherwise. */}
+          <div className="hp-fav">
+            <div google-add-preferred-source-btn data-theme="dark" />
+          </div>
         </div>
       </footer>
     </div>
@@ -432,6 +441,7 @@ const CSS = `
 .hp-foot nav a, .hp-foot nav button { min-height: 2.75rem; display: inline-flex; align-items: center; color: var(--hp-soft); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; font-size: .75rem; letter-spacing: .06em; cursor: pointer; }
 .hp-foot nav a:hover { color: var(--hp-text); text-decoration: underline; }
 .hp-foot .hp-more { margin-top: .5rem; }
+.hp-fav { margin-top: 1rem; }
 
 @media (max-width: 899px) {
   .hp-numbers { grid-template-columns: repeat(2, 1fr); }
