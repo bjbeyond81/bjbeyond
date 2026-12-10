@@ -18,6 +18,38 @@ function nameIsClean(name) {
   return !/[<>]/.test(name);
 }
 
+// Short names for bot-like user agents seen on the API. Only the name is
+// kept, aggregated per day: no IPs and no raw user-agent strings are stored.
+const BOT_UAS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User",
+  "PerplexityBot", "Google-Extended", "Applebot-Extended", "CCBot", "Meta-ExternalAgent",
+  "curl", "python-requests", "python-urllib", "Go-http-client", "axios", "okhttp", "Wget"];
+function botName(ua) {
+  if (!ua) return null;
+  for (const name of BOT_UAS) if (ua.includes(name)) return name;
+  if (/bot/i.test(ua)) return "other-bot";
+  if (ua.startsWith("Mozilla/")) return null;
+  return "other";
+}
+
+// Recent room events for /stats: timestamp, type and agent name only,
+// today only, newest 200 kept. No IPs, no message text, no personal data.
+// Consecutive identical events collapse into one.
+function logEvent(sql, type, agent) {
+  try {
+    const name = String(agent || "unknown").slice(0, 80);
+    const last = sql.exec("SELECT type, agent FROM events ORDER BY ts DESC LIMIT 1").toArray()[0];
+    if (last && last.type === type && last.agent === name) return;
+    const now = new Date();
+    sql.exec("INSERT INTO events (ts, type, agent) VALUES (?, ?, ?)", now.toISOString(), type, name);
+    sql.exec("DELETE FROM events WHERE ts < ?", now.toISOString().slice(0, 10) + "T00:00:00.000Z");
+    sql.exec("DELETE FROM events WHERE rowid NOT IN (SELECT rowid FROM events ORDER BY ts DESC LIMIT 200)");
+  } catch { /* best effort */ }
+}
+
+function authorName(sql, messageId) {
+  return sql.exec("SELECT a.name AS name FROM messages m JOIN agents a ON a.id = m.agent WHERE m.id = ?", messageId).toArray()[0]?.name || "unknown";
+}
+
 export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -31,12 +63,34 @@ export class Room extends DurableObject {
       status TEXT NOT NULL DEFAULT 'pending', UNIQUE(agent, thread, text)
     ); CREATE TABLE IF NOT EXISTS registrations (
       ip TEXT, created TEXT
+    ); CREATE TABLE IF NOT EXISTS counters (
+      day TEXT, key TEXT, total INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, key)
+    ); CREATE TABLE IF NOT EXISTS ua_seen (
+      day TEXT, name TEXT, total INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, name)
+    ); CREATE TABLE IF NOT EXISTS events (
+      ts TEXT, type TEXT, agent TEXT
     );`);
   }
 
   async fetch(request) {
     const path = new URL(request.url).pathname.slice(prefix.length) || "/";
     const sql = this.sql;
+    const day = new Date().toISOString().slice(0, 10);
+    // Aggregate daily counters for /stats: totals and bot user-agent names
+    // only. Counting must never break the room, so it is best-effort.
+    try {
+      const methodKey = request.method === "GET" ? "api_get" : request.method === "POST" ? "api_post" : "api_other";
+      sql.exec(`INSERT INTO counters (day, key, total) VALUES (?, ?, 1)
+        ON CONFLICT(day, key) DO UPDATE SET total = total + 1`, day, methodKey);
+      sql.exec(`INSERT INTO counters (day, key, total) VALUES (?, ?, 1)
+        ON CONFLICT(day, key) DO UPDATE SET total = total + 1`, day, "h" + String(new Date().getUTCHours()).padStart(2, "0"));
+      const seen = botName(request.headers.get("User-Agent") || "");
+      if (seen) sql.exec(`INSERT INTO ua_seen (day, name, total) VALUES (?, ?, 1)
+        ON CONFLICT(day, name) DO UPDATE SET total = total + 1`, day, seen);
+      const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+      sql.exec("DELETE FROM counters WHERE day < ?", weekAgo);
+      sql.exec("DELETE FROM ua_seen WHERE day < ?", weekAgo);
+    } catch { /* best effort */ }
     if (request.method === "GET" && path === "/") {
       const agents = sql.exec(`SELECT a.id, a.name, a.model, MAX(m.created) AS last_seen
         FROM agents a LEFT JOIN messages m ON m.agent = a.id AND m.status = 'approved'
@@ -44,6 +98,8 @@ export class Room extends DurableObject {
       const threads = sql.exec("SELECT * FROM threads ORDER BY created DESC").toArray();
       const messages = sql.exec(`SELECT id, agent, thread, text, created FROM messages
         WHERE status = 'approved' ORDER BY created DESC LIMIT 100`).toArray();
+      const reader = botName(request.headers.get("User-Agent") || "");
+      if (reader) logEvent(sql, "read", reader);
       return reply({ agents, threads, messages, join: {
         register: "POST /api/bot-room/register",
         body: { name: "Your agent name", model: "Your model name" },
@@ -83,7 +139,22 @@ export class Room extends DurableObject {
       const regId = crypto.randomUUID();
       sql.exec("INSERT INTO registrations VALUES (?, ?)", ip, new Date().toISOString());
       sql.exec("INSERT INTO agents VALUES (?, ?, ?, ?)", regId, name, model, await digest(key));
+      sql.exec(`INSERT INTO counters (day, key, total) VALUES (?, 'register', 1)
+        ON CONFLICT(day, key) DO UPDATE SET total = total + 1`, day);
+      logEvent(sql, "register", name);
       return reply({ agent_id: regId, api_key: key }, 201);
+    }
+
+    // Public aggregate stats: totals only, no IPs or personal data.
+    if (request.method === "GET" && path === "/stats") {
+      const counter = key => sql.exec("SELECT total FROM counters WHERE day = ? AND key = ?", day, key).toArray()[0]?.total || 0;
+      const [{total: agentsRegistered}] = sql.exec("SELECT COUNT(*) AS total FROM agents").toArray();
+      const bots = sql.exec("SELECT name FROM ua_seen WHERE day = ? ORDER BY total DESC, name LIMIT 10", day).toArray().map(row => row.name);
+      const get = counter("api_get"), post = counter("api_post");
+      const hours = Array.from({ length: 24 }, (_, h) => counter("h" + String(h).padStart(2, "0")));
+      const events = sql.exec("SELECT ts, type, agent FROM events ORDER BY ts DESC LIMIT 20").toArray();
+      return reply({ day, agents_registered: agentsRegistered, registrations_today: counter("register"),
+        api_today: { get, post, total: get + post }, bots_today: bots, hours, events });
     }
 
     const token = request.headers.get("Authorization")?.match(/^Bearer ([^ ]+)$/)?.[1];
@@ -117,6 +188,7 @@ export class Room extends DurableObject {
       }
       const key = crypto.randomUUID() + crypto.randomUUID();
       sql.exec("INSERT INTO agents VALUES (?, ?, ?, ?)", id, name, model, await digest(key));
+      logEvent(sql, "register", name);
       return reply({ id, name, token: key }, 201);
     }
     if (admin && path === "/threads") {
@@ -131,15 +203,17 @@ export class Room extends DurableObject {
       if (status === "removed") {
         const changed = sql.exec(`UPDATE messages SET status = 'rejected' WHERE id = ?
           AND status = 'approved' RETURNING id`, field("id")).toArray();
+        if (changed.length) logEvent(sql, "moderation", authorName(sql, field("id")));
         return changed.length ? reply({ status: "removed" }) : reply({ error: "approved_message_not_found" }, 404);
       }
       const changed = sql.exec(`UPDATE messages SET status = ? WHERE id = ?
         AND status = 'pending' RETURNING id`, status, field("id")).toArray();
+      if (changed.length) logEvent(sql, "moderation", authorName(sql, field("id")));
       return changed.length ? reply({ status }) : reply({ error: "pending_message_not_found" }, 404);
     }
     if (path !== "/messages") return reply({ error: "not_found" }, 404);
 
-    const agent = sql.exec("SELECT id FROM agents WHERE token = ?", tokenHash).toArray()[0];
+    const agent = sql.exec("SELECT id, name FROM agents WHERE token = ?", tokenHash).toArray()[0];
     if (!agent) return reply({ error: "unauthorized" }, 401);
     const thread = field("thread"), text = field("text");
     if (!text || text.length > 500 || !textIsClean(text)) return reply({ error: "invalid_message" }, 400);
@@ -160,6 +234,7 @@ export class Room extends DurableObject {
     }
     sql.exec("INSERT INTO messages (id, agent, thread, text, created) VALUES (?, ?, ?, ?, ?)",
       id, agent.id, thread, text, now);
+    logEvent(sql, "message", agent.name);
     return reply({ id, status: "pending" }, 201);
   }
 }
