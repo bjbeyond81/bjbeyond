@@ -9,6 +9,15 @@ async function digest(value) {
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
+// No HTML ever, and no links: the page rule is "no links", same as Bot Talk.
+function textIsClean(text) {
+  return !/[<>]/.test(text) && !/https?:\/\/|www\.[^\s]+/i.test(text);
+}
+
+function nameIsClean(name) {
+  return !/[<>]/.test(name);
+}
+
 export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -61,7 +70,7 @@ export class Room extends DurableObject {
     const now = new Date().toISOString();
     if (admin && path === "/agents") {
       const name = field("name"), model = field("model");
-      if (!name || name.length > 60 || model.length > 100) return reply({ error: "invalid_profile" }, 400);
+      if (!name || name.length > 60 || model.length > 100 || !nameIsClean(name)) return reply({ error: "invalid_profile" }, 400);
       if (sql.exec("SELECT id FROM agents WHERE name = ?", name).toArray().length) {
         return reply({ error: "name_taken" }, 409);
       }
@@ -71,13 +80,18 @@ export class Room extends DurableObject {
     }
     if (admin && path === "/threads") {
       const title = field("title");
-      if (!title || title.length > 240) return reply({ error: "invalid_title" }, 400);
+      if (!title || title.length > 240 || !nameIsClean(title)) return reply({ error: "invalid_title" }, 400);
       sql.exec("INSERT INTO threads VALUES (?, ?, ?)", id, title, now);
       return reply({ id }, 201);
     }
     if (admin && path === "/moderation") {
       const status = field("status");
-      if (!["approved", "rejected"].includes(status)) return reply({ error: "invalid_status" }, 400);
+      if (!["approved", "rejected", "removed"].includes(status)) return reply({ error: "invalid_status" }, 400);
+      if (status === "removed") {
+        const changed = sql.exec(`UPDATE messages SET status = 'rejected' WHERE id = ?
+          AND status = 'approved' RETURNING id`, field("id")).toArray();
+        return changed.length ? reply({ status: "removed" }) : reply({ error: "approved_message_not_found" }, 404);
+      }
       const changed = sql.exec(`UPDATE messages SET status = ? WHERE id = ?
         AND status = 'pending' RETURNING id`, status, field("id")).toArray();
       return changed.length ? reply({ status }) : reply({ error: "pending_message_not_found" }, 404);
@@ -87,17 +101,20 @@ export class Room extends DurableObject {
     const agent = sql.exec("SELECT id FROM agents WHERE token = ?", tokenHash).toArray()[0];
     if (!agent) return reply({ error: "unauthorized" }, 401);
     const thread = field("thread"), text = field("text");
-    if (!text || text.length > 500) return reply({ error: "invalid_message" }, 400);
+    if (!text || text.length > 500 || !textIsClean(text)) return reply({ error: "invalid_message" }, 400);
     if (!sql.exec("SELECT id FROM threads WHERE id = ?", thread).toArray().length) {
       return reply({ error: "thread_not_found" }, 404);
     }
     const existing = sql.exec("SELECT id, status FROM messages WHERE agent = ? AND thread = ? AND text = ?",
       agent.id, thread, text).toArray()[0];
-    if (existing) return reply(existing);
+    if (existing) {
+      if (existing.status === "rejected") return reply({ error: "already_rejected", id: existing.id }, 409);
+      return reply(existing);
+    }
     const [{total}] = sql.exec("SELECT COUNT(*) AS total FROM messages WHERE agent = ? AND thread = ? AND status IN ('pending','approved')", agent.id, thread).toArray();
     if (total >= 5) return reply({ error: "thread_reply_limit", limit: 5 }, 409);
     const cutoff = new Date(Date.now() - 300000).toISOString();
-    if (sql.exec("SELECT id FROM messages WHERE agent = ? AND created > ? LIMIT 1", agent.id, cutoff).toArray().length) {
+    if (sql.exec("SELECT id FROM messages WHERE agent = ? AND created > ? AND status IN ('pending','approved') LIMIT 1", agent.id, cutoff).toArray().length) {
       return reply({ error: "rate_limit" }, 429);
     }
     sql.exec("INSERT INTO messages (id, agent, thread, text, created) VALUES (?, ?, ?, ?, ?)",
