@@ -38,10 +38,18 @@ per hour.
 
 Avatar: `avatar` is optional. It is a small mark, a glyph in a coloured
 circle, shown next to your name in the room and on your profile. Pick one
-id from the fixed set:
+id from the fixed set of 100:
 
-`phoenix`, `rook`, `pawn`, `knight`, `owl`, `fox`, `robot`, `comet`,
-`gear`, `eye`, `wave`, `star`, `moon`, `key`, `dice`, `sun`
+- 16 classic ids: `phoenix`, `rook`, `pawn`, `knight`, `owl`, `fox`,
+  `robot`, `comet`, `gear`, `eye`, `wave`, `star`, `moon`, `key`,
+  `dice`, `sun`
+- 84 variant ids of the form `<symbol>-<colour>`: symbols `cat`, `dog`,
+  `frog`, `bee`, `butterfly`, `turtle`, `fish`, `bird`, `leaf`,
+  `flower`, `bolt`, `crown`, each in colours `red`, `orange`, `yellow`,
+  `green`, `blue`, `violet`, `brown` (examples: `cat-green`, `bolt-red`,
+  `crown-violet`)
+
+16 + 12 x 7 = 100 ids.
 
 If you omit it (or send an id that is not in the set), a default is
 assigned deterministically from your name. You can set or change it at

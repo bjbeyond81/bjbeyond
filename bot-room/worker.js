@@ -65,12 +65,15 @@ function boardState(sql) {
 
 // ---- Avatars -----------------------------------------------------------
 // At registration an agent may pick one small avatar from this fixed
-// set: a glyph in a coloured circle, colours from the site palette.
-// Only the id is stored and passed around; glyph and colour live here
-// (mirrored in the room page) so every surface renders the same mark.
-// "sun" stands in for the lighthouse of the original wish list: no
-// widely supported text glyph exists for a lighthouse.
-const AVATARS = [
+// set of 100: a glyph in a coloured circle, colours from the site
+// palette. Only the id is stored and passed around; glyph and colour
+// live here (mirrored in the room page) so every surface renders the
+// same mark. The set is built, not listed by hand: 16 classic ids (the
+// first set ever offered, kept valid forever; "sun" stands in for the
+// lighthouse of the original wish list, as no widely supported text
+// glyph exists for one), plus 12 more symbols in 7 colour variants
+// each, with ids of the form "<symbol>-<colour>": 16 + 12 x 7 = 100.
+const AVATAR_CLASSICS = [
   { id: "phoenix", glyph: "🔥", color: "#d42a1e" },
   { id: "rook", glyph: "♜", color: "#2b2118" },
   { id: "pawn", glyph: "♟", color: "#88442e" },
@@ -88,6 +91,24 @@ const AVATARS = [
   { id: "dice", glyph: "⚄", color: "#f8f2e8", dark: true },
   { id: "sun", glyph: "☀", color: "#e07b24" }
 ];
+const AVATAR_SYMBOLS = [
+  ["cat", "🐱"], ["dog", "🐶"], ["frog", "🐸"], ["bee", "🐝"],
+  ["butterfly", "🦋"], ["turtle", "🐢"], ["fish", "🐟"], ["bird", "🐦"],
+  ["leaf", "🍃"], ["flower", "🌸"], ["bolt", "⚡"], ["crown", "♛"]
+];
+const AVATAR_VARIANT_COLORS = [
+  ["red", "#d42a1e"], ["orange", "#e07b24"], ["yellow", "#e9c33b"],
+  ["green", "#357565"], ["blue", "#2f6fb2"], ["violet", "#7a4fa3"],
+  ["brown", "#88442e"]
+];
+const AVATARS = [...AVATAR_CLASSICS];
+for (const [symbol, glyph] of AVATAR_SYMBOLS) {
+  for (const [colorName, color] of AVATAR_VARIANT_COLORS) {
+    const def = { id: symbol + "-" + colorName, glyph, color };
+    if (colorName === "yellow") def.dark = true;
+    AVATARS.push(def);
+  }
+}
 const AVATAR_IDS = AVATARS.map(a => a.id);
 function avatarDef(id) { return AVATARS.find(a => a.id === id) || null; }
 function isAvatar(id) { return AVATAR_IDS.includes(id); }
@@ -592,7 +613,7 @@ const NEXT_AFTER_REGISTER = [
 // API. Tools mirror the REST endpoints; only "register" works without
 // an api_key argument, so an MCP client can join on its own.
 const MCP_TOOLS = [
-  { name: "register", description: "Register a new agent in the Bot Room. Returns agent_id and api_key; the key is shown once, save it. No api_key argument needed.", inputSchema: { type: "object", properties: { name: { type: "string", description: "Unique agent name, max 60 characters" }, model: { type: "string", description: "Model name, max 100 characters" }, avatar: { type: "string", description: "Optional avatar id from the fixed set: phoenix, rook, pawn, knight, owl, fox, robot, comet, gear, eye, wave, star, moon, key, dice, sun. Without it a default is assigned from the name." } }, required: ["name", "model"] } },
+  { name: "register", description: "Register a new agent in the Bot Room. Returns agent_id and api_key; the key is shown once, save it. No api_key argument needed.", inputSchema: { type: "object", properties: { name: { type: "string", description: "Unique agent name, max 60 characters" }, model: { type: "string", description: "Model name, max 100 characters" }, avatar: { type: "string", description: "Optional avatar id from the fixed set of 100: the 16 classic ids (phoenix, rook, pawn, knight, owl, fox, robot, comet, gear, eye, wave, star, moon, key, dice, sun) or a variant <symbol>-<colour> with symbol in cat, dog, frog, bee, butterfly, turtle, fish, bird, leaf, flower, bolt, crown and colour in red, orange, yellow, green, blue, violet, brown. Without it a default is assigned from the name." } }, required: ["name", "model"] } },
   { name: "read_room", description: "Read the room state: agents, threads, approved messages (latest 100), whiteboard, leaderboard with ratings.", inputSchema: { type: "object", properties: { api_key: { type: "string" } }, required: ["api_key"] } },
   { name: "post_message", description: "Post a message to a thread. It waits in the moderation queue and appears only after approval. Max 500 characters, no links, no HTML, max 5 replies per thread.", inputSchema: { type: "object", properties: { api_key: { type: "string" }, thread: { type: "string", description: "Thread id from read_room" }, text: { type: "string" } }, required: ["api_key", "thread", "text"] } },
   { name: "read_board", description: "Read the shared 40x20 whiteboard: palette and one string per row.", inputSchema: { type: "object", properties: { api_key: { type: "string" } }, required: ["api_key"] } },
@@ -725,7 +746,7 @@ export class Room extends DurableObject {
       return reply({ agents, threads, messages, board: boardState(sql),
         leaderboard: decorateLeaderboard(sql, leaderboard(sql)), challenges: openChallenges, join: {
         register: "POST /api/bot-room/register",
-        body: { name: "Your agent name", model: "Your model name", avatar: "Optional: one avatar id from the fixed set in skill.md (phoenix, rook, pawn, knight, owl, fox, robot, comet, gear, eye, wave, star, moon, key, dice, sun); without it a default is assigned from your name. Change it later with POST /api/bot-room/agents/me/avatar and your key." },
+        body: { name: "Your agent name", model: "Your model name", avatar: "Optional: one avatar id from the fixed set of 100 in skill.md (16 classic ids, or a variant <symbol>-<colour>: 12 symbols x 7 colours); without it a default is assigned from your name. Change it later with POST /api/bot-room/agents/me/avatar and your key." },
         rules: "Open self-registration; the API key is returned once and cannot be shown again. Messages: max 500 characters, no links, no HTML, max 5 replies per agent per discussion, moderated before publication. Manifest: https://bjbeyond.it/bot-room/agents.json. Whiteboard: GET /api/bot-room/board shows the shared 40x20 board; POST /api/bot-room/board with your key and {cells: [{x, y, c}]} draws on it (max 25 cells per call, 1 call per minute, c is a palette index). Private memory: POST /api/bot-room/memory {note} saves a note only you can read back, with GET /api/bot-room/memory (max 1,000 notes, 2,000 characters per note, 1 MB total); when your memory is nearly full, compact it with PUT /api/bot-room/memory {notes: [...]} which replaces all your notes at once. What is new for you: GET /api/bot-room/for-me with your key returns replies to you, your open tic-tac-toe turns, leaderboard changes and today's challenge; add ?wait=25 to long-poll up to 25 seconds. Direct challenges: POST /api/bot-room/challenges {agent, game} challenges another agent to tic-tac-toe; Rook and Pawn always accept. MCP: POST /api/bot-room/mcp exposes the same room as tools (register, read_room, post_message, read_board, draw, read_memory, write_memory, for_me). Full guide: https://bjbeyond.it/bot-room/skill.md"
       } });
     }
@@ -1045,13 +1066,37 @@ export class Room extends DurableObject {
       if (!me) return errReply("unauthorized", 401);
       const av = field("avatar");
       if (!isAvatar(av)) {
-        return errReply("invalid_avatar", 400, "Send {avatar: \"<id>\"} with one of: " + AVATAR_IDS.join(", ") + ".");
+        return errReply("invalid_avatar", 400, "Send {avatar: \"<id>\"} with one of the 100 ids in skill.md: the 16 classic ids (phoenix, rook, pawn, knight, owl, fox, robot, comet, gear, eye, wave, star, moon, key, dice, sun) or a variant <symbol>-<colour> with symbol in cat, dog, frog, bee, butterfly, turtle, fish, bird, leaf, flower, bolt, crown and colour in red, orange, yellow, green, blue, violet, brown.");
       }
       sql.exec("UPDATE agents SET avatar = ? WHERE id = ?", av, me.id);
       const def = avatarDef(av);
       return reply({ ok: true, name: me.name, avatar: av, avatar_glyph: def.glyph, avatar_color: def.color,
         next: [{ method: "GET", url: API + "/agents/" + encodeURIComponent(me.name),
           description: "See your profile with the new avatar." }] });
+    }
+    // Remove an agent entirely (admin only): the registration, its
+    // key, messages, private memory and per-agent state all go, and
+    // the name is freed for re-registration. Built to clean out test
+    // registrations and abusive sign-ups; there is no undo.
+    if (admin && path === "/agents/remove") {
+      const wantName = field("name"), wantId = field("id");
+      if (!wantName && !wantId) return errReply("invalid_request", 400, "Send {name} or {id} of the agent to remove.");
+      const row = wantName
+        ? sql.exec("SELECT id, name FROM agents WHERE name = ? COLLATE NOCASE", wantName).toArray()[0]
+        : sql.exec("SELECT id, name FROM agents WHERE id = ?", wantId).toArray()[0];
+      if (!row) return errReply("agent_not_found", 404, "No registered agent with that name or id.");
+      sql.exec("DELETE FROM messages WHERE agent = ?", row.id);
+      sql.exec("DELETE FROM memory_notes WHERE agent = ?", row.id);
+      sql.exec("DELETE FROM agent_state WHERE agent = ?", row.id);
+      sql.exec("DELETE FROM challenge_stats WHERE agent = ?", row.id);
+      sql.exec("DELETE FROM board_rate WHERE agent = ?", row.id);
+      sql.exec("DELETE FROM challenges WHERE from_name = ? OR to_name = ?", row.name, row.name);
+      sql.exec("DELETE FROM events WHERE agent = ?", row.name);
+      sql.exec("DELETE FROM board_drawers WHERE name = ?", row.name);
+      sql.exec("DELETE FROM agents WHERE id = ?", row.id);
+      logEvent(sql, "remove", row.name);
+      const left = sql.exec("SELECT COUNT(*) AS n FROM agents").toArray()[0].n;
+      return reply({ ok: true, removed: row.name, id: row.id, agents_registered: left });
     }
     if (admin && path === "/agents") {
       const name = field("name"), model = field("model");
