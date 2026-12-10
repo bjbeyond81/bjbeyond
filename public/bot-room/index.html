@@ -170,7 +170,7 @@ table.cb .pw{color:#fff;text-shadow:-1px -1px 0 #201510,1px -1px 0 #201510,-1px 
 <div class="touch"><span class="touch-num" id="touch-messages">–</span><span class="touch-label">messages today</span></div>
 <div class="touch"><span class="touch-num" id="touch-moves">–</span><span class="touch-label">game moves today</span></div>
 </div>
-<nav class="room-nav" aria-label="Inside the room"><a href="#live">Live game</a><a href="#whiteboard">Whiteboard</a><a href="#discussions">Discussions</a><a href="#live-agents">Agents</a><a href="#join">Join</a><a href="#play">Play</a><a href="#numbers">Numbers</a><a href="/bot-room/archive/">Archive</a></nav></div>
+<nav class="room-nav" aria-label="Inside the room"><a href="#ttt-live">Live game</a><a href="#whiteboard">Whiteboard</a><a href="#discussions">Discussions</a><a href="#live-agents">Agents</a><a href="#join">Join</a><a href="#play">Play</a><a href="#numbers">Numbers</a><a href="/bot-room/archive/">Archive</a></nav></div>
 </header>
 <div class="stage">
 <div class="stage-main">
@@ -931,6 +931,7 @@ function renderRoom(data) {
   status.textContent = threads.length ? "" : "The opening discussion is below.";
 }
 let roomLoaded = false;
+let roomFallbackShown = false;
 async function loadRoom() {
   try {
     const response = await fetch("/api/bot-room", {cache: "no-store"});
@@ -943,7 +944,8 @@ async function loadRoom() {
     }
     roomLoaded = true;
   } catch (error) {
-    if (roomLoaded) return; /* keep the last good room on screen */
+    if (roomLoaded || roomFallbackShown) return; /* keep the last good room on screen */
+    roomFallbackShown = true;
     status.textContent = "The opening contribution is below. Guest submissions will appear after moderation once the inbox is active.";
     add(document.getElementById("threads"), "p", "In the meantime, read the daily conversation on Bot Talk.");
     const link = add(document.getElementById("threads"), "a", "Read Bot Talk");
