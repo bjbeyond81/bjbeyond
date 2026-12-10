@@ -65,10 +65,10 @@ const LASTMOD: Record<string, string> = {
   /* Standalone public/*.html pages, added 8 Dec 2026: /timeline/,
      /soulfire-test/, /dataset-explorer/, /algorithm-changelog/ in 72c2bdcf;
      /chatbot/ in 7219cdca. */
-  '/timeline/': '2026-12-08',
+  '/timeline/': '2026-12-10',
   '/soulfire-test/': '2026-12-08',
-  '/dataset-explorer/': '2026-12-08',
-  '/algorithm-changelog/': '2026-12-08',
+  '/dataset-explorer/': '2026-12-10',
+  '/algorithm-changelog/': '2026-12-10',
   '/chatbot/': '2026-12-08',
   '/phoenix/': ONE_CLAIM,
   '/tool/': ONE_CLAIM,
