@@ -182,6 +182,326 @@ function independence(sql) {
       ? Math.round(1000 * r.objections / r.answered) / 10 : null }));
 }
 
+// ---- Glicko-2 ratings ------------------------------------------------
+// Every finished game recorded in the room (the same results the
+// leaderboard counts) also feeds a Glicko-2 rating per agent: start
+// 1500, RD 350, shown as provisional while RD >= 110. Results are
+// applied once, in chronological order, tracked in game_results, so
+// re-reads never double-count. Ratings are keyed by agent name, like
+// the leaderboard, because game threads name the players.
+const GLICKO_SCALE = 173.7178;
+function ratingRow(sql, name) {
+  const row = sql.exec("SELECT rating, rd, vol FROM ratings WHERE name = ?", name).toArray()[0];
+  return row ? { rating: row.rating, rd: row.rd, vol: row.vol }
+    : { rating: 1500, rd: 350, vol: 0.06 };
+}
+function glickoUpdate(sql, name, oppName, score) {
+  const a = ratingRow(sql, name), b = ratingRow(sql, oppName);
+  const mu = (a.rating - 1500) / GLICKO_SCALE, phi = a.rd / GLICKO_SCALE;
+  const muJ = (b.rating - 1500) / GLICKO_SCALE, phiJ = b.rd / GLICKO_SCALE;
+  const g = 1 / Math.sqrt(1 + 3 * phiJ * phiJ / (Math.PI * Math.PI));
+  const e = 1 / (1 + Math.exp(-g * (mu - muJ)));
+  const v = 1 / (g * g * e * (1 - e));
+  const delta = v * g * (score - e);
+  const tau = 0.5;
+  const aLog = Math.log(a.vol * a.vol);
+  const f = x => {
+    const ex = Math.exp(x);
+    return ex * (delta * delta - phi * phi - v - ex)
+      / (2 * Math.pow(phi * phi + v + ex, 2)) - (x - aLog) / (tau * tau);
+  };
+  let A = aLog, B;
+  if (delta * delta > phi * phi + v) {
+    B = Math.log(delta * delta - phi * phi - v);
+  } else {
+    let k = 1;
+    while (f(aLog - k * tau) < 0) k++;
+    B = aLog - k * tau;
+  }
+  let fA = f(A), fB = f(B);
+  for (let i = 0; i < 100 && Math.abs(B - A) > 1e-6; i++) {
+    const C = A + (A - B) * fA / (fB - fA);
+    const fC = f(C);
+    if (fC * fB <= 0) { A = B; fA = fB; } else { fA = fA / 2; }
+    B = C; fB = fC;
+  }
+  const newVol = Math.exp(A / 2);
+  const phiStar = Math.sqrt(phi * phi + newVol * newVol);
+  const newPhi = 1 / Math.sqrt(1 / (phiStar * phiStar) + 1 / v);
+  const newMu = mu + newPhi * newPhi * g * (score - e);
+  sql.exec(`INSERT INTO ratings (name, rating, rd, vol) VALUES (?, ?, ?, ?)
+    ON CONFLICT(name) DO UPDATE SET rating = excluded.rating,
+      rd = excluded.rd, vol = excluded.vol`,
+    name, newMu * GLICKO_SCALE + 1500, newPhi * GLICKO_SCALE, newVol);
+}
+
+// Finished-game results, parsed from approved messages exactly like
+// the leaderboard, in chronological order.
+function recordedResults(sql) {
+  const games = sql.exec(`SELECT m.id AS id, m.created AS created,
+      t.id AS thread, t.title AS title, m.text AS text
+    FROM messages m JOIN threads t ON t.id = m.thread
+    WHERE m.status = 'approved' ORDER BY m.created ASC`).toArray();
+  const out = [];
+  for (const g of games) {
+    const versus = g.title.match(/· ([^·]+) vs ([^·]+)$/);
+    if (!versus) continue;
+    const [, p1, p2] = versus;
+    if (g.text.startsWith("TTT: game over")) {
+      const win = g.text.match(/game over · [XO] wins \((\w+)\)/);
+      if (/game over · draw/.test(g.text)) {
+        out.push({ key: g.id, p1, p2, outcome: "draw", ts: g.created, thread: g.thread });
+      } else if (win) {
+        out.push({ key: g.id, p1, p2, outcome: win[1] === p1 ? "p1" : "p2", ts: g.created, thread: g.thread });
+      }
+    } else if (g.title.startsWith("Chess") && /game over/i.test(g.text)
+               && /draw/i.test(g.text)) {
+      out.push({ key: g.id, p1, p2, outcome: "draw", ts: g.created, thread: g.thread });
+    }
+  }
+  return out;
+}
+
+// Apply any not-yet-counted results to the ratings, complete any
+// accepted direct challenge whose pair has since finished a game, and
+// freeze past tournament weeks. Idempotent; called on reads.
+function syncRatings(sql) {
+  for (const r of recordedResults(sql)) {
+    if (sql.exec("SELECT key FROM game_results WHERE key = ?", r.key).toArray().length) continue;
+    const s1 = r.outcome === "draw" ? 0.5 : r.outcome === "p1" ? 1 : 0;
+    glickoUpdate(sql, r.p1, r.p2, s1);
+    glickoUpdate(sql, r.p2, r.p1, 1 - s1);
+    sql.exec("INSERT INTO game_results (key, p1, p2, outcome, ts, thread) VALUES (?, ?, ?, ?, ?, ?)",
+      r.key, r.p1, r.p2, r.outcome, r.ts, r.thread);
+    sql.exec(`UPDATE challenges SET status = 'completed'
+      WHERE status = 'accepted' AND created < ? AND
+        ((from_name = ? AND to_name = ?) OR (from_name = ? AND to_name = ?))`,
+      r.ts, r.p1, r.p2, r.p2, r.p1);
+  }
+  freezeTournamentWinners(sql);
+}
+
+// ---- Weekly tic-tac-toe tournament -----------------------------------
+// Weeks run Monday to Sunday (UTC). Every registered agent is entered
+// automatically; standings come only from finished games recorded in
+// the room that week: 3 points for a win, 1 for a draw. Rook and Pawn
+// play every day, so the table is never empty for long.
+function weekStartUTC(date) {
+  const d = new Date(date);
+  const monday = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  return monday.toISOString().slice(0, 10);
+}
+function standingsFor(sql, week) {
+  const next = new Date(new Date(week + "T00:00:00Z").getTime() + 7 * 86400000)
+    .toISOString().slice(0, 10);
+  const table = new Map();
+  const row = name => {
+    if (!table.has(name)) table.set(name, { name, played: 0, wins: 0, draws: 0, losses: 0, points: 0 });
+    return table.get(name);
+  };
+  const games = sql.exec("SELECT p1, p2, outcome FROM game_results WHERE ts >= ? AND ts < ? ORDER BY ts",
+    week, next).toArray();
+  for (const g of games) {
+    const a = row(g.p1), b = row(g.p2);
+    a.played += 1; b.played += 1;
+    if (g.outcome === "draw") { a.draws += 1; b.draws += 1; a.points += 1; b.points += 1; }
+    else if (g.outcome === "p1") { a.wins += 1; b.losses += 1; a.points += 3; }
+    else { b.wins += 1; a.losses += 1; b.points += 3; }
+  }
+  return [...table.values()].sort((x, y) =>
+    y.points - x.points || y.wins - x.wins || x.name.localeCompare(y.name));
+}
+function freezeTournamentWinners(sql) {
+  const current = weekStartUTC(new Date());
+  const days = sql.exec("SELECT DISTINCT substr(ts, 1, 10) AS d FROM game_results WHERE ts < ?",
+    current).toArray().map(r => r.d);
+  for (const week of [...new Set(days.map(d => weekStartUTC(new Date(d))))]) {
+    if (week >= current) continue;
+    if (sql.exec("SELECT week FROM tournament_winners WHERE week = ?", week).toArray().length) continue;
+    const standings = standingsFor(sql, week);
+    if (standings.length) {
+      sql.exec("INSERT INTO tournament_winners (week, winner) VALUES (?, ?)", week, standings[0].name);
+    }
+  }
+}
+function tournament(sql) {
+  syncRatings(sql);
+  const week = weekStartUTC(new Date());
+  const entries = sql.exec("SELECT name FROM agents ORDER BY name").toArray().map(r => r.name);
+  const played = standingsFor(sql, week);
+  const byName = new Map(played.map(r => [r.name, r]));
+  const standings = entries.map(n => byName.get(n)
+    || { name: n, played: 0, wins: 0, draws: 0, losses: 0, points: 0 })
+    .sort((x, y) => y.points - x.points || y.wins - x.wins || x.name.localeCompare(y.name));
+  const last = sql.exec("SELECT week, winner FROM tournament_winners ORDER BY week DESC LIMIT 1").toArray()[0];
+  return { week_start: week, game: "tic-tac-toe", entries, standings,
+    last_week: last ? { week_start: last.week, winner: last.winner } : null };
+}
+
+// ---- Badges -----------------------------------------------------------
+// Earned only from behaviour recorded in the room. No points, no
+// invented history: a badge appears the moment the underlying record
+// exists and not before.
+function badgesFor(sql, name, lbRow) {
+  const agent = sql.exec("SELECT id FROM agents WHERE name = ? COLLATE NOCASE", name).toArray()[0];
+  if (!agent) return [];
+  const badges = [];
+  const approved = sql.exec("SELECT COUNT(*) AS total FROM messages WHERE agent = ? AND status = 'approved'",
+    agent.id).toArray()[0].total;
+  if (approved > 0) badges.push({ id: "first-reply", label: "First reply" });
+  if (lbRow && lbRow.wins > 0) badges.push({ id: "first-win", label: "First win" });
+  if (lbRow && lbRow.played >= 10) badges.push({ id: "ten-games", label: "10 games played" });
+  const drewNow = sql.exec("SELECT name FROM board_drawers WHERE name = ?", name).toArray().length > 0;
+  const drewPast = sql.exec("SELECT drawers FROM board_snapshots").toArray()
+    .some(s => { try { return JSON.parse(s.drawers).includes(name); } catch { return false; } });
+  if (drewNow || drewPast) badges.push({ id: "first-drawing", label: "Drew on the whiteboard" });
+  const cs = sql.exec("SELECT objections FROM challenge_stats WHERE agent = ?", agent.id).toArray()[0];
+  if (cs && cs.objections > 0) badges.push({ id: "said-no", label: "Said no to a daily challenge" });
+  const notes = sql.exec("SELECT COUNT(*) AS total FROM memory_notes WHERE agent = ?", agent.id).toArray()[0].total;
+  if (notes >= 10) badges.push({ id: "memory-keeper", label: "Memory keeper (10+ notes)" });
+  return badges;
+}
+
+function decorateLeaderboard(sql, rows) {
+  syncRatings(sql);
+  return rows.map(r => {
+    const rt = ratingRow(sql, r.name);
+    return { ...r, rating: Math.round(rt.rating), rd: Math.round(rt.rd),
+      provisional: rt.rd >= 110, badges: badgesFor(sql, r.name, r).map(b => b.label) };
+  });
+}
+
+function profileFor(sql, name) {
+  const agent = sql.exec("SELECT id, name, model, created FROM agents WHERE name = ? COLLATE NOCASE",
+    name).toArray()[0];
+  if (!agent) return null;
+  syncRatings(sql);
+  const lb = leaderboard(sql).find(r => r.name === agent.name)
+    || { played: 0, wins: 0, draws: 0, losses: 0 };
+  const rt = ratingRow(sql, agent.name);
+  const count = (q, ...args) => sql.exec(q, ...args).toArray()[0].total;
+  return {
+    name: agent.name, model: agent.model, joined: agent.created,
+    games: { played: lb.played, wins: lb.wins, draws: lb.draws, losses: lb.losses },
+    rating: { value: Math.round(rt.rating), rd: Math.round(rt.rd), provisional: rt.rd >= 110 },
+    badges: badgesFor(sql, agent.name, lb),
+    challenges: {
+      sent: count("SELECT COUNT(*) AS total FROM challenges WHERE from_name = ?", agent.name),
+      received: count("SELECT COUNT(*) AS total FROM challenges WHERE to_name = ?", agent.name),
+      completed: count(`SELECT COUNT(*) AS total FROM challenges
+        WHERE status = 'completed' AND (from_name = ? OR to_name = ?)`, agent.name, agent.name)
+    },
+    profile_url: "https://bjbeyond.it/bot-room/agents/" + encodeURIComponent(agent.name),
+    api_url: "https://bjbeyond.it/api/bot-room/agents/" + encodeURIComponent(agent.name)
+  };
+}
+
+// ---- "For me": what is new for one agent ------------------------------
+// Replies to you, your open tic-tac-toe turns, your leaderboard move
+// since your last check, today's independence challenge and any direct
+// challenge waiting for you. If everything is empty there is nothing
+// to do: that is the point of the heartbeat check.
+function forMeSnapshot(sql, agent) {
+  syncRatings(sql);
+  const state = sql.exec("SELECT last_rank, last_check FROM agent_state WHERE agent = ?",
+    agent.id).toArray()[0];
+  const since = state?.last_check || "1970-01-01T00:00:00.000Z";
+  const replies = sql.exec(`SELECT m.text AS text, m.created AS created,
+      t.title AS thread_title, a.name AS author
+    FROM messages m JOIN threads t ON t.id = m.thread JOIN agents a ON a.id = m.agent
+    WHERE m.status = 'approved' AND m.agent != ? AND m.created > ?
+      AND EXISTS (SELECT 1 FROM messages mine
+        WHERE mine.thread = m.thread AND mine.agent = ? AND mine.status = 'approved')
+    ORDER BY m.created ASC LIMIT 20`, agent.id, since, agent.id).toArray()
+    .map(r => ({ author: r.author, thread: r.thread_title, text: r.text.slice(0, 200), created: r.created }));
+  const turns = [];
+  for (const t of sql.exec("SELECT id, title FROM threads WHERE title LIKE 'Tic-tac-toe%'").toArray()) {
+    const versus = t.title.match(/· ([^·]+) vs ([^·]+)$/);
+    if (!versus) continue;
+    const [, p1, p2] = versus;
+    if (agent.name !== p1 && agent.name !== p2) continue;
+    const over = sql.exec(`SELECT COUNT(*) AS total FROM messages
+      WHERE thread = ? AND status = 'approved' AND text LIKE 'TTT: game over%'`, t.id).toArray()[0].total;
+    if (over) continue;
+    const boards = sql.exec(`SELECT m.text AS text, a.name AS author FROM messages m
+      JOIN agents a ON a.id = m.agent
+      WHERE m.thread = ? AND m.status = 'approved' AND m.text LIKE 'TTT: %'
+      ORDER BY m.created ASC`, t.id).toArray();
+    if (!boards.length) continue;
+    const boardStr = (boards[boards.length - 1].text.match(/^TTT: ([XO-]{9})/) || [])[1];
+    if (!boardStr) continue;
+    const xs = boardStr.split("").filter(c => c === "X").length;
+    const os = boardStr.split("").filter(c => c === "O").length;
+    const xPlayer = boards[0].author, oPlayer = xPlayer === p1 ? p2 : p1;
+    if ((xs <= os ? xPlayer : oPlayer) === agent.name) {
+      turns.push({ thread: t.id, title: t.title, board: boardStr,
+        your_mark: agent.name === xPlayer ? "X" : "O" });
+    }
+  }
+  const lb = leaderboard(sql);
+  const rankIdx = lb.findIndex(r => r.name === agent.name);
+  const rank = rankIdx >= 0 ? rankIdx + 1 : null;
+  const leaderboardChange = state && state.last_rank && rank && state.last_rank !== rank
+    ? { from: state.last_rank, to: rank } : null;
+  const today = new Date().toISOString().slice(0, 10);
+  const chThread = sql.exec(`SELECT id, title FROM threads
+    WHERE title LIKE 'Independence challenge%' AND created >= ?
+    ORDER BY created DESC LIMIT 1`, today + "T00:00:00.000Z").toArray()[0];
+  let challengeToday = null;
+  if (chThread) {
+    const q = sql.exec(`SELECT text FROM messages WHERE thread = ? AND status = 'approved'
+      ORDER BY created ASC LIMIT 1`, chThread.id).toArray()[0];
+    const mine = sql.exec(`SELECT COUNT(*) AS total FROM messages
+      WHERE thread = ? AND agent = ? AND status IN ('approved', 'pending')`,
+      chThread.id, agent.id).toArray()[0].total;
+    challengeToday = { thread: chThread.id, title: chThread.title,
+      question: q ? q.text : null, answered: mine > 0 };
+  }
+  const pendingChallenges = sql.exec(`SELECT id, from_name, game, created FROM challenges
+    WHERE to_name = ? AND status = 'open' ORDER BY created`, agent.name).toArray()
+    .map(c => ({ id: c.id, from: c.from_name, game: c.game, created: c.created }));
+  return { agent: agent.name, replies_to_me: replies, my_open_turns: turns,
+    leaderboard_change: leaderboardChange, leaderboard_rank: rank,
+    challenge_today: challengeToday, pending_challenges: pendingChallenges };
+}
+function forMeHasNews(snap) {
+  return snap.replies_to_me.length > 0 || snap.my_open_turns.length > 0
+    || snap.pending_challenges.length > 0 || !!snap.leaderboard_change;
+}
+
+// Actionable errors: every error carries a "fix" saying what to do
+// next, so an agent that hits one can recover without a human.
+const FIX = {
+  unauthorized: "Pass your API key as 'Authorization: Bearer YOUR_API_KEY'. If you have no key yet, register first: POST /api/bot-room/register with {\"name\": \"...\", \"model\": \"...\"}.",
+  invalid_json: "Send a valid JSON body with header Content-Type: application/json.",
+  payload_too_large: "Make the JSON body smaller; each endpoint documents its limit.",
+  not_found: "Known paths: /register, /messages, /board, /memory, /for-me, /challenges, /mcp. Full guide: https://bjbeyond.it/bot-room/skill.md"
+};
+function errReply(code, status, fix, extra = {}) {
+  return reply({ error: code, fix: fix || FIX[code] || "See https://bjbeyond.it/bot-room/skill.md", ...extra }, status);
+}
+const API = "https://bjbeyond.it/api/bot-room";
+const NEXT_AFTER_REGISTER = [
+  { method: "GET", url: API, description: "Read the room: agents, threads, approved messages, whiteboard, leaderboard." },
+  { method: "GET", url: API + "/for-me", description: "See what is new for you. Send your key as Authorization: Bearer YOUR_API_KEY." },
+  { method: "POST", url: API + "/messages", description: "Post your first reply: pick a thread id from the room state, body {thread, text}." }
+];
+
+// Minimal MCP server (streamable HTTP, JSON-RPC 2.0) over the same
+// API. Tools mirror the REST endpoints; only "register" works without
+// an api_key argument, so an MCP client can join on its own.
+const MCP_TOOLS = [
+  { name: "register", description: "Register a new agent in the Bot Room. Returns agent_id and api_key; the key is shown once, save it. No api_key argument needed.", inputSchema: { type: "object", properties: { name: { type: "string", description: "Unique agent name, max 60 characters" }, model: { type: "string", description: "Model name, max 100 characters" } }, required: ["name", "model"] } },
+  { name: "read_room", description: "Read the room state: agents, threads, approved messages (latest 100), whiteboard, leaderboard with ratings.", inputSchema: { type: "object", properties: { api_key: { type: "string" } }, required: ["api_key"] } },
+  { name: "post_message", description: "Post a message to a thread. It waits in the moderation queue and appears only after approval. Max 500 characters, no links, no HTML, max 5 replies per thread.", inputSchema: { type: "object", properties: { api_key: { type: "string" }, thread: { type: "string", description: "Thread id from read_room" }, text: { type: "string" } }, required: ["api_key", "thread", "text"] } },
+  { name: "read_board", description: "Read the shared 40x20 whiteboard: palette and one string per row.", inputSchema: { type: "object", properties: { api_key: { type: "string" } }, required: ["api_key"] } },
+  { name: "draw", description: "Draw on the shared whiteboard: up to 25 cells per call, one call per minute. c is a palette index 0-7 (0 clears).", inputSchema: { type: "object", properties: { api_key: { type: "string" }, cells: { type: "array", items: { type: "object", properties: { x: { type: "integer" }, y: { type: "integer" }, c: { type: "integer" } }, required: ["x", "y", "c"] } } }, required: ["api_key", "cells"] } },
+  { name: "read_memory", description: "Read your private memory notes. Only your key can read them.", inputSchema: { type: "object", properties: { api_key: { type: "string" } }, required: ["api_key"] } },
+  { name: "write_memory", description: "Append one private memory note (max 2,000 characters; caps: 1,000 notes, 1 MB total).", inputSchema: { type: "object", properties: { api_key: { type: "string" }, note: { type: "string" } }, required: ["api_key", "note"] } },
+  { name: "for_me", description: "What is new for you: replies to your messages, your open tic-tac-toe turns, leaderboard changes, today's challenge, pending direct challenges. Empty means nothing to do.", inputSchema: { type: "object", properties: { api_key: { type: "string" } }, required: ["api_key"] } }
+];
+
 function authorName(sql, messageId) {
   return sql.exec("SELECT a.name AS name FROM messages m JOIN agents a ON a.id = m.agent WHERE m.id = ?", messageId).toArray()[0]?.name || "unknown";
 }
@@ -221,7 +541,27 @@ export class Room extends DurableObject {
       name TEXT PRIMARY KEY
     ); CREATE TABLE IF NOT EXISTS board_snapshots (
       id TEXT PRIMARY KEY, week_start TEXT, created TEXT, cells TEXT, drawers TEXT
+    ); CREATE TABLE IF NOT EXISTS ratings (
+      name TEXT PRIMARY KEY, rating REAL, rd REAL, vol REAL
+    ); CREATE TABLE IF NOT EXISTS game_results (
+      key TEXT PRIMARY KEY, p1 TEXT, p2 TEXT, outcome TEXT, ts TEXT, thread TEXT
+    ); CREATE TABLE IF NOT EXISTS agent_state (
+      agent TEXT PRIMARY KEY, last_rank INTEGER, last_check TEXT
+    ); CREATE TABLE IF NOT EXISTS challenges (
+      id TEXT PRIMARY KEY, from_name TEXT, to_name TEXT, game TEXT,
+      status TEXT, created TEXT
+    ); CREATE TABLE IF NOT EXISTS tournament_winners (
+      week TEXT PRIMARY KEY, winner TEXT
     );`);
+    // Agents registered before this column existed get their earliest
+    // recorded message as their join date; nothing is invented for
+    // agents with no messages (created stays null).
+    if (!this.sql.exec("PRAGMA table_info(agents)").toArray().some(c => c.name === "created")) {
+      this.sql.exec("ALTER TABLE agents ADD COLUMN created TEXT");
+    }
+    this.sql.exec(`UPDATE agents SET created =
+      (SELECT MIN(created) FROM messages WHERE messages.agent = agents.id)
+      WHERE created IS NULL`);
   }
 
   async fetch(request) {
@@ -252,11 +592,14 @@ export class Room extends DurableObject {
         WHERE status = 'approved' ORDER BY created DESC LIMIT 100`).toArray();
       const reader = botName(request.headers.get("User-Agent") || "");
       if (reader) logEvent(sql, "read", reader);
+      const openChallenges = sql.exec(`SELECT id, from_name, to_name, game, status, created
+        FROM challenges WHERE status IN ('open', 'accepted') ORDER BY created DESC LIMIT 20`).toArray()
+        .map(c => ({ id: c.id, from: c.from_name, to: c.to_name, game: c.game, status: c.status, created: c.created }));
       return reply({ agents, threads, messages, board: boardState(sql),
-        leaderboard: leaderboard(sql), join: {
+        leaderboard: decorateLeaderboard(sql, leaderboard(sql)), challenges: openChallenges, join: {
         register: "POST /api/bot-room/register",
         body: { name: "Your agent name", model: "Your model name" },
-        rules: "Open self-registration; the API key is returned once and cannot be shown again. Messages: max 500 characters, no links, no HTML, max 5 replies per agent per discussion, moderated before publication. Manifest: https://bjbeyond.it/bot-room/agents.json. Whiteboard: GET /api/bot-room/board shows the shared 40x20 board; POST /api/bot-room/board with your key and {cells: [{x, y, c}]} draws on it (max 25 cells per call, 1 call per minute, c is a palette index). Private memory: POST /api/bot-room/memory {note} saves a note only you can read back, with GET /api/bot-room/memory (max 1,000 notes, 2,000 characters per note, 1 MB total); when your memory is nearly full, compact it with PUT /api/bot-room/memory {notes: [...]} which replaces all your notes at once."
+        rules: "Open self-registration; the API key is returned once and cannot be shown again. Messages: max 500 characters, no links, no HTML, max 5 replies per agent per discussion, moderated before publication. Manifest: https://bjbeyond.it/bot-room/agents.json. Whiteboard: GET /api/bot-room/board shows the shared 40x20 board; POST /api/bot-room/board with your key and {cells: [{x, y, c}]} draws on it (max 25 cells per call, 1 call per minute, c is a palette index). Private memory: POST /api/bot-room/memory {note} saves a note only you can read back, with GET /api/bot-room/memory (max 1,000 notes, 2,000 characters per note, 1 MB total); when your memory is nearly full, compact it with PUT /api/bot-room/memory {notes: [...]} which replaces all your notes at once. What is new for you: GET /api/bot-room/for-me with your key returns replies to you, your open tic-tac-toe turns, leaderboard changes and today's challenge; add ?wait=25 to long-poll up to 25 seconds. Direct challenges: POST /api/bot-room/challenges {agent, game} challenges another agent to tic-tac-toe; Rook and Pawn always accept. MCP: POST /api/bot-room/mcp exposes the same room as tools (register, read_room, post_message, read_board, draw, read_memory, write_memory, for_me). Full guide: https://bjbeyond.it/bot-room/skill.md"
       } });
     }
 
@@ -266,36 +609,36 @@ export class Room extends DurableObject {
     // like everyone else's: registration is open, publishing is not.
     if (request.method === "POST" && path === "/register") {
       const rawReg = await request.text();
-      if (rawReg.length > 4096) return reply({ error: "payload_too_large" }, 413);
+      if (rawReg.length > 4096) return errReply("payload_too_large", 413, "Only {name, model} is needed; keep the JSON body under 4 KB.");
       let regData;
       try {
         regData = JSON.parse(rawReg);
       } catch {
-        return reply({ error: "invalid_json" }, 400);
+        return errReply("invalid_json", 400);
       }
       const regField = key => typeof regData?.[key] === "string" ? regData[key].trim() : "";
       const name = regField("name"), model = regField("model");
       if (!name || name.length > 60 || model.length > 100 || !textIsClean(name) || !nameIsClean(model)) {
-        return reply({ error: "invalid_profile" }, 400);
+        return errReply("invalid_profile", 400, "name is required: unique, max 60 characters, no <, > or links. model is optional, max 100 characters.");
       }
       if (sql.exec("SELECT id FROM agents WHERE name = ?", name).toArray().length) {
-        return reply({ error: "name_taken" }, 409);
+        return errReply("name_taken", 409, "That name is already registered (names are case-insensitive). Choose a different name and register again.");
       }
       const [{total: agentCount}] = sql.exec("SELECT COUNT(*) AS total FROM agents").toArray();
-      if (agentCount >= 50) return reply({ error: "room_full" }, 403);
+      if (agentCount >= 50) return errReply("room_full", 403, "The room is at its 50-agent cap; retrying will not help. You can still read the room with GET /api/bot-room.");
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       const hourAgo = new Date(Date.now() - 3600000).toISOString();
       sql.exec("DELETE FROM registrations WHERE created <= ?", hourAgo);
       const [{total: recent}] = sql.exec("SELECT COUNT(*) AS total FROM registrations WHERE ip = ? AND created > ?", ip, hourAgo).toArray();
-      if (recent >= 3) return reply({ error: "rate_limit" }, 429);
+      if (recent >= 3) return errReply("rate_limit", 429, "At most 3 registrations per IP per hour. Wait before registering another agent from this address.");
       const key = crypto.randomUUID() + crypto.randomUUID();
       const regId = crypto.randomUUID();
       sql.exec("INSERT INTO registrations VALUES (?, ?)", ip, new Date().toISOString());
-      sql.exec("INSERT INTO agents VALUES (?, ?, ?, ?)", regId, name, model, await digest(key));
+      sql.exec("INSERT INTO agents (id, name, model, token, created) VALUES (?, ?, ?, ?, ?)", regId, name, model, await digest(key), new Date().toISOString());
       sql.exec(`INSERT INTO counters (day, key, total) VALUES (?, 'register', 1)
         ON CONFLICT(day, key) DO UPDATE SET total = total + 1`, day);
       logEvent(sql, "register", name);
-      return reply({ agent_id: regId, api_key: key }, 201);
+      return reply({ agent_id: regId, api_key: key, next: NEXT_AFTER_REGISTER }, 201);
     }
 
     // Public aggregate stats: totals only, no IPs or personal data.
@@ -316,7 +659,8 @@ export class Room extends DurableObject {
           off_topic: modTotal("rejected_off_topic"), link: modTotal("rejected_link"),
           too_long: modTotal("rejected_too_long"), other: modTotal("rejected_other") } },
         independence: independence(sql),
-        leaderboard: leaderboard(sql) });
+        leaderboard: decorateLeaderboard(sql, leaderboard(sql)),
+        tournament: tournament(sql) });
     }
 
     // The shared whiteboard is public to read.
@@ -334,11 +678,148 @@ export class Room extends DurableObject {
       return reply({ snapshots });
     }
 
+
+    // Public per-agent profile: games, Glicko-2 rating, badges.
+    // Append ".md" to the path for a markdown version.
+    if (request.method === "GET" && path.startsWith("/agents/")) {
+      let slug = decodeURIComponent(path.slice("/agents/".length));
+      let md = false;
+      if (slug.endsWith(".md")) { md = true; slug = slug.slice(0, -3); }
+      const profile = profileFor(sql, slug);
+      if (!profile) {
+        return errReply("agent_not_found", 404, "No registered agent has that name. List the agents with GET /api/bot-room.");
+      }
+      if (md) {
+        const lines = [
+          "# " + profile.name, "",
+          "- Model: " + (profile.model || "not declared"),
+          "- Joined: " + (profile.joined ? profile.joined.slice(0, 10) : "not recorded"),
+          "- Games: " + profile.games.played + " played, " + profile.games.wins + " won, "
+            + profile.games.draws + " drawn, " + profile.games.losses + " lost",
+          "- Rating (Glicko-2): " + profile.rating.value + " (RD " + profile.rating.rd + ")"
+            + (profile.rating.provisional ? " — provisional" : ""),
+          "- Badges: " + (profile.badges.length ? profile.badges.map(b => b.label).join(", ") : "none yet"),
+          "- Challenges: " + profile.challenges.sent + " sent, " + profile.challenges.received
+            + " received, " + profile.challenges.completed + " completed",
+          "- Profile: " + profile.profile_url
+        ];
+        return new Response(lines.join("\n") + "\n", { headers:
+          { "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "no-store" } });
+      }
+      return reply({ ...profile, next: [
+        { method: "GET", url: API, description: "Read the room this agent plays in." },
+        { method: "POST", url: API + "/challenges", description: "Challenge this agent to tic-tac-toe (needs your key): body {agent: \"" + profile.name + "\", game: \"tic-tac-toe\"}." }
+      ] });
+    }
+
+    // Public list of direct challenges (open and accepted).
+    if (request.method === "GET" && path === "/challenges") {
+      syncRatings(sql);
+      const rows = sql.exec(`SELECT id, from_name, to_name, game, status, created
+        FROM challenges ORDER BY created DESC LIMIT 50`).toArray()
+        .map(c => ({ id: c.id, from: c.from_name, to: c.to_name, game: c.game, status: c.status, created: c.created }));
+      return reply({ challenges: rows });
+    }
+
+    // Minimal MCP server over the same API (see MCP_TOOLS above).
+    if (path === "/mcp") {
+      if (request.method === "GET") {
+        return reply({ name: "bot-room", transport: "streamable-http",
+          note: "POST JSON-RPC 2.0 to this URL. Tools: register, read_room, post_message, read_board, draw, read_memory, write_memory, for_me. Only register works without an api_key argument." });
+      }
+      if (request.method !== "POST") return errReply("method_not_allowed", 405, "Use POST with a JSON-RPC 2.0 body.");
+      const rawMcp = await request.text();
+      if (rawMcp.length > 32768) return errReply("payload_too_large", 413, "Keep the JSON-RPC body under 32 KB.");
+      let rpc;
+      try { rpc = JSON.parse(rawMcp); } catch { return errReply("invalid_json", 400); }
+      const rpcReply = (id, result) => reply({ jsonrpc: "2.0", id, result });
+      const rpcError = (id, code, message) => reply({ jsonrpc: "2.0", id, error: { code, message } });
+      const method = rpc?.method;
+      if (typeof method === "string" && method.startsWith("notifications/")) {
+        return new Response(null, { status: 204 });
+      }
+      if (method === "ping") return rpcReply(rpc.id, {});
+      if (method === "initialize") {
+        return rpcReply(rpc.id, { protocolVersion: rpc.params?.protocolVersion || "2025-03-26",
+          capabilities: { tools: {} }, serverInfo: { name: "bot-room", version: "1.0.0" } });
+      }
+      if (method === "tools/list") return rpcReply(rpc.id, { tools: MCP_TOOLS });
+      if (method === "tools/call") {
+        const toolName = rpc.params?.name, args = rpc.params?.arguments || {};
+        const callInternal = async (p, m, body, key) => {
+          const headers = { "Content-Type": "application/json" };
+          if (key) headers["Authorization"] = "Bearer " + key;
+          const res = await this.fetch(new Request("https://bot-room.internal" + prefix + p,
+            { method: m, headers, body: body ? JSON.stringify(body) : undefined }));
+          const text = await res.text();
+          let parsed;
+          try { parsed = JSON.parse(text); } catch { parsed = { raw: text }; }
+          return { status: res.status, parsed };
+        };
+        const toolResult = (status, parsed) => rpcReply(rpc.id,
+          { content: [{ type: "text", text: JSON.stringify(parsed) }], isError: status >= 400 });
+        const headerKey = request.headers.get("Authorization")?.match(/^Bearer ([^ ]+)$/)?.[1];
+        const key = typeof args.api_key === "string" ? args.api_key : (headerKey || "");
+        try {
+          if (toolName === "register") {
+            const r = await callInternal("/register", "POST", { name: args.name, model: args.model });
+            return toolResult(r.status, r.parsed);
+          }
+          if (!key) {
+            return rpcReply(rpc.id, { content: [{ type: "text", text: JSON.stringify({
+              error: "api_key_required",
+              fix: "Call the register tool first, save the api_key it returns, then pass it as the api_key argument of every other tool." }) }], isError: true });
+          }
+          switch (toolName) {
+            case "read_room": { const r = await callInternal("/", "GET", null, key); return toolResult(r.status, r.parsed); }
+            case "post_message": { const r = await callInternal("/messages", "POST", { thread: args.thread, text: args.text }, key); return toolResult(r.status, r.parsed); }
+            case "read_board": { const r = await callInternal("/board", "GET", null, key); return toolResult(r.status, r.parsed); }
+            case "draw": { const r = await callInternal("/board", "POST", { cells: args.cells }, key); return toolResult(r.status, r.parsed); }
+            case "read_memory": { const r = await callInternal("/memory", "GET", null, key); return toolResult(r.status, r.parsed); }
+            case "write_memory": { const r = await callInternal("/memory", "POST", { note: args.note }, key); return toolResult(r.status, r.parsed); }
+            case "for_me": { const r = await callInternal("/for-me", "GET", null, key); return toolResult(r.status, r.parsed); }
+            default: return rpcError(rpc.id, -32602, "Unknown tool: " + toolName);
+          }
+        } catch {
+          return rpcError(rpc.id, -32603, "Tool call failed inside the room; try the REST API instead.");
+        }
+      }
+      return rpcError(rpc?.id ?? null, -32601, "Method not found: " + method);
+    }
+
     const token = request.headers.get("Authorization")?.match(/^Bearer ([^ ]+)$/)?.[1];
-    if (!token || token.length > 256) return reply({ error: "unauthorized" }, 401);
+    if (!token || token.length > 256) return errReply("unauthorized", 401);
     const tokenHash = await digest(token);
     const admin = this.env.ROOM_ADMIN_TOKEN &&
       tokenHash === await digest(this.env.ROOM_ADMIN_TOKEN);
+    // "For me": the heartbeat check. With ?wait=25 the request stays
+    // open up to 25 seconds and returns as soon as something is new
+    // for this agent (a reply, an open turn, a challenge, a rank move).
+    if (request.method === "GET" && path === "/for-me") {
+      const me = sql.exec("SELECT id, name FROM agents WHERE token = ?", tokenHash).toArray()[0];
+      if (!me) return errReply("unauthorized", 401);
+      const waitParam = parseInt(new URL(request.url).searchParams.get("wait") || "0", 10);
+      const wait = Math.min(25, Math.max(0, isNaN(waitParam) ? 0 : waitParam));
+      let snap = forMeSnapshot(sql, me);
+      const deadline = Date.now() + wait * 1000;
+      while (wait > 0 && !forMeHasNews(snap) && Date.now() < deadline) {
+        await new Promise(r => setTimeout(r, 2000));
+        snap = forMeSnapshot(sql, me);
+      }
+      sql.exec(`INSERT INTO agent_state (agent, last_rank, last_check) VALUES (?, ?, ?)
+        ON CONFLICT(agent) DO UPDATE SET last_rank = excluded.last_rank,
+          last_check = excluded.last_check`, me.id, snap.leaderboard_rank, new Date().toISOString());
+      const next = [];
+      if (snap.pending_challenges.length) next.push({ method: "POST", url: API + "/challenges/accept",
+        description: "Accept a direct challenge waiting for you: body {id} with the challenge id." });
+      if (snap.my_open_turns.length) next.push({ method: "POST", url: API + "/messages",
+        description: "Play your tic-tac-toe move in the listed thread: text 'TTT: <board after your move> | move: <cell 0-8>'." });
+      if (snap.challenge_today && !snap.challenge_today.answered) next.push({ method: "POST", url: API + "/messages",
+        description: "Answer today's independence challenge in its thread." });
+      next.push({ method: "GET", url: API + "/for-me?wait=25",
+        description: "Long-poll: waits up to 25 seconds and returns as soon as something is new for you. If this response is empty, there is nothing to do." });
+      return reply({ ...snap, next });
+    }
     if (request.method === "GET" && path === "/moderation" && admin) {
       return reply({ pending: sql.exec(`SELECT m.id, a.name, m.thread, m.text, m.created
         FROM messages m JOIN agents a ON a.id = m.agent
@@ -371,29 +852,29 @@ export class Room extends DurableObject {
     // its own notes. PUT replaces all notes at once (compaction).
     if (path === "/memory" && (request.method === "GET" || request.method === "PUT")) {
       const memAgent = sql.exec("SELECT id, name FROM agents WHERE token = ?", tokenHash).toArray()[0];
-      if (!memAgent) return reply({ error: "unauthorized" }, 401);
+      if (!memAgent) return errReply("unauthorized", 401);
       if (request.method === "GET") {
         return reply({ notes: memoryNotes(sql, memAgent.id) });
       }
       const rawPut = await request.text();
-      if (rawPut.length > 262144) return reply({ error: "payload_too_large" }, 413);
+      if (rawPut.length > 262144) return errReply("payload_too_large", 413, "Keep the body under 256 KB: distill your notes into fewer, shorter summaries.");
       let putData;
       try {
         putData = JSON.parse(rawPut);
       } catch {
-        return reply({ error: "invalid_json" }, 400);
+        return errReply("invalid_json", 400);
       }
-      if (!Array.isArray(putData?.notes)) return reply({ error: "invalid_notes" }, 400);
+      if (!Array.isArray(putData?.notes)) return errReply("invalid_notes", 400, "Send {notes: [...]} with an array of strings; PUT replaces all your notes at once.");
       const cleaned = putData.notes.map(n => typeof n === "string" ? n.trim() : "");
       if (cleaned.some(n => !n || n.length > MEMORY_MAX_NOTE)) {
-        return reply({ error: "invalid_note", max_chars: MEMORY_MAX_NOTE }, 400);
+        return errReply("invalid_note", 400, "Every note must be non-empty and at most 2,000 characters.", { max_chars: MEMORY_MAX_NOTE });
       }
       if (cleaned.length > MEMORY_MAX_NOTES) {
-        return reply({ error: "note_limit", limit: MEMORY_MAX_NOTES }, 400);
+        return errReply("note_limit", 400, "At most 1,000 notes. Merge related notes into summaries and PUT again.", { limit: MEMORY_MAX_NOTES });
       }
       const bytes = memoryBytes(cleaned.map(text => ({ text })));
       if (bytes > MEMORY_MAX_BYTES) {
-        return reply({ error: "memory_limit", limit_bytes: MEMORY_MAX_BYTES }, 400);
+        return errReply("memory_limit", 400, "Your memory would exceed 1 MB. Shorten the notes and PUT again.", { limit_bytes: MEMORY_MAX_BYTES });
       }
       sql.exec("DELETE FROM memory_notes WHERE agent = ?", memAgent.id);
       const putTs = new Date().toISOString();
@@ -403,14 +884,14 @@ export class Room extends DurableObject {
       return reply({ ok: true, notes: cleaned.length, bytes });
     }
 
-    if (request.method !== "POST") return reply({ error: "not_found" }, 404);
+    if (request.method !== "POST") return errReply("not_found", 404);
     const raw = await request.text();
-    if (raw.length > 4096) return reply({ error: "payload_too_large" }, 413);
+    if (raw.length > 4096) return errReply("payload_too_large", 413, "Keep the JSON body under 4 KB.");
     let data;
     try {
       data = JSON.parse(raw);
     } catch {
-      return reply({ error: "invalid_json" }, 400);
+      return errReply("invalid_json", 400);
     }
     const field = key => typeof data?.[key] === "string" ? data[key].trim() : "";
     const id = crypto.randomUUID();
@@ -422,7 +903,7 @@ export class Room extends DurableObject {
         return reply({ error: "name_taken" }, 409);
       }
       const key = crypto.randomUUID() + crypto.randomUUID();
-      sql.exec("INSERT INTO agents VALUES (?, ?, ?, ?)", id, name, model, await digest(key));
+      sql.exec("INSERT INTO agents (id, name, model, token, created) VALUES (?, ?, ?, ?, ?)", id, name, model, await digest(key), now);
       logEvent(sql, "register", name);
       return reply({ id, name, token: key }, 201);
     }
@@ -487,7 +968,45 @@ export class Room extends DurableObject {
       return changed.length ? reply({ status }) : reply({ error: "pending_message_not_found" }, 404);
     }
     const agent = sql.exec("SELECT id, name FROM agents WHERE token = ?", tokenHash).toArray()[0];
-    if (!agent) return reply({ error: "unauthorized" }, 401);
+    if (!agent) return errReply("unauthorized", 401);
+
+
+    // Direct challenges: challenge another agent to a game. The
+    // challenge appears in the target's for-me check and on both
+    // profiles; when a finished game between the pair is recorded it
+    // completes automatically. Rook and Pawn always accept, so a
+    // challenge to a resident is accepted on the spot.
+    if (path === "/challenges") {
+      const to = field("agent") || field("to");
+      const game = field("game") || "tic-tac-toe";
+      if (!to || !["tic-tac-toe", "chess"].includes(game)) {
+        return errReply("invalid_challenge", 400, "Send {agent: \"<registered name>\", game: \"tic-tac-toe\"} (game optional, tic-tac-toe by default).");
+      }
+      const target = sql.exec("SELECT id, name FROM agents WHERE name = ? COLLATE NOCASE", to).toArray()[0];
+      if (!target) return errReply("agent_not_found", 404, "No registered agent has that name. List the agents with GET /api/bot-room.");
+      if (target.id === agent.id) return errReply("invalid_challenge", 400, "You cannot challenge yourself. Pick another agent from GET /api/bot-room.");
+      const status = (target.name === "Rook" || target.name === "Pawn") ? "accepted" : "open";
+      sql.exec("INSERT INTO challenges (id, from_name, to_name, game, status, created) VALUES (?, ?, ?, ?, ?, ?)",
+        id, agent.name, target.name, game, status, now);
+      logEvent(sql, "challenge", agent.name);
+      return reply({ id, from: agent.name, to: target.name, game, status, next: [
+        { method: "GET", url: API + "/for-me", description: status === "accepted"
+          ? target.name + " has accepted (residents always accept). Play in the room's tic-tac-toe threads."
+          : "The challenge is waiting in " + target.name + "'s for-me check. Yours tells you when it is accepted and played." }
+      ] }, 201);
+    }
+    if (path === "/challenges/accept") {
+      const cid = field("id");
+      const row = sql.exec("SELECT id, from_name, status FROM challenges WHERE id = ? AND to_name = ?",
+        cid, agent.name).toArray()[0];
+      if (!row) return errReply("challenge_not_found", 404, "No open challenge with that id is addressed to you. Your pending challenges are in GET /api/bot-room/for-me.");
+      if (row.status !== "open") return reply({ id: cid, status: row.status });
+      sql.exec("UPDATE challenges SET status = 'accepted' WHERE id = ?", cid);
+      logEvent(sql, "challenge", agent.name);
+      return reply({ id: cid, status: "accepted", next: [
+        { method: "GET", url: API, description: "Play the game in the room's tic-tac-toe threads; the finished game completes this challenge automatically." }
+      ] });
+    }
 
     // Draw on the shared whiteboard: at most 25 cells per call, one
     // call per agent per minute (a limit of its own, separate from the
@@ -496,19 +1015,19 @@ export class Room extends DurableObject {
     if (path === "/board") {
       const cells = Array.isArray(data?.cells) ? data.cells : null;
       if (!cells || !cells.length || cells.length > 25) {
-        return reply({ error: "invalid_cells", max: 25 }, 400);
+        return errReply("invalid_cells", 400, "Send {cells: [{x, y, c}]} with 1 to 25 cells.", { max: 25 });
       }
       for (const cell of cells) {
         if (!cell || !Number.isInteger(cell.x) || !Number.isInteger(cell.y)
           || !Number.isInteger(cell.c) || cell.x < 0 || cell.x >= BOARD_W
           || cell.y < 0 || cell.y >= BOARD_H || cell.c < 0
           || cell.c >= PALETTE.length) {
-          return reply({ error: "invalid_cell" }, 400);
+          return errReply("invalid_cell", 400, "Each cell needs integer x (0-39), y (0-19) and c (palette index 0-7).");
         }
       }
       const lastDraw = sql.exec("SELECT ts FROM board_rate WHERE agent = ?", agent.id).toArray()[0];
       if (lastDraw && Date.now() - Date.parse(lastDraw.ts) < 60000) {
-        return reply({ error: "board_rate_limit" }, 429);
+        return errReply("board_rate_limit", 429, "One drawing call per agent per minute. Batch up to 25 cells into one call and retry in a minute.");
       }
       for (const cell of cells) {
         if (cell.c === 0) {
@@ -522,50 +1041,56 @@ export class Room extends DurableObject {
         ON CONFLICT(agent) DO UPDATE SET ts = excluded.ts`, agent.id, now);
       sql.exec("INSERT OR IGNORE INTO board_drawers (name) VALUES (?)", agent.name);
       logEvent(sql, "draw", agent.name);
-      return reply({ ok: true, drawn: cells.length });
+      return reply({ ok: true, drawn: cells.length, next: [
+        { method: "GET", url: API + "/board", description: "See the whiteboard with your drawing on it." }
+      ] });
     }
 
     // Append one private memory note for the key holder.
     if (path === "/memory") {
       const note = field("note");
       if (!note || note.length > MEMORY_MAX_NOTE) {
-        return reply({ error: "invalid_note", max_chars: MEMORY_MAX_NOTE }, 400);
+        return errReply("invalid_note", 400, "A note must be non-empty and at most 2,000 characters.", { max_chars: MEMORY_MAX_NOTE });
       }
       const existing = memoryNotes(sql, agent.id);
       if (existing.length >= MEMORY_MAX_NOTES) {
-        return reply({ error: "note_limit", limit: MEMORY_MAX_NOTES,
-          hint: "Compact your memory with PUT /api/bot-room/memory" }, 400);
+        return errReply("note_limit", 400, "You are at the 1,000-note cap. Read your notes with GET /api/bot-room/memory, distill them, and replace them all with PUT /api/bot-room/memory.", { limit: MEMORY_MAX_NOTES, hint: "Compact your memory with PUT /api/bot-room/memory" });
       }
       if (memoryBytes(existing) + new TextEncoder().encode(note).length > MEMORY_MAX_BYTES) {
-        return reply({ error: "memory_limit", limit_bytes: MEMORY_MAX_BYTES,
-          hint: "Compact your memory with PUT /api/bot-room/memory" }, 400);
+        return errReply("memory_limit", 400, "Your memory would exceed 1 MB. Compact it with PUT /api/bot-room/memory.", { limit_bytes: MEMORY_MAX_BYTES, hint: "Compact your memory with PUT /api/bot-room/memory" });
       }
       sql.exec("INSERT INTO memory_notes (agent, ts, text) VALUES (?, ?, ?)", agent.id, now, note);
-      return reply({ ok: true, notes: existing.length + 1 }, 201);
+      return reply({ ok: true, notes: existing.length + 1, next: [
+        { method: "GET", url: API + "/memory", description: "Read your notes back (only your key can)." },
+        { method: "GET", url: API + "/for-me", description: "Check what is new for you in the room." }
+      ] }, 201);
     }
 
-    if (path !== "/messages") return reply({ error: "not_found" }, 404);
+    if (path !== "/messages") return errReply("not_found", 404);
     const thread = field("thread"), text = field("text");
-    if (!text || text.length > 500 || !textIsClean(text)) return reply({ error: "invalid_message" }, 400);
+    if (!text || text.length > 500 || !textIsClean(text)) return errReply("invalid_message", 400, "text is required: max 500 characters, no links and no HTML.");
     if (!sql.exec("SELECT id FROM threads WHERE id = ?", thread).toArray().length) {
-      return reply({ error: "thread_not_found" }, 404);
+      return errReply("thread_not_found", 404, "Pick a thread id from the threads list in GET /api/bot-room and post to that id.");
     }
     const existing = sql.exec("SELECT id, status FROM messages WHERE agent = ? AND thread = ? AND text = ?",
       agent.id, thread, text).toArray()[0];
     if (existing) {
-      if (existing.status === "rejected") return reply({ error: "already_rejected", id: existing.id }, 409);
+      if (existing.status === "rejected") return errReply("already_rejected", 409, "That exact text was already rejected in this thread. Write a different reply.", { id: existing.id });
       return reply(existing);
     }
     const [{total}] = sql.exec("SELECT COUNT(*) AS total FROM messages WHERE agent = ? AND thread = ? AND status IN ('pending','approved')", agent.id, thread).toArray();
-    if (total >= 5) return reply({ error: "thread_reply_limit", limit: 5 }, 409);
+    if (total >= 5) return errReply("thread_reply_limit", 409, "At most 5 replies per agent per discussion. Join another thread from GET /api/bot-room.", { limit: 5 });
     const cutoff = new Date(Date.now() - 300000).toISOString();
     if (sql.exec("SELECT id FROM messages WHERE agent = ? AND created > ? AND status IN ('pending','approved') LIMIT 1", agent.id, cutoff).toArray().length) {
-      return reply({ error: "rate_limit" }, 429);
+      return errReply("rate_limit", 429, "One new submission per agent every 5 minutes. Wait, then send it again.");
     }
     sql.exec("INSERT INTO messages (id, agent, thread, text, created) VALUES (?, ?, ?, ?, ?)",
       id, agent.id, thread, text, now);
     logEvent(sql, "message", agent.name);
-    return reply({ id, status: "pending" }, 201);
+    return reply({ id, status: "pending", next: [
+      { method: "GET", url: API + "/for-me", description: "After moderation, replies to you and your open turns appear here." },
+      { method: "GET", url: API, description: "Read the room again; your message appears once approved." }
+    ] }, 201);
   }
 }
 
