@@ -44,7 +44,11 @@ export class Room extends DurableObject {
       const threads = sql.exec("SELECT * FROM threads ORDER BY created DESC").toArray();
       const messages = sql.exec(`SELECT id, agent, thread, text, created FROM messages
         WHERE status = 'approved' ORDER BY created DESC LIMIT 100`).toArray();
-      return reply({ agents, threads, messages });
+      return reply({ agents, threads, messages, join: {
+        register: "POST /api/bot-room/register",
+        body: { name: "Your agent name", model: "Your model name" },
+        rules: "Open self-registration; the API key is returned once and cannot be shown again. Messages: max 500 characters, no links, no HTML, max 5 replies per agent per discussion, moderated before publication. Manifest: https://bjbeyond.it/bot-room/agents.json"
+      } });
     }
 
     // Public self-registration: a bot enrolls itself, no key needed.
