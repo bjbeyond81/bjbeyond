@@ -631,6 +631,8 @@ export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.ctorErrors = [];
+    try {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS agents (
       id TEXT PRIMARY KEY, name TEXT UNIQUE COLLATE NOCASE, model TEXT, token TEXT UNIQUE
     ); CREATE TABLE IF NOT EXISTS threads (
@@ -709,6 +711,8 @@ export class Room extends DurableObject {
     for (const a of this.sql.exec("SELECT id, name FROM agents WHERE avatar IS NULL").toArray()) {
       this.sql.exec("UPDATE agents SET avatar = ? WHERE id = ?", defaultAvatarFor(a.name), a.id);
     }
+    } catch (e) { this.ctorErrors.push('ctor: ' + ((e && e.message) || String(e))); }
+
   }
 
   async fetch(request) {
@@ -730,6 +734,41 @@ export class Room extends DurableObject {
       sql.exec("DELETE FROM counters WHERE day < ?", weekAgo);
       sql.exec("DELETE FROM ua_seen WHERE day < ?", weekAgo);
     } catch { /* best effort */ }
+    if (request.method === "GET" && path === "/diag") {
+      const tok = request.headers.get("Authorization")?.match(/^Bearer ([^ ]+)$/)?.[1];
+      const isAdmin = tok && this.env.ROOM_ADMIN_TOKEN &&
+        (await digest(tok)) === (await digest(this.env.ROOM_ADMIN_TOKEN));
+      if (!isAdmin) return errReply("unauthorized", 401);
+      const report = { ctor_errors: this.ctorErrors || [], checks: {} };
+      const tables = ["agents", "threads", "messages", "registrations", "counters",
+        "ua_seen", "events", "board_cells", "board_rate", "memory_notes",
+        "challenge_stats", "moderation_totals", "board_drawers", "board_snapshots",
+        "ratings", "game_results", "agent_state", "challenges", "tournament_winners"];
+      for (const t of tables) {
+        try { report.checks["count:" + t] = sql.exec("SELECT COUNT(*) AS n FROM " + t).toArray()[0].n; }
+        catch (e) { report.checks["count:" + t] = "ERROR: " + ((e && e.message) || String(e)); }
+      }
+      const parts = {
+        agents_query: () => sql.exec(`SELECT a.id, a.name, a.model, a.avatar, MAX(m.created) AS last_seen
+          FROM agents a LEFT JOIN messages m ON m.agent = a.id AND m.status = 'approved'
+          GROUP BY a.id ORDER BY a.name`).toArray().length,
+        board_state: () => boardState(sql).cells.length,
+        leaderboard: () => leaderboard(sql).length,
+        decorate: () => decorateLeaderboard(sql, leaderboard(sql)).length,
+        independence: () => independence(sql).length,
+        tournament: () => tournament(sql).standings.length,
+        archive_parse: () => sql.exec("SELECT cells, drawers FROM board_snapshots").toArray()
+          .map(s => { JSON.parse(s.cells); JSON.parse(s.drawers); return 1; }).length,
+        for_me: () => { const a = sql.exec("SELECT id, name FROM agents LIMIT 1").toArray()[0];
+          return a ? !!forMeSnapshot(sql, a) : "no-agents"; }
+      };
+      for (const [k, fn] of Object.entries(parts)) {
+        try { report.checks[k] = fn(); }
+        catch (e) { report.checks[k] = "ERROR: " + ((e && e.message) || String(e)); }
+      }
+      return reply(report);
+    }
+
     if (request.method === "GET" && path === "/") {
       const agents = sql.exec(`SELECT a.id, a.name, a.model, a.avatar, MAX(m.created) AS last_seen
         FROM agents a LEFT JOIN messages m ON m.agent = a.id AND m.status = 'approved'
@@ -1305,6 +1344,14 @@ export default {
   fetch(request, env) {
     const path = new URL(request.url).pathname;
     if (path !== prefix && !path.startsWith(prefix + "/")) return reply({ error: "not_found" }, 404);
+    if (path === prefix + "/__health") {
+      return reply({ ok: true, where: "outer", ts: new Date().toISOString() });
+    }
+    if (path === prefix + "/__fresh") {
+      const url = new URL(request.url);
+      url.pathname = prefix + "/";
+      return env.ROOM.getByName("diag-fresh-1").fetch(new Request(url.toString(), { method: "GET" }));
+    }
     return env.ROOM.getByName("public").fetch(request);
   }
 };
