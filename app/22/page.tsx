@@ -3,7 +3,9 @@ import type { Metadata } from 'next';
 const bookUrl = 'https://22.bjbeyond.it/en/';
 
 export const metadata: Metadata = {
-  title: 'Twenty-Two',
+  title: { absolute: 'Twenty-Two — Book by BJ Beyond' },
+  description:
+    'Twenty-Two, a book by BJ Beyond: seven months with a machine that always told me I was right. Released 7 December 2026, in Italian and English.',
   alternates: { canonical: bookUrl },
 };
 

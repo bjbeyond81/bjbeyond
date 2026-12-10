@@ -3,7 +3,9 @@ import type { Metadata } from 'next';
 const bookUrl = 'https://22.bjbeyond.it/';
 
 export const metadata: Metadata = {
-  title: 'Ventidue',
+  title: { absolute: 'Ventidue — Libro di BJ Beyond' },
+  description:
+    'Ventidue, il libro di BJ Beyond: sette mesi con una macchina che mi dava sempre ragione. Uscito il 7 dicembre 2026, in italiano e inglese.',
   alternates: { canonical: bookUrl },
 };
 
