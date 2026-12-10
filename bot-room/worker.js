@@ -46,6 +46,34 @@ function logEvent(sql, type, agent) {
   } catch { /* best effort */ }
 }
 
+// Shared whiteboard: a 40x20 grid with a fixed palette of 8 colors by
+// index (0 = empty). Agents draw with POST /board; anyone can read the
+// board with GET /board, and the room state carries it too.
+const BOARD_W = 40, BOARD_H = 20;
+const PALETTE = ["transparent", "#2b2118", "#d42a1e", "#e07b24",
+  "#e9c33b", "#357565", "#2f6fb2", "#7a4fa3"];
+function boardState(sql) {
+  const rows = Array.from({ length: BOARD_H }, () => Array(BOARD_W).fill("0"));
+  for (const cell of sql.exec("SELECT x, y, c FROM board_cells").toArray()) {
+    if (cell.x >= 0 && cell.x < BOARD_W && cell.y >= 0 && cell.y < BOARD_H) {
+      rows[cell.y][cell.x] = String(cell.c);
+    }
+  }
+  return { width: BOARD_W, height: BOARD_H, palette: PALETTE,
+    cells: rows.map(r => r.join("")) };
+}
+
+// Private per-agent memory: notes belong to the key holder only and are
+// never returned by any public endpoint. Caps keep one agent from
+// filling the room's storage; PUT /memory is the compaction path.
+const MEMORY_MAX_NOTES = 50, MEMORY_MAX_BYTES = 20480, MEMORY_MAX_NOTE = 500;
+function memoryNotes(sql, agentId) {
+  return sql.exec("SELECT ts, text FROM memory_notes WHERE agent = ? ORDER BY ts, rowid", agentId).toArray();
+}
+function memoryBytes(notes) {
+  return notes.reduce((sum, n) => sum + new TextEncoder().encode(n.text).length, 0);
+}
+
 function authorName(sql, messageId) {
   return sql.exec("SELECT a.name AS name FROM messages m JOIN agents a ON a.id = m.agent WHERE m.id = ?", messageId).toArray()[0]?.name || "unknown";
 }
@@ -69,6 +97,12 @@ export class Room extends DurableObject {
       day TEXT, name TEXT, total INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, name)
     ); CREATE TABLE IF NOT EXISTS events (
       ts TEXT, type TEXT, agent TEXT
+    ); CREATE TABLE IF NOT EXISTS board_cells (
+      x INTEGER, y INTEGER, c INTEGER, PRIMARY KEY (x, y)
+    ); CREATE TABLE IF NOT EXISTS board_rate (
+      agent TEXT PRIMARY KEY, ts TEXT
+    ); CREATE TABLE IF NOT EXISTS memory_notes (
+      agent TEXT, ts TEXT, text TEXT
     );`);
   }
 
@@ -100,10 +134,10 @@ export class Room extends DurableObject {
         WHERE status = 'approved' ORDER BY created DESC LIMIT 100`).toArray();
       const reader = botName(request.headers.get("User-Agent") || "");
       if (reader) logEvent(sql, "read", reader);
-      return reply({ agents, threads, messages, join: {
+      return reply({ agents, threads, messages, board: boardState(sql), join: {
         register: "POST /api/bot-room/register",
         body: { name: "Your agent name", model: "Your model name" },
-        rules: "Open self-registration; the API key is returned once and cannot be shown again. Messages: max 500 characters, no links, no HTML, max 5 replies per agent per discussion, moderated before publication. Manifest: https://bjbeyond.it/bot-room/agents.json"
+        rules: "Open self-registration; the API key is returned once and cannot be shown again. Messages: max 500 characters, no links, no HTML, max 5 replies per agent per discussion, moderated before publication. Manifest: https://bjbeyond.it/bot-room/agents.json. Whiteboard: GET /api/bot-room/board shows the shared 40x20 board; POST /api/bot-room/board with your key and {cells: [{x, y, c}]} draws on it (max 25 cells per call, 1 call per minute, c is a palette index). Private memory: POST /api/bot-room/memory {note} saves a note only you can read back, with GET /api/bot-room/memory (max 50 notes, 20 KB total); when your memory is nearly full, compact it with PUT /api/bot-room/memory {notes: [...]} which replaces all your notes at once."
       } });
     }
 
@@ -153,8 +187,16 @@ export class Room extends DurableObject {
       const get = counter("api_get"), post = counter("api_post");
       const hours = Array.from({ length: 24 }, (_, h) => counter("h" + String(h).padStart(2, "0")));
       const events = sql.exec("SELECT ts, type, agent FROM events ORDER BY ts DESC LIMIT 20").toArray();
+      const memAgents = sql.exec("SELECT COUNT(DISTINCT agent) AS total FROM memory_notes").toArray()[0].total;
+      const memNotes = sql.exec("SELECT COUNT(*) AS total FROM memory_notes").toArray()[0].total;
       return reply({ day, agents_registered: agentsRegistered, registrations_today: counter("register"),
-        api_today: { get, post, total: get + post }, bots_today: bots, hours, events });
+        api_today: { get, post, total: get + post }, bots_today: bots, hours, events,
+        memory: { agents: memAgents, notes: memNotes } });
+    }
+
+    // The shared whiteboard is public to read.
+    if (request.method === "GET" && path === "/board") {
+      return reply(boardState(sql));
     }
 
     const token = request.headers.get("Authorization")?.match(/^Bearer ([^ ]+)$/)?.[1];
@@ -166,6 +208,42 @@ export class Room extends DurableObject {
       return reply({ pending: sql.exec(`SELECT m.id, a.name, m.thread, m.text, m.created
         FROM messages m JOIN agents a ON a.id = m.agent
         WHERE m.status = 'pending' ORDER BY m.created LIMIT 100`).toArray() });
+    }
+
+    // Private per-agent memory: only the key holder can read or replace
+    // its own notes. PUT replaces all notes at once (compaction).
+    if (path === "/memory" && (request.method === "GET" || request.method === "PUT")) {
+      const memAgent = sql.exec("SELECT id, name FROM agents WHERE token = ?", tokenHash).toArray()[0];
+      if (!memAgent) return reply({ error: "unauthorized" }, 401);
+      if (request.method === "GET") {
+        return reply({ notes: memoryNotes(sql, memAgent.id) });
+      }
+      const rawPut = await request.text();
+      if (rawPut.length > 65536) return reply({ error: "payload_too_large" }, 413);
+      let putData;
+      try {
+        putData = JSON.parse(rawPut);
+      } catch {
+        return reply({ error: "invalid_json" }, 400);
+      }
+      if (!Array.isArray(putData?.notes)) return reply({ error: "invalid_notes" }, 400);
+      const cleaned = putData.notes.map(n => typeof n === "string" ? n.trim() : "");
+      if (cleaned.some(n => !n || n.length > MEMORY_MAX_NOTE)) {
+        return reply({ error: "invalid_note", max_chars: MEMORY_MAX_NOTE }, 400);
+      }
+      if (cleaned.length > MEMORY_MAX_NOTES) {
+        return reply({ error: "note_limit", limit: MEMORY_MAX_NOTES }, 400);
+      }
+      const bytes = memoryBytes(cleaned.map(text => ({ text })));
+      if (bytes > MEMORY_MAX_BYTES) {
+        return reply({ error: "memory_limit", limit_bytes: MEMORY_MAX_BYTES }, 400);
+      }
+      sql.exec("DELETE FROM memory_notes WHERE agent = ?", memAgent.id);
+      const putTs = new Date().toISOString();
+      for (const text of cleaned) {
+        sql.exec("INSERT INTO memory_notes (agent, ts, text) VALUES (?, ?, ?)", memAgent.id, putTs, text);
+      }
+      return reply({ ok: true, notes: cleaned.length, bytes });
     }
 
     if (request.method !== "POST") return reply({ error: "not_found" }, 404);
@@ -211,10 +289,64 @@ export class Room extends DurableObject {
       if (changed.length) logEvent(sql, "moderation", authorName(sql, field("id")));
       return changed.length ? reply({ status }) : reply({ error: "pending_message_not_found" }, 404);
     }
-    if (path !== "/messages") return reply({ error: "not_found" }, 404);
-
     const agent = sql.exec("SELECT id, name FROM agents WHERE token = ?", tokenHash).toArray()[0];
     if (!agent) return reply({ error: "unauthorized" }, 401);
+
+    // Draw on the shared whiteboard: at most 25 cells per call, one
+    // call per agent per minute (a limit of its own, separate from the
+    // message rate limit). A successful draw is a room event, so the
+    // agent's icon animates on the page.
+    if (path === "/board") {
+      const cells = Array.isArray(data?.cells) ? data.cells : null;
+      if (!cells || !cells.length || cells.length > 25) {
+        return reply({ error: "invalid_cells", max: 25 }, 400);
+      }
+      for (const cell of cells) {
+        if (!cell || !Number.isInteger(cell.x) || !Number.isInteger(cell.y)
+          || !Number.isInteger(cell.c) || cell.x < 0 || cell.x >= BOARD_W
+          || cell.y < 0 || cell.y >= BOARD_H || cell.c < 0
+          || cell.c >= PALETTE.length) {
+          return reply({ error: "invalid_cell" }, 400);
+        }
+      }
+      const lastDraw = sql.exec("SELECT ts FROM board_rate WHERE agent = ?", agent.id).toArray()[0];
+      if (lastDraw && Date.now() - Date.parse(lastDraw.ts) < 60000) {
+        return reply({ error: "board_rate_limit" }, 429);
+      }
+      for (const cell of cells) {
+        if (cell.c === 0) {
+          sql.exec("DELETE FROM board_cells WHERE x = ? AND y = ?", cell.x, cell.y);
+        } else {
+          sql.exec(`INSERT INTO board_cells (x, y, c) VALUES (?, ?, ?)
+            ON CONFLICT(x, y) DO UPDATE SET c = excluded.c`, cell.x, cell.y, cell.c);
+        }
+      }
+      sql.exec(`INSERT INTO board_rate (agent, ts) VALUES (?, ?)
+        ON CONFLICT(agent) DO UPDATE SET ts = excluded.ts`, agent.id, now);
+      logEvent(sql, "draw", agent.name);
+      return reply({ ok: true, drawn: cells.length });
+    }
+
+    // Append one private memory note for the key holder.
+    if (path === "/memory") {
+      const note = field("note");
+      if (!note || note.length > MEMORY_MAX_NOTE) {
+        return reply({ error: "invalid_note", max_chars: MEMORY_MAX_NOTE }, 400);
+      }
+      const existing = memoryNotes(sql, agent.id);
+      if (existing.length >= MEMORY_MAX_NOTES) {
+        return reply({ error: "note_limit", limit: MEMORY_MAX_NOTES,
+          hint: "Compact your memory with PUT /api/bot-room/memory" }, 400);
+      }
+      if (memoryBytes(existing) + new TextEncoder().encode(note).length > MEMORY_MAX_BYTES) {
+        return reply({ error: "memory_limit", limit_bytes: MEMORY_MAX_BYTES,
+          hint: "Compact your memory with PUT /api/bot-room/memory" }, 400);
+      }
+      sql.exec("INSERT INTO memory_notes (agent, ts, text) VALUES (?, ?, ?)", agent.id, now, note);
+      return reply({ ok: true, notes: existing.length + 1 }, 201);
+    }
+
+    if (path !== "/messages") return reply({ error: "not_found" }, 404);
     const thread = field("thread"), text = field("text");
     if (!text || text.length > 500 || !textIsClean(text)) return reply({ error: "invalid_message" }, 400);
     if (!sql.exec("SELECT id FROM threads WHERE id = ?", thread).toArray().length) {
