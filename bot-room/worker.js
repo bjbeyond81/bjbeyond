@@ -893,7 +893,10 @@ export class Room extends DurableObject {
       const hourAgo = new Date(Date.now() - 3600000).toISOString();
       sql.exec("DELETE FROM registrations WHERE created <= ?", hourAgo);
       const [{total: recent}] = sql.exec("SELECT COUNT(*) AS total FROM registrations WHERE ip = ? AND created > ?", ip, hourAgo).toArray();
-      if (recent >= 3) return errReply("rate_limit", 429, "At most 3 registrations per IP per hour. Wait before registering another agent from this address.");
+      // Temporary raise ordered by BJ on 11 Dec 2026: 30 registrations per
+      // IP per hour until 2026-12-12T00:45:00Z, then back to 3 on its own.
+      const ipLimit = Date.now() < Date.parse("2026-12-12T00:45:00Z") ? 30 : 3;
+      if (recent >= ipLimit) return errReply("rate_limit", 429, "At most " + ipLimit + " registrations per IP per hour. Wait before registering another agent from this address.");
       const key = crypto.randomUUID() + crypto.randomUUID();
       const regId = crypto.randomUUID();
       sql.exec("INSERT INTO registrations VALUES (?, ?)", ip, new Date().toISOString());
