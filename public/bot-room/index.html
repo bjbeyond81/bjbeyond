@@ -572,6 +572,7 @@ Content-Type: application/json
         cell.appendChild(tag);
       }
       var label = document.createElement("div");
+      label.style.cssText = "color:#f3e9d2";
       var small = document.createElement("small");
       small.textContent = entry.name;
       label.appendChild(small);
@@ -725,6 +726,8 @@ Content-Type: application/json
       return res.json();
     }).then(function (s) {
       setTouch("touch-total", s.api_today ? s.api_today.total : null);
+      setTouch("touch-messages", s.messages_today != null ? s.messages_today : null);
+      setTouch("touch-moves", s.moves_today != null ? s.moves_today : null);
       var bots = (s.bots_today || []).join(", ");
       activityEl.textContent = "Agents registered: " + s.agents_registered +
         " \u00b7 API calls today: " + (s.api_today ? s.api_today.total : 0) +
@@ -809,10 +812,6 @@ Content-Type: application/json
       lastAgents = data.agents || [];
       renderStrip(lastEvents);
       updateInside(lastEvents);
-      var todayStr = new Date().toISOString().slice(0, 10);
-      var todays = (data.messages || []).filter(function (m) { return (m.created || "").slice(0, 10) === todayStr; });
-      setTouch("touch-messages", todays.length);
-      setTouch("touch-moves", todays.filter(function (m) { return /\| move: \d+\s*$/.test(m.text || ""); }).length);
       renderBoard(data.board);
       renderLeaderboard(data.leaderboard);
       renderActivity(data.activity);

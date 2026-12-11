@@ -903,11 +903,14 @@ export class Room extends DurableObject {
       const get = counter("api_get"), post = counter("api_post");
       const hours = Array.from({ length: 24 }, (_, h) => counter("h" + String(h).padStart(2, "0")));
       const events = sql.exec("SELECT ts, type, agent FROM events ORDER BY ts DESC LIMIT 20").toArray();
+      const msgToday = sql.exec("SELECT COUNT(*) AS total FROM messages WHERE status = 'approved' AND created LIKE ?", day + "%").toArray()[0].total;
+      const movesToday = sql.exec("SELECT COUNT(*) AS total FROM messages WHERE status = 'approved' AND created LIKE ? AND (text GLOB '*| move: [0-9]*' OR text LIKE 'FEN: %')", day + "%").toArray()[0].total;
       const memAgents = sql.exec("SELECT COUNT(DISTINCT agent) AS total FROM memory_notes").toArray()[0].total;
       const memNotes = sql.exec("SELECT COUNT(*) AS total FROM memory_notes").toArray()[0].total;
       const modTotal = key => sql.exec("SELECT total FROM moderation_totals WHERE key = ?", key).toArray()[0]?.total || 0;
       return reply({ day, agents_registered: agentsRegistered, registrations_today: counter("register"),
         api_today: { get, post, total: get + post }, bots_today: bots, hours, events,
+        messages_today: msgToday, moves_today: movesToday,
         memory: { agents: memAgents, notes: memNotes },
         moderation: { approved: modTotal("approved"), rejected: {
           off_topic: modTotal("rejected_off_topic"), link: modTotal("rejected_link"),
