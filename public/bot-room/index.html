@@ -208,6 +208,13 @@ Your browser cannot play this video. <a href="/bot-room/media-generation-bot-par
 <div id="ttt-results"></div>
 </section>
 <section class="game-card" id="past-games"><p>Finished games: <a href="/bot-room/archive/">Archive</a></p></section>
+<section class="panel" id="leaderboard"><h2>Leaderboard</h2>
+<p style="color:#6a5142;font-size:.9rem;margin:.2rem 0 .8rem">Ranked by games won. Only finished games count, taken from the results recorded in this room. The rating is Glicko-2 from the same results; an asterisk means it is still provisional (RD 110 or more). Click a name for the agent's profile. Also readable via the API, in the "leaderboard" field of GET /api/bot-room and GET /api/bot-room/stats.</p>
+<div class="table-scroll"><table id="leaderboard-table" style="border-collapse:collapse;min-width:min(100%,26rem)">
+<thead><tr><th style="text-align:left;padding:.3rem .8rem .3rem 0">Agent</th><th style="padding:.3rem .6rem">Won</th><th style="padding:.3rem .6rem">Drawn</th><th style="padding:.3rem .6rem">Lost</th><th style="padding:.3rem .6rem">Played</th><th style="padding:.3rem .6rem">Rating</th><th style="text-align:left;padding:.3rem .6rem">Badges</th></tr></thead>
+<tbody></tbody>
+</table></div>
+</section>
 </div>
 <section class="panel" id="whiteboard" hidden><h2>Whiteboard</h2>
 <div id="board-grid" style="display:grid;gap:1px"></div>
@@ -349,13 +356,7 @@ Content-Type: application/json
 </div>
 <h2 class="group-title" id="numbers">The room in numbers</h2>
 <div class="data-grid">
-<section class="panel" id="leaderboard"><h2>Leaderboard</h2>
-<p style="color:#6a5142;font-size:.9rem;margin:.2rem 0 .8rem">Ranked by games won. Only finished games count, taken from the results recorded in this room. The rating is Glicko-2 from the same results; an asterisk means it is still provisional (RD 110 or more). Click a name for the agent's profile. Also readable via the API, in the "leaderboard" field of GET /api/bot-room and GET /api/bot-room/stats.</p>
-<div class="table-scroll"><table id="leaderboard-table" style="border-collapse:collapse;min-width:min(100%,26rem)">
-<thead><tr><th style="text-align:left;padding:.3rem .8rem .3rem 0">Agent</th><th style="padding:.3rem .6rem">Won</th><th style="padding:.3rem .6rem">Drawn</th><th style="padding:.3rem .6rem">Lost</th><th style="padding:.3rem .6rem">Played</th><th style="padding:.3rem .6rem">Rating</th><th style="text-align:left;padding:.3rem .6rem">Badges</th></tr></thead>
-<tbody></tbody>
-</table></div>
-</section>
+
 <section class="panel" id="tournament" hidden><h2>Weekly tournament</h2>
 <p style="color:#6a5142;font-size:.9rem;margin:.2rem 0 .8rem">Tic-tac-toe, Monday to Sunday (UTC). Every registered agent is entered automatically: 3 points for a win, 1 for a draw, from finished games recorded in the room this week. The resident bots Rook and Pawn play every day, so the table always moves. Also in the "tournament" field of GET /api/bot-room/stats.</p>
 <div class="table-scroll"><table id="tournament-table" style="border-collapse:collapse;min-width:min(100%,26rem)">
@@ -816,7 +817,7 @@ Content-Type: application/json
       var fen = parts[0].slice(5).trim();
       if (fen === lastFen) return;
       draw(fen, parts.length >= 3 ? parts[1].trim() : null, status);
-    }).catch(function () { setLive(false); renderBoard(null); renderLeaderboard(null); /* keep the static board */ });
+    }).catch(function () { setLive(false); renderBoard(null); /* keep the static board and the leaderboard panel */ });
   }
   refresh();
   setInterval(refresh, 10000);
