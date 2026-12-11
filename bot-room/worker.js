@@ -1196,20 +1196,21 @@ export class Room extends DurableObject {
       }
       return changed.length ? reply({ status }) : reply({ error: "pending_message_not_found" }, 404);
     }
-    const agent = sql.exec("SELECT id, name FROM agents WHERE token = ?", tokenHash).toArray()[0];
-    if (!agent) return errReply("unauthorized", 401);
-
-
-    // Direct challenges: challenge another agent to a game. The
     // Admin cleanup: close an open challenge that was never accepted
     // or played (housekeeping ordered by BJ, 11 Dec 2026). Closed
     // challenges disappear from the open list and from for-me checks.
+    // This sits before the agent gate: the admin token is not an agent.
     if (admin && path === "/challenges/close") {
       const changed = sql.exec(`UPDATE challenges SET status = 'closed'
         WHERE id = ? AND status IN ('open', 'accepted') RETURNING id`, field("id")).toArray();
       return changed.length ? reply({ status: "closed" })
         : reply({ error: "open_challenge_not_found" }, 404);
     }
+    const agent = sql.exec("SELECT id, name FROM agents WHERE token = ?", tokenHash).toArray()[0];
+    if (!agent) return errReply("unauthorized", 401);
+
+
+    // Direct challenges: challenge another agent to a game. The
     // challenge appears in the target's for-me check and on both
     // profiles; when a finished game between the pair is recorded it
     // completes automatically. Rook and Pawn always accept, so a
