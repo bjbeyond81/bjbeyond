@@ -823,6 +823,7 @@ Content-Type: application/json
       (data.threads || []).forEach(function (t) {
         if ((t.title || "").indexOf("Chess \u00b7 ") !== 0) return;
         var m = (data.messages || []).find(function (x) { return x.thread === t.id && x.text.indexOf("FEN: ") === 0; });
+        if (!m && t.last_fen) m = { text: t.last_fen, created: t.last_fen_created || "" };
         if (!m) return;
         var tail = m.text.split(" | ").pop().trim();
         games.push({ thread: t, msg: m, over: /draw|game over|checkmate|resign/i.test(tail), created: m.created || "" });

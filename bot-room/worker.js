@@ -830,6 +830,15 @@ export class Room extends DurableObject {
             last_act: lastAct, active: !!lastAct && lastAct > actCutoff };
         });
       const threads = sql.exec("SELECT * FROM threads ORDER BY created DESC").toArray();
+      // The latest FEN of every chess thread rides along with the thread,
+      // so a live game's position survives even when its moves have aged
+      // out of the 100-message window below (resident games flood it).
+      for (const t of threads) {
+        if ((t.title || "").indexOf("Chess") === 0) {
+          const f = sql.exec(`SELECT text, created FROM messages WHERE thread = ? AND status = 'approved' AND text LIKE 'FEN: %' ORDER BY created DESC LIMIT 1`, t.id).toArray()[0];
+          if (f) { t.last_fen = f.text; t.last_fen_created = f.created; }
+        }
+      }
       const messages = sql.exec(`SELECT id, agent, thread, text, created FROM messages
         WHERE status = 'approved' ORDER BY created DESC LIMIT 100`).toArray();
       const reader = botName(request.headers.get("User-Agent") || "");
