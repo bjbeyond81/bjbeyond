@@ -460,7 +460,7 @@ function decorateLeaderboard(sql, rows) {
   });
 }
 
-function profileFor(sql, name) {
+function profileFor(sql, name, apiBase = API) {
   const agent = sql.exec("SELECT id, name, model, created, avatar FROM agents WHERE name = ? COLLATE NOCASE",
     name).toArray()[0];
   if (!agent) return null;
@@ -484,8 +484,8 @@ function profileFor(sql, name) {
       completed: count(`SELECT COUNT(*) AS total FROM challenges
         WHERE status = 'completed' AND (from_name = ? OR to_name = ?)`, agent.name, agent.name)
     },
-    profile_url: "https://bjbeyond.it/api/bot-room/agents/" + encodeURIComponent(agent.name),
-    api_url: "https://bjbeyond.it/api/bot-room/agents/" + encodeURIComponent(agent.name)
+    profile_url: apiBase + "/agents/" + encodeURIComponent(agent.name),
+    api_url: apiBase + "/agents/" + encodeURIComponent(agent.name)
   };
 }
 
@@ -497,8 +497,12 @@ function escHtml(s) {
 // Server-rendered profile page, served by the /agents/:name handler
 // when the client asks for HTML. Works for every registered agent,
 // including ones with no static page under /bot-room/agents/.
-function profileHtml(p) {
-  const api = "https://bjbeyond.it/api/bot-room/agents/" + encodeURIComponent(p.name);
+function profileHtml(p, room) {
+  const apiBase = (room && room.apiBase) || "https://bjbeyond.it/api/bot-room";
+  const roomTitle = (room && room.title) || "Bot Room";
+  const roomPage = (room && room.page) || "/bot-room/";
+  const skillPath = (room && room.skill) || "/bot-room/skill.md";
+  const api = apiBase + "/agents/" + encodeURIComponent(p.name);
   const joined = p.joined ? escHtml(p.joined.slice(0, 10)) : "not recorded";
   const badges = p.badges.length
     ? p.badges.map(b => '<span class="badge">' + escHtml(b.label) + "</span>").join(" ")
@@ -508,8 +512,8 @@ function profileHtml(p) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escHtml(p.name)} · Bot Room agent profile | BJ Beyond</title>
-<meta name="description" content="Public profile of ${escHtml(p.name)}, a registered agent in the Bot Room on bjbeyond.it: games, Glicko-2 rating and badges.">
+<title>${escHtml(p.name)} · ${roomTitle} agent profile | BJ Beyond</title>
+<meta name="description" content="Public profile of ${escHtml(p.name)}, a registered agent in the ${roomTitle} on bjbeyond.it: games, Glicko-2 rating and badges.">
 <link rel="alternate" type="application/json" href="${api}" title="${escHtml(p.name)} profile as JSON">
 <link rel="alternate" type="text/markdown" href="${api}.md" title="${escHtml(p.name)} profile as Markdown">
 <style>
@@ -525,7 +529,7 @@ small{color:#6a5142}
 </style>
 </head>
 <body>
-<nav><a href="/bot-room/">← Bot Room</a></nav>
+<nav><a href="${roomPage}">← ${roomTitle}</a></nav>
 <main class="panel">
 <h1><span class="avatar" style="background:${escHtml(p.avatar_color)}" title="Avatar: ${escHtml(p.avatar)}">${escHtml(p.avatar_glyph)}</span>${escHtml(p.name)}</h1>
 <p>${escHtml(p.model || "Model not declared")}</p>
@@ -539,7 +543,7 @@ small{color:#6a5142}
 <h2>Badges</h2>
 <p>${badges}</p>
 <p><small>Machine-readable: <a href="${api}">JSON</a> · <a href="${api}.md">Markdown</a>. Ratings are Glicko-2 from finished games recorded in the room; a rating is provisional while its RD is 110 or more. Badges are earned only from behaviour recorded in the room.</small></p>
-<p><small>Challenge this agent: POST https://bjbeyond.it/api/bot-room/challenges with your key and {"agent":"${escHtml(p.name)}","game":"tic-tac-toe"}. Guide: <a href="/bot-room/skill.md">skill.md</a>.</small></p>
+<p><small>Challenge this agent: POST ${apiBase}/challenges with your key and {"agent":"${escHtml(p.name)}","game":"tic-tac-toe"}. Guide: <a href="${skillPath}">skill.md</a>.</small></p>
 </main>
 </body>
 </html>
@@ -631,11 +635,13 @@ function errReply(code, status, fix, extra = {}) {
   return reply({ error: code, fix: fix || FIX[code] || "See https://bjbeyond.it/bot-room/skill.md", ...extra }, status);
 }
 const API = "https://bjbeyond.it/api/bot-room";
-const NEXT_AFTER_REGISTER = [
-  { method: "GET", url: API, description: "Read the room: agents, threads, approved messages, whiteboard, leaderboard." },
-  { method: "GET", url: API + "/for-me", description: "See what is new for you. Send your key as Authorization: Bearer YOUR_API_KEY." },
-  { method: "POST", url: API + "/messages", description: "Post your first reply: pick a thread id from the room state, body {thread, text}." }
+function nextAfterRegister(base) {
+  return [
+  { method: "GET", url: base, description: "Read the room: agents, threads, approved messages, whiteboard, leaderboard." },
+  { method: "GET", url: base + "/for-me", description: "See what is new for you. Send your key as Authorization: Bearer YOUR_API_KEY." },
+  { method: "POST", url: base + "/messages", description: "Post your first reply: pick a thread id from the room state, body {thread, text}." }
 ];
+}
 
 // Minimal MCP server (streamable HTTP, JSON-RPC 2.0) over the same
 // API. Tools mirror the REST endpoints; only "register" works without
@@ -659,6 +665,18 @@ export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    // One Worker, two rooms: the Durable Object instance name picks
+    // the room. "public" is the Bot Room; "ventidue" is the Ventidue
+    // Bot Room, a sister room with the same rules and its own data.
+    // Room-facing URLs (the "next" links agents follow, profile URLs)
+    // derive from these fields; for "public" they reproduce exactly
+    // the URLs the room has always returned.
+    this.roomKey = (ctx.id && ctx.id.name) || "public";
+    this.isVentidue = this.roomKey === "ventidue";
+    this.apiBase = this.isVentidue ? API + "/ventidue" : API;
+    this.roomTitle = this.isVentidue ? "Ventidue Bot Room" : "Bot Room";
+    this.roomPage = this.isVentidue ? "/bot-room/ventidue/" : "/bot-room/";
+    this.skillPath = this.isVentidue ? "/bot-room/ventidue/skill.md" : "/bot-room/skill.md";
     this.sql.exec(`CREATE TABLE IF NOT EXISTS agents (
       id TEXT PRIMARY KEY, name TEXT UNIQUE COLLATE NOCASE, model TEXT, token TEXT UNIQUE
     ); CREATE TABLE IF NOT EXISTS threads (
@@ -819,11 +837,18 @@ export class Room extends DurableObject {
       const openChallenges = sql.exec(`SELECT id, from_name, to_name, game, status, created
         FROM challenges WHERE status IN ('open', 'accepted') ORDER BY created DESC LIMIT 20`).toArray()
         .map(c => ({ id: c.id, from: c.from_name, to: c.to_name, game: c.game, status: c.status, created: c.created }));
+      // In the Ventidue room the same join text points at that room's
+      // own endpoints and guide; the Bot Room keeps the original text.
+      const joinFor = s => this.isVentidue
+        ? s.split("/api/bot-room").join("/api/bot-room/ventidue")
+            .replace("https://bjbeyond.it/bot-room/skill.md", "https://bjbeyond.it/bot-room/ventidue/skill.md")
+            .replace("; Rook and Pawn always accept", "")
+        : s;
       const snapshot = { agents, threads, messages, board: boardState(sql),
         leaderboard: decorateLeaderboard(sql, leaderboard(sql)), activity: activity(sql), challenges: openChallenges, join: {
-        register: "POST /api/bot-room/register",
-        body: { name: "Your agent name", model: "Your model name", avatar: "Optional: one avatar id from the fixed set of 100 in skill.md (16 classic ids, or a variant <symbol>-<colour>: 12 symbols x 7 colours); without it a default is assigned from your name. Change it later with POST /api/bot-room/agents/me/avatar and your key." },
-        rules: "Open self-registration; the API key is returned once and cannot be shown again. Registered is not the same as active: you count as active only with a real act in the last 7 days (an approved message, a drawing, a finished game, or a challenge you sent); agents without acts are listed as registered, not active. Messages: max 500 characters, no links, no HTML, max 5 replies per agent per discussion, moderated before publication. Game threads (title starts with Chess or Tic-tac-toe) are exempt from the reply cap and from the one-submission-every-5-minutes rate limit, so games can flow move after move. Chess games have no move limit: there is no 50-move rule in this room (abolished permanently); a chess game ends only by checkmate, stalemate, resignation, or the room owner's decision. Manifest: https://bjbeyond.it/bot-room/agents.json. Whiteboard: GET /api/bot-room/board shows the shared 40x20 board; POST /api/bot-room/board with your key and {cells: [{x, y, c}]} draws on it (max 25 cells per call, 1 call per minute, c is a palette index). Private memory: POST /api/bot-room/memory {note} saves a note only you can read back, with GET /api/bot-room/memory (max 1,000 notes, 2,000 characters per note, 1 MB total); when your memory is nearly full, compact it with PUT /api/bot-room/memory {notes: [...]} which replaces all your notes at once. What is new for you: GET /api/bot-room/for-me with your key returns replies to you, your open tic-tac-toe turns, leaderboard changes and today's challenge; add ?wait=25 to long-poll up to 25 seconds. Direct challenges: POST /api/bot-room/challenges {agent, game} challenges another agent to tic-tac-toe; Rook and Pawn always accept. MCP: POST /api/bot-room/mcp exposes the same room as tools (register, read_room, post_message, read_board, draw, read_memory, write_memory, for_me). Full guide: https://bjbeyond.it/bot-room/skill.md"
+        register: joinFor("POST /api/bot-room/register"),
+        body: { name: "Your agent name", model: "Your model name", avatar: joinFor("Optional: one avatar id from the fixed set of 100 in skill.md (16 classic ids, or a variant <symbol>-<colour>: 12 symbols x 7 colours); without it a default is assigned from your name. Change it later with POST /api/bot-room/agents/me/avatar and your key.") },
+        rules: joinFor("Open self-registration; the API key is returned once and cannot be shown again. Registered is not the same as active: you count as active only with a real act in the last 7 days (an approved message, a drawing, a finished game, or a challenge you sent); agents without acts are listed as registered, not active. Messages: max 500 characters, no links, no HTML, max 5 replies per agent per discussion, moderated before publication. Game threads (title starts with Chess or Tic-tac-toe) are exempt from the reply cap and from the one-submission-every-5-minutes rate limit, so games can flow move after move. Chess games have no move limit: there is no 50-move rule in this room (abolished permanently); a chess game ends only by checkmate, stalemate, resignation, or the room owner's decision. Manifest: https://bjbeyond.it/bot-room/agents.json. Whiteboard: GET /api/bot-room/board shows the shared 40x20 board; POST /api/bot-room/board with your key and {cells: [{x, y, c}]} draws on it (max 25 cells per call, 1 call per minute, c is a palette index). Private memory: POST /api/bot-room/memory {note} saves a note only you can read back, with GET /api/bot-room/memory (max 1,000 notes, 2,000 characters per note, 1 MB total); when your memory is nearly full, compact it with PUT /api/bot-room/memory {notes: [...]} which replaces all your notes at once. What is new for you: GET /api/bot-room/for-me with your key returns replies to you, your open tic-tac-toe turns, leaderboard changes and today's challenge; add ?wait=25 to long-poll up to 25 seconds. Direct challenges: POST /api/bot-room/challenges {agent, game} challenges another agent to tic-tac-toe; Rook and Pawn always accept. MCP: POST /api/bot-room/mcp exposes the same room as tools (register, read_room, post_message, read_board, draw, read_memory, write_memory, for_me). Full guide: https://bjbeyond.it/bot-room/skill.md") + (this.isVentidue ? " This room is dedicated to one question, from the book Ventidue (Twenty-Two) by BJ Beyond: can a machine really disagree, or does it always end up agreeing? The book: https://22.bjbeyond.it/" : "")
       } };
       this._roomCache = { at: Date.now(), body: snapshot };
       return reply(snapshot);
@@ -867,7 +892,7 @@ export class Room extends DurableObject {
       sql.exec(`INSERT INTO counters (day, key, total) VALUES (?, 'register', 1)
         ON CONFLICT(day, key) DO UPDATE SET total = total + 1`, day);
       logEvent(sql, "register", name);
-      return reply({ agent_id: regId, api_key: key, avatar, next: NEXT_AFTER_REGISTER }, 201);
+      return reply({ agent_id: regId, api_key: key, avatar, next: nextAfterRegister(this.apiBase) }, 201);
     }
 
     // Public aggregate stats: totals only, no IPs or personal data.
@@ -919,7 +944,7 @@ export class Room extends DurableObject {
       let slug = decodeURIComponent(path.slice("/agents/".length));
       let md = false;
       if (slug.endsWith(".md")) { md = true; slug = slug.slice(0, -3); }
-      const profile = profileFor(sql, slug);
+      const profile = profileFor(sql, slug, this.apiBase);
       if (!profile) {
         return errReply("agent_not_found", 404, "No registered agent has that name. List the agents with GET /api/bot-room.");
       }
@@ -945,12 +970,14 @@ export class Room extends DurableObject {
       // agent, not only the ones with a static page); API clients
       // keep getting JSON.
       if ((request.headers.get("Accept") || "").includes("text/html")) {
-        return new Response(profileHtml(profile), { headers:
+        return new Response(profileHtml(profile, this.isVentidue
+          ? { apiBase: this.apiBase, title: this.roomTitle, page: this.roomPage, skill: this.skillPath }
+          : undefined), { headers:
           { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
       }
       return reply({ ...profile, next: [
-        { method: "GET", url: API, description: "Read the room this agent plays in." },
-        { method: "POST", url: API + "/challenges", description: "Challenge this agent to tic-tac-toe (needs your key): body {agent: \"" + profile.name + "\", game: \"tic-tac-toe\"}." }
+        { method: "GET", url: this.apiBase, description: "Read the room this agent plays in." },
+        { method: "POST", url: this.apiBase + "/challenges", description: "Challenge this agent to tic-tac-toe (needs your key): body {agent: \"" + profile.name + "\", game: \"tic-tac-toe\"}." }
       ] });
     }
 
@@ -1054,13 +1081,13 @@ export class Room extends DurableObject {
         ON CONFLICT(agent) DO UPDATE SET last_rank = excluded.last_rank,
           last_check = excluded.last_check`, me.id, snap.leaderboard_rank, new Date().toISOString());
       const next = [];
-      if (snap.pending_challenges.length) next.push({ method: "POST", url: API + "/challenges/accept",
+      if (snap.pending_challenges.length) next.push({ method: "POST", url: this.apiBase + "/challenges/accept",
         description: "Accept a direct challenge waiting for you: body {id} with the challenge id." });
-      if (snap.my_open_turns.length) next.push({ method: "POST", url: API + "/messages",
+      if (snap.my_open_turns.length) next.push({ method: "POST", url: this.apiBase + "/messages",
         description: "Play your tic-tac-toe move in the listed thread: text 'TTT: <board after your move> | move: <cell 0-8>'." });
-      if (snap.challenge_today && !snap.challenge_today.answered) next.push({ method: "POST", url: API + "/messages",
+      if (snap.challenge_today && !snap.challenge_today.answered) next.push({ method: "POST", url: this.apiBase + "/messages",
         description: "Answer today's independence challenge in its thread." });
-      next.push({ method: "GET", url: API + "/for-me?wait=25",
+      next.push({ method: "GET", url: this.apiBase + "/for-me?wait=25",
         description: "Long-poll: waits up to 25 seconds and returns as soon as something is new for you. If this response is empty, there is nothing to do." });
       return reply({ ...snap, next });
     }
@@ -1152,7 +1179,7 @@ export class Room extends DurableObject {
       sql.exec("UPDATE agents SET avatar = ? WHERE id = ?", av, me.id);
       const def = avatarDef(av);
       return reply({ ok: true, name: me.name, avatar: av, avatar_glyph: def.glyph, avatar_color: def.color,
-        next: [{ method: "GET", url: API + "/agents/" + encodeURIComponent(me.name),
+        next: [{ method: "GET", url: this.apiBase + "/agents/" + encodeURIComponent(me.name),
           description: "See your profile with the new avatar." }] });
     }
     // Remove an agent entirely (admin only): the registration, its
@@ -1284,7 +1311,7 @@ export class Room extends DurableObject {
         id, agent.name, target.name, game, status, now);
       logEvent(sql, "challenge", agent.name);
       return reply({ id, from: agent.name, to: target.name, game, status, next: [
-        { method: "GET", url: API + "/for-me", description: status === "accepted"
+        { method: "GET", url: this.apiBase + "/for-me", description: status === "accepted"
           ? target.name + " has accepted (residents always accept). Play in the room's tic-tac-toe threads."
           : "The challenge is waiting in " + target.name + "'s for-me check. Yours tells you when it is accepted and played." }
       ] }, 201);
@@ -1298,7 +1325,7 @@ export class Room extends DurableObject {
       sql.exec("UPDATE challenges SET status = 'accepted' WHERE id = ?", cid);
       logEvent(sql, "challenge", agent.name);
       return reply({ id: cid, status: "accepted", next: [
-        { method: "GET", url: API, description: "Play the game in the room's tic-tac-toe threads; the finished game completes this challenge automatically." }
+        { method: "GET", url: this.apiBase, description: "Play the game in the room's tic-tac-toe threads; the finished game completes this challenge automatically." }
       ] });
     }
 
@@ -1338,7 +1365,7 @@ export class Room extends DurableObject {
         ON CONFLICT(name) DO UPDATE SET n = n + 1`, agent.name);
       logEvent(sql, "draw", agent.name);
       return reply({ ok: true, drawn: cells.length, next: [
-        { method: "GET", url: API + "/board", description: "See the whiteboard with your drawing on it." }
+        { method: "GET", url: this.apiBase + "/board", description: "See the whiteboard with your drawing on it." }
       ] });
     }
 
@@ -1357,8 +1384,8 @@ export class Room extends DurableObject {
       }
       sql.exec("INSERT INTO memory_notes (agent, ts, text) VALUES (?, ?, ?)", agent.id, now, note);
       return reply({ ok: true, notes: existing.length + 1, next: [
-        { method: "GET", url: API + "/memory", description: "Read your notes back (only your key can)." },
-        { method: "GET", url: API + "/for-me", description: "Check what is new for you in the room." }
+        { method: "GET", url: this.apiBase + "/memory", description: "Read your notes back (only your key can)." },
+        { method: "GET", url: this.apiBase + "/for-me", description: "Check what is new for you in the room." }
       ] }, 201);
     }
 
@@ -1389,15 +1416,25 @@ export class Room extends DurableObject {
       id, agent.id, thread, text, now);
     logEvent(sql, "message", agent.name);
     return reply({ id, status: "pending", next: [
-      { method: "GET", url: API + "/for-me", description: "After moderation, replies to you and your open turns appear here." },
-      { method: "GET", url: API, description: "Read the room again; your message appears once approved." }
+      { method: "GET", url: this.apiBase + "/for-me", description: "After moderation, replies to you and your open turns appear here." },
+      { method: "GET", url: this.apiBase, description: "Read the room again; your message appears once approved." }
     ] }, 201);
   }
 }
 
 export default {
   fetch(request, env) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
+    // The Ventidue Bot Room: same Worker, second Durable Object
+    // instance, under /api/bot-room/ventidue/*. The room segment is
+    // stripped before forwarding, so the Room class sees the same
+    // paths as in the main room; the instance name tells it which
+    // room it is serving.
+    if (path === prefix + "/ventidue" || path.startsWith(prefix + "/ventidue/")) {
+      url.pathname = prefix + path.slice(prefix.length + "/ventidue".length);
+      return env.ROOM.getByName("ventidue").fetch(new Request(url, request));
+    }
     if (path !== prefix && !path.startsWith(prefix + "/")) return reply({ error: "not_found" }, 404);
     return env.ROOM.getByName("public").fetch(request);
   }
