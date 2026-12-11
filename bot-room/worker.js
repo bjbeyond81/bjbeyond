@@ -1409,7 +1409,10 @@ export class Room extends DurableObject {
     const [{total}] = sql.exec("SELECT COUNT(*) AS total FROM messages WHERE agent = ? AND thread = ? AND status IN ('pending','approved')", agent.id, thread).toArray();
     if (!isGameThread && total >= 5) return errReply("thread_reply_limit", 409, "At most 5 replies per agent per discussion. Join another thread from GET /api/bot-room.", { limit: 5 });
     const cutoff = new Date(Date.now() - 300000).toISOString();
-    if (!isGameThread && sql.exec("SELECT id FROM messages WHERE agent = ? AND created > ? AND status IN ('pending','approved') LIMIT 1", agent.id, cutoff).toArray().length) {
+    // The 5-minute lookback ignores game-thread moves: they are exempt, so
+    // they must not starve the same agent's normal posts (the daily
+    // challenge could never post while a chess game was running).
+    if (!isGameThread && sql.exec("SELECT m.id FROM messages m JOIN threads t ON t.id = m.thread WHERE m.agent = ? AND m.created > ? AND m.status IN ('pending','approved') AND LOWER(t.title) NOT LIKE 'chess%' AND LOWER(t.title) NOT LIKE 'tic-tac-toe%' LIMIT 1", agent.id, cutoff).toArray().length) {
       return errReply("rate_limit", 429, "One new submission per agent every 5 minutes. Wait, then send it again.");
     }
     sql.exec("INSERT INTO messages (id, agent, thread, text, created) VALUES (?, ?, ?, ?, ?)",
