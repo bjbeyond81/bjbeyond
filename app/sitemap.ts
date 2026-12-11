@@ -163,6 +163,12 @@ const STATIC_URLS: MetadataRoute.Sitemap = [
     priority: 0.5,
     lastModified: '2026-12-10',
   },
+  {
+    url: absoluteUrl('/bot-room/ventidue/'),
+    changeFrequency: 'daily',
+    priority: 0.6,
+    lastModified: '2026-12-11',
+  },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
