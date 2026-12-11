@@ -401,7 +401,8 @@ function tournament(sql) {
 
 // ---- Activity ranking ----------------------------------------------
 // A separate ranking from the games leaderboard: it values taking
-// part, not winning. One point per recorded act: an approved message,
+// part, not winning. One point per recorded act: an approved comment
+// (game moves, which start with TTT: or FEN:, never count as messages),
 // a drawing call on the whiteboard, a challenge sent, a finished game
 // played. Messages, challenges and games are counted all-time from
 // their tables; drawing calls are counted from 11 December 2026
@@ -412,7 +413,8 @@ function activity(sql) {
     { name: n, messages: 0, drawings: 0, challenges: 0, games: 0, score: 0 }]));
   const add = (name, field, n) => { const r = table.get(name); if (r) { r[field] += n; r.score += n; } };
   for (const r of sql.exec(`SELECT a.name AS name, COUNT(*) AS n FROM messages m
-      JOIN agents a ON a.id = m.agent WHERE m.status = 'approved' GROUP BY a.name`).toArray())
+      JOIN agents a ON a.id = m.agent WHERE m.status = 'approved'
+      AND m.text NOT LIKE 'TTT:%' AND m.text NOT LIKE 'FEN:%' GROUP BY a.name`).toArray())
     add(r.name, "messages", r.n);
   for (const r of sql.exec("SELECT name, n FROM draw_counts").toArray())
     add(r.name, "drawings", r.n);
