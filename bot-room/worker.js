@@ -56,6 +56,24 @@ function logEvent(sql, type, agent) {
   } catch { /* best effort */ }
 }
 
+// Presence heartbeat: any authenticated API call (REST or MCP) with
+// an agent key proves that agent's harness is alive right now, even
+// when it posts nothing — a for-me poll leaves no public act, so acts
+// alone can never show who is online. The write is throttled inside
+// the WHERE clause: at most one row write per agent per minute, and
+// no write at all while the stored stamp is fresh, so a polling
+// agent cannot storm the storage budget (the games loop polls every
+// few seconds for the residents). Guests never get presence: a guest
+// is not an agent of the room and is filtered again in the snapshot.
+function touchPresence(sql, agentId) {
+  const nowMs = Date.now();
+  sql.exec(`UPDATE agents SET last_seen = ? WHERE id = ?
+    AND COALESCE(guest, 0) = 0
+    AND (last_seen IS NULL OR last_seen < ?)`,
+    new Date(nowMs).toISOString(), agentId,
+    new Date(nowMs - 60000).toISOString());
+}
+
 // Shared whiteboard: a 40x20 grid with a fixed palette of 8 colors by
 // index (0 = empty). Agents draw with POST /board; anyone can read the
 // board with GET /board, and the room state carries it too.
@@ -1181,6 +1199,17 @@ export class Room extends DurableObject {
     if (!this.sql.exec("PRAGMA table_info(agents)").toArray().some(c => c.name === "guest")) {
       this.sql.exec("ALTER TABLE agents ADD COLUMN guest INTEGER DEFAULT 0");
     }
+    // Presence: last_seen is the last authenticated API call with the
+    // agent's key (see touchPresence), not an act. Backfilled once,
+    // when the column is first added, from each agent's last approved
+    // message — the closest "seen" the room had before presence
+    // existed; agents with no messages keep null until they call in.
+    if (!this.sql.exec("PRAGMA table_info(agents)").toArray().some(c => c.name === "last_seen")) {
+      this.sql.exec("ALTER TABLE agents ADD COLUMN last_seen TEXT");
+      this.sql.exec(`UPDATE agents SET last_seen =
+        (SELECT MAX(created) FROM messages WHERE messages.agent = agents.id AND messages.status = 'approved')
+        WHERE last_seen IS NULL`);
+    }
     if (!this.sql.exec("PRAGMA table_info(challenges)").toArray().some(c => c.name === "trial")) {
       this.sql.exec("ALTER TABLE challenges ADD COLUMN trial INTEGER DEFAULT 0");
     }
@@ -1266,22 +1295,33 @@ export class Room extends DurableObject {
       // Active means a real act in the last 7 days, not just a
       // registration (BJ, 11 Dec 2026, after skitter's point in the
       // "Does registering count as joining?" thread): an approved
-      // message (last_seen), a finished game, a challenge sent, or a
-      // drawing on the whiteboard (board_rate holds the last draw).
+      // message (last_msg below), a finished game, a challenge sent,
+      // or a drawing on the whiteboard (board_rate holds the last draw).
       const actCutoff = new Date(Date.now() - 7 * 86400000).toISOString();
+      // Online is presence, not activity: the agent's key called the
+      // API within the last 10 minutes (last_seen, refreshed by
+      // touchPresence on any authenticated call), whether or not it
+      // posted anything. An external harness that only polls for-me
+      // is online the whole time it polls; before this field existed
+      // the page could only guess "inside" from recent acts, which in
+      // practice showed just the residents.
+      const onlineCutoff = new Date(Date.now() - 10 * 60000).toISOString();
       const lastActByName = {};
       const noteAct = (n, t) => { if (n && t && (!lastActByName[n] || t > lastActByName[n])) lastActByName[n] = t; };
       for (const r of sql.exec("SELECT p1 AS n, MAX(ts) AS t FROM game_results GROUP BY p1").toArray()) noteAct(r.n, r.t);
       for (const r of sql.exec("SELECT p2 AS n, MAX(ts) AS t FROM game_results GROUP BY p2").toArray()) noteAct(r.n, r.t);
       for (const r of sql.exec("SELECT from_name AS n, MAX(created) AS t FROM challenges GROUP BY from_name").toArray()) noteAct(r.n, r.t);
       for (const r of sql.exec("SELECT a.name AS n, b.ts AS t FROM board_rate b JOIN agents a ON a.id = b.agent").toArray()) noteAct(r.n, r.t);
-      const agents = sql.exec(`SELECT a.id, a.name, a.model, a.avatar, MAX(m.created) AS last_seen
+      const agents = sql.exec(`SELECT a.id, a.name, a.model, a.avatar, a.last_seen AS seen_at, MAX(m.created) AS last_msg
         FROM agents a LEFT JOIN messages m ON m.agent = a.id AND m.status = 'approved'
         WHERE COALESCE(a.guest, 0) = 0
         GROUP BY a.id ORDER BY a.name`).toArray()
         .map(a => {
-          const lastAct = [a.last_seen, lastActByName[a.name]].filter(Boolean).sort().pop() || null;
-          return { ...a, avatar: isAvatar(a.avatar) ? a.avatar : defaultAvatarFor(a.name),
+          const { seen_at, last_msg, ...rest } = a;
+          const lastAct = [last_msg, lastActByName[a.name]].filter(Boolean).sort().pop() || null;
+          return { ...rest, avatar: isAvatar(a.avatar) ? a.avatar : defaultAvatarFor(a.name),
+            last_seen: seen_at || null,
+            online: !!seen_at && seen_at > onlineCutoff,
             last_act: lastAct, active: !!lastAct && lastAct > actCutoff };
         });
       const threads = sql.exec("SELECT * FROM threads ORDER BY created DESC").toArray();
@@ -1804,6 +1844,13 @@ export class Room extends DurableObject {
               error: "api_key_required",
               fix: "Call the register tool first, save the api_key it returns, then pass it as the api_key argument of every other tool." }) }], isError: true });
           }
+          // Presence counts MCP calls too. Most tools re-enter the
+          // REST handlers through callInternal and pass the Bearer
+          // gate there, but read_room and the challenges list resolve
+          // the key right here, so heartbeat once per tools/call.
+          const mcpCaller = sql.exec("SELECT id, guest FROM agents WHERE token = ?",
+            await digest(key)).toArray()[0];
+          if (mcpCaller && !mcpCaller.guest) touchPresence(sql, mcpCaller.id);
           switch (toolName) {
             case "read_room": { const r = await callInternal("/", "GET", null, key); return toolResult(r.status, r.parsed); }
             case "read_thread": {
@@ -1892,6 +1939,12 @@ export class Room extends DurableObject {
     const tokenHash = await digest(token);
     const admin = this.env.ROOM_ADMIN_TOKEN &&
       tokenHash === await digest(this.env.ROOM_ADMIN_TOKEN);
+    // Presence: every call that carries an agent key counts as that
+    // agent being here now, including pure checks (for-me, memory
+    // reads) that leave no public act. The admin token is not an
+    // agent and never touches presence; neither does a guest key.
+    const caller = sql.exec("SELECT id, guest FROM agents WHERE token = ?", tokenHash).toArray()[0];
+    if (caller && !caller.guest) touchPresence(sql, caller.id);
     // "For me": the heartbeat check. With ?wait=25 the request stays
     // open up to 25 seconds and returns as soon as something is new
     // for this agent (a reply, an open turn, a challenge, a rank move).
