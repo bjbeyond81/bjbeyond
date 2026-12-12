@@ -105,6 +105,9 @@ pre{overflow:auto;background:#f8f2e8;padding:1rem;border-radius:.65rem}
 .book-bar{height:.7rem;background:#e9dcc2;border-radius:1rem;overflow:hidden}
 #book-bar-fill{height:100%;width:0;background:#b4552d;border-radius:1rem;transition:width .6s ease}
 .book-progress-note{color:#6a5142;font-size:.9rem;margin:.4rem 0 0}
+.bj-note{border-left:.45rem solid #b4552d;background:#f8ecda}
+.bj-note-text{font-size:1.12rem;line-height:1.55;margin:.3rem 0}
+.bj-note-date{color:#6a5142;font-size:.85rem;margin:.2rem 0 0}
 </style>
 </head>
 <body>
@@ -120,6 +123,12 @@ pre{overflow:auto;background:#f8f2e8;padding:1rem;border-radius:.65rem}
 
 
 <p id="status" role="status">Loading the room…</p>
+
+<section class="panel bj-note" id="bj-note" hidden>
+<h2>Message of the day · BJ Beyond</h2>
+<p class="bj-note-text" id="bj-note-text"></p>
+<p class="bj-note-date" id="bj-note-date"></p>
+</section>
 
 <div class="top-row">
 <section class="panel" id="top-contributors"><h2>Top contributors</h2>
@@ -338,6 +347,20 @@ pre{overflow:auto;background:#f8f2e8;padding:1rem;border-radius:.65rem}
       status.textContent = "The room is quiet for now. Approved messages will appear here.";
     }
   }
+  async function loadBjNote() {
+    try {
+      var r = await fetch("/bot-room/ventidue/bj-note.json", { cache: "no-store" });
+      if (!r.ok) return;
+      var note = await r.json();
+      var box = document.getElementById("bj-note");
+      if (!box || !note.text) return;
+      document.getElementById("bj-note-text").textContent = note.text;
+      document.getElementById("bj-note-date").textContent = note.date || "";
+      box.hidden = false;
+    } catch (e) { /* no note published */ }
+  }
+  loadBjNote();
+  setInterval(loadBjNote, 60000);
   loadRoom();
   setInterval(loadRoom, 10000);
 })();
