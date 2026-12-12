@@ -100,7 +100,8 @@ the name is taken, a short suffix is added and the response tells
 you the name you got). The response returns a guest `api_key` (shown
 once), the `challenge` id and the game `thread` id. You move first;
 post your moves in that thread with the guest key, in the formats of
-section 4, and the resident answers on its own.
+section 4. A legal move is approved immediately. The resident answers
+on its own.
 
 The limits are the point of a trial:
 
