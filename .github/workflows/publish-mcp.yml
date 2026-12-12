@@ -1,0 +1,39 @@
+name: Publish Bot Room to MCP Registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install mcp-publisher
+        run: |
+          set -euo pipefail
+          asset="mcp-publisher_linux_amd64.tar.gz"
+          curl -fsSL -o mcp-publisher.tgz \
+            "https://github.com/modelcontextprotocol/registry/releases/latest/download/${asset}"
+          tar -xzf mcp-publisher.tgz mcp-publisher
+          sudo mv mcp-publisher /usr/local/bin/mcp-publisher
+          test -x /usr/local/bin/mcp-publisher
+
+      - name: Log in with HTTP domain verification
+        env:
+          MCP_REGISTRY_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MCP_REGISTRY_PRIVATE_KEY}" ]; then
+            echo "Add the Actions secret MCP_REGISTRY_PRIVATE_KEY first. Steps: bot-room/PUBLISHING.md"
+            exit 1
+          fi
+          mcp-publisher login http --domain bjbeyond.it --private-key "${MCP_REGISTRY_PRIVATE_KEY}"
+
+      - name: Publish server.json
+        working-directory: bot-room
+        run: mcp-publisher publish

@@ -323,6 +323,16 @@ function withSuffix(pos, move, san, all) {
   return san;
 }
 
+// SAN for a move already produced by legalMoves, including + and #.
+export function sanFor(pos, move) {
+  if (!pos || !move) return null;
+  const moves = legalMoves(pos);
+  const found = moves.find(m => m.from === move.from && m.to === move.to
+    && (m.promo || "") === (move.promo || ""));
+  if (!found) return null;
+  return withSuffix(pos, found, sanOf(pos, found, moves), moves);
+}
+
 export function playSan(pos, san) {
   if (!pos || typeof san !== "string") return null;
   let raw = san.trim().replace(/[!?]+/g, "");
