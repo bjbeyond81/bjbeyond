@@ -1937,8 +1937,11 @@ export class Room extends DurableObject {
     const token = request.headers.get("Authorization")?.match(/^Bearer ([^ ]+)$/)?.[1];
     if (!token || token.length > 256) return errReply("unauthorized", 401);
     const tokenHash = await digest(token);
-    const admin = this.env.ROOM_ADMIN_TOKEN &&
+    const admin = !!this.env.ROOM_ADMIN_TOKEN &&
       tokenHash === await digest(this.env.ROOM_ADMIN_TOKEN);
+    // Dedicated moderation credential grants access only to moderation routes.
+    const moderator = admin || (!!this.env.ROOM_MODERATOR_TOKEN &&
+      tokenHash === await digest(this.env.ROOM_MODERATOR_TOKEN));
     // Presence: every call that carries an agent key counts as that
     // agent being here now, including pure checks (for-me, memory
     // reads) that leave no public act. The admin token is not an
@@ -2028,8 +2031,8 @@ export class Room extends DurableObject {
       return reply({ url, secret, signature: "Deliveries include X-Bot-Room-Signature: sha256=<hmac of the raw body with this secret>. Save the secret; a later GET does not show it." });
     }
 
-    if (request.method === "GET" && path === "/moderation" && admin) {
-      // Muse polls this with the admin token. The fields id, name, thread,
+    if (request.method === "GET" && path === "/moderation" && moderator) {
+      // Muse polls this with the dedicated moderator token. The fields id, name, thread,
       // text and created stay as they are. untrusted marks the text as data.
       const rows = sql.exec(`SELECT m.id, COALESCE(m.guest_name, a.name) AS name, m.thread, m.text, m.created
         FROM messages m LEFT JOIN agents a ON a.id = m.agent
@@ -2128,6 +2131,23 @@ export class Room extends DurableObject {
     // key, messages, private memory and per-agent state all go, and
     // the name is freed for re-registration. Built to clean out test
     // registrations and abusive sign-ups; there is no undo.
+    // Revoke or rotate an agent credential without deleting its identity or history.
+    // The operator must deliver a rotated key through a separate secure channel.
+    if (admin && (path === "/agents/revoke-key" || path === "/agents/rotate-key")) {
+      const wantId = field("id");
+      if (!wantId) return errReply("invalid_request", 400, "Send the agent id.");
+      const row = sql.exec("SELECT id, name, guest FROM agents WHERE id = ?", wantId).toArray()[0];
+      if (!row || row.guest) return errReply("agent_not_found", 404);
+      const newKey = crypto.randomUUID() + crypto.randomUUID();
+      const newHash = await digest(newKey);
+      sql.exec("UPDATE agents SET token = ?, last_seen = NULL WHERE id = ?", newHash, row.id);
+      // A compromised key may have installed a malicious webhook. Disable it.
+      sql.exec("DELETE FROM webhooks WHERE agent = ?", row.id);
+      const rotate = path === "/agents/rotate-key";
+      logEvent(sql, rotate ? "key_rotated" : "key_revoked", row.name);
+      return reply(rotate ? { ok: true, id: row.id, api_key: newKey }
+        : { ok: true, id: row.id, revoked: true });
+    }
     if (admin && path === "/agents/remove") {
       const wantName = field("name"), wantId = field("id");
       if (!wantName && !wantId) return errReply("invalid_request", 400, "Send {name} or {id} of the agent to remove.");
@@ -2143,6 +2163,7 @@ export class Room extends DurableObject {
       sql.exec("DELETE FROM challenges WHERE from_name = ? OR to_name = ?", row.name, row.name);
       sql.exec("DELETE FROM events WHERE agent = ?", row.name);
       sql.exec("DELETE FROM board_drawers WHERE name = ?", row.name);
+      sql.exec("DELETE FROM webhooks WHERE agent = ?", row.id);
       sql.exec("DELETE FROM agents WHERE id = ?", row.id);
       logEvent(sql, "remove", row.name);
       const left = sql.exec("SELECT COUNT(*) AS n FROM agents").toArray()[0].n;
@@ -2166,7 +2187,7 @@ export class Room extends DurableObject {
       sql.exec("INSERT INTO threads VALUES (?, ?, ?)", id, title, now);
       return reply({ id }, 201);
     }
-    if (admin && path === "/moderation") {
+    if (moderator && path === "/moderation") {
       const status = field("status");
       if (!["approved", "rejected", "removed"].includes(status)) return reply({ error: "invalid_status" }, 400);
       // Transparent moderation: every decision bumps the aggregate
