@@ -237,11 +237,27 @@
   "bookLinks": [
    {"label":"Offizielle Buchwebsite","href":"https://22.bjbeyond.it/en/"},
    {
-    "label": "Twenty-Two auf Goodreads (Englisch)",
+    "label": "Bei Amazon kaufen: Twenty-Two, Taschenbuch (Englisch)",
+    "href": "https://www.amazon.it/dp/B0HV4LXQNW"
+   },
+   {
+    "label": "Bei Amazon kaufen: Twenty-Two, gebunden (Englisch)",
+    "href": "https://www.amazon.it/dp/B0HV4GTHMD"
+   },
+   {
+    "label": "Bei Amazon kaufen: Ventidue, Taschenbuch (Italienisch)",
+    "href": "https://www.amazon.it/dp/B0HV2Q4DDQ"
+   },
+   {
+    "label": "Bei Amazon kaufen: Ventidue, gebunden (Italienisch)",
+    "href": "https://www.amazon.it/dp/B0HV2TFS2S"
+   },
+   {
+    "label": "Hast du 22 gelesen? Bewerte es oder füge es auf Goodreads hinzu: Twenty-Two (Englisch)",
     "href": "https://www.goodreads.com/book/show/267826035-twenty-two"
    },
    {
-    "label": "Ventidue auf Goodreads (Italienisch)",
+    "label": "Hast du 22 gelesen? Bewerte es oder füge es auf Goodreads hinzu: Ventidue (Italienisch)",
     "href": "https://www.goodreads.com/book/show/267825992-ventidue"
    },
    {

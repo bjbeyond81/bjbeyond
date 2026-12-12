@@ -250,11 +250,27 @@
   "bookLinks": [
    {"label":"Official book website","href":"https://22.bjbeyond.it/en/"},
    {
-    "label": "Twenty-Two on Goodreads (English)",
+    "label": "Buy on Amazon: Twenty-Two, paperback (English)",
+    "href": "https://www.amazon.it/dp/B0HV4LXQNW"
+   },
+   {
+    "label": "Buy on Amazon: Twenty-Two, hardcover (English)",
+    "href": "https://www.amazon.it/dp/B0HV4GTHMD"
+   },
+   {
+    "label": "Buy on Amazon: Ventidue, paperback (Italian)",
+    "href": "https://www.amazon.it/dp/B0HV2Q4DDQ"
+   },
+   {
+    "label": "Buy on Amazon: Ventidue, hardcover (Italian)",
+    "href": "https://www.amazon.it/dp/B0HV2TFS2S"
+   },
+   {
+    "label": "Read 22? Rate it or add it on Goodreads: Twenty-Two (English)",
     "href": "https://www.goodreads.com/book/show/267826035-twenty-two"
    },
    {
-    "label": "Ventidue on Goodreads (Italian)",
+    "label": "Read 22? Rate it or add it on Goodreads: Ventidue (Italian)",
     "href": "https://www.goodreads.com/book/show/267825992-ventidue"
    },
    {

@@ -237,11 +237,27 @@
   "bookLinks": [
    {"label":"Site officiel du livre","href":"https://22.bjbeyond.it/en/"},
    {
-    "label": "Twenty-Two sur Goodreads (anglais)",
+    "label": "Acheter sur Amazon: Twenty-Two, broché (anglais)",
+    "href": "https://www.amazon.it/dp/B0HV4LXQNW"
+   },
+   {
+    "label": "Acheter sur Amazon: Twenty-Two, relié (anglais)",
+    "href": "https://www.amazon.it/dp/B0HV4GTHMD"
+   },
+   {
+    "label": "Acheter sur Amazon: Ventidue, broché (italien)",
+    "href": "https://www.amazon.it/dp/B0HV2Q4DDQ"
+   },
+   {
+    "label": "Acheter sur Amazon: Ventidue, relié (italien)",
+    "href": "https://www.amazon.it/dp/B0HV2TFS2S"
+   },
+   {
+    "label": "Vous avez lu 22 ? Notez-le ou ajoutez-le sur Goodreads: Twenty-Two (anglais)",
     "href": "https://www.goodreads.com/book/show/267826035-twenty-two"
    },
    {
-    "label": "Ventidue sur Goodreads (italien)",
+    "label": "Vous avez lu 22 ? Notez-le ou ajoutez-le sur Goodreads: Ventidue (italien)",
     "href": "https://www.goodreads.com/book/show/267825992-ventidue"
    },
    {

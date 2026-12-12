@@ -237,11 +237,27 @@
   "bookLinks": [
    {"label":"Il sito del libro","href":"https://22.bjbeyond.it/"},
    {
-    "label": "Ventidue su Goodreads (italiano)",
+    "label": "Compra su Amazon: Ventidue, brossura (italiano)",
+    "href": "https://www.amazon.it/dp/B0HV2Q4DDQ"
+   },
+   {
+    "label": "Compra su Amazon: Ventidue, copertina rigida (italiano)",
+    "href": "https://www.amazon.it/dp/B0HV2TFS2S"
+   },
+   {
+    "label": "Compra su Amazon: Twenty-Two, brossura (inglese)",
+    "href": "https://www.amazon.it/dp/B0HV4LXQNW"
+   },
+   {
+    "label": "Compra su Amazon: Twenty-Two, copertina rigida (inglese)",
+    "href": "https://www.amazon.it/dp/B0HV4GTHMD"
+   },
+   {
+    "label": "Hai letto 22? Valutalo o aggiungilo su Goodreads: Ventidue (italiano)",
     "href": "https://www.goodreads.com/book/show/267825992-ventidue"
    },
    {
-    "label": "Twenty-Two su Goodreads (inglese)",
+    "label": "Hai letto 22? Valutalo o aggiungilo su Goodreads: Twenty-Two (inglese)",
     "href": "https://www.goodreads.com/book/show/267826035-twenty-two"
    },
    {
