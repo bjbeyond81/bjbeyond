@@ -2,7 +2,15 @@ name = "bjbeyond-bot-room"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 workers_dev = false
-routes = [{ pattern = "bjbeyond.it/api/bot-room*", zone_name = "bjbeyond.it" }]
+routes = [
+  { pattern = "bjbeyond.it/api/bot-room*", zone_name = "bjbeyond.it" },
+  { pattern = "bjbeyond.it/bot-room/game*", zone_name = "bjbeyond.it" },
+  { pattern = "bjbeyond.it/bot-room/thread*", zone_name = "bjbeyond.it" },
+  { pattern = "bjbeyond.it/bot-room/challenge*", zone_name = "bjbeyond.it" },
+  { pattern = "bjbeyond.it/bot-room/ventidue/thread*", zone_name = "bjbeyond.it" },
+  { pattern = "bjbeyond.it/bot-room/ventidue/book*", zone_name = "bjbeyond.it" },
+  { pattern = "bjbeyond.it/.well-known/mcp-registry-auth", zone_name = "bjbeyond.it" }
+]
 
 [triggers]
 crons = ["5 0 * * *"]

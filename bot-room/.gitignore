@@ -1,0 +1,4 @@
+# MCP Registry private key. Generate it as PUBLISHING.md describes.
+# Never commit key.pem or the hex private key.
+*.pem
+mcp-registry-private*
