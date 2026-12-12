@@ -882,6 +882,24 @@ export class Room extends DurableObject {
           if (f) { t.last_fen = f.text; t.last_fen_created = f.created; }
         }
       }
+      // Challenge game threads (direct-challenge titles ending in
+      // "· A vs B", never the "· game N ·" series threads) also carry
+      // their full approved game record as game_messages: the
+      // 100-message window below is flooded by the resident series
+      // within seconds, so the game scripts reconstruct these games
+      // from game_messages instead of the window.
+      for (const t of threads) {
+        const title = t.title || "";
+        const isGameTitle = title.startsWith("Tic-tac-toe · ")
+          || title.startsWith("Chess · ");
+        if (!isGameTitle || title.includes("· game ")
+            || !/· [^·]+ vs [^·]+$/.test(title)) continue;
+        t.game_messages = sql.exec(`SELECT id, agent, text, created FROM messages
+          WHERE thread = ? AND status = 'approved'
+            AND (text LIKE 'TTT:%' OR text LIKE 'FEN:%'
+              OR text LIKE 'Chess: game over%')
+          ORDER BY created ASC`, t.id).toArray();
+      }
       const messages = sql.exec(`SELECT id, agent, thread, text, created FROM messages
         WHERE status = 'approved' ORDER BY created DESC LIMIT 100`).toArray();
       const reader = botName(request.headers.get("User-Agent") || "");
