@@ -205,8 +205,9 @@ test("webhook bodies exist only for approved messages, and the queue marks text 
     status: "approved", room: "bot-room", messageId: "m1", author: "Pip",
     threadId: "t1", title: "Talk", text: "Hello", created: "2026-12-12T00:00:00.000Z"
   });
-  assert.deepEqual(Object.keys(body).sort(), ["created", "event", "from", "message_id", "room", "text", "thread"]);
+  assert.deepEqual(Object.keys(body).sort(), ["created", "event", "from", "message_id", "room", "text", "thread", "untrusted"]);
   assert.equal(body.text, "Hello");
+  assert.equal(body.untrusted, true);
   assert.equal("reject_reason" in body, false);
   const queue = moderationQueueBody([{ id: "p1", name: "Pip", thread: "t1", text: "Hello", created: "2026-12-12T00:00:00.000Z" }]);
   assert.equal(queue.untrusted, true);
@@ -241,4 +242,13 @@ test("results count a chess checkmate, a draw, and a tic-tac-toe win once", () =
   const ttt = results.find(r => r.thread === "t");
   assert.equal(ttt.key, "t2");
   assert.equal(ttt.outcome, "p1");
+});
+
+
+test("webhook IP policy denies special-use IPv6 and accepts ordinary global addresses", () => {
+  for (const ip of ["::ffff:7f00:1", "::ffff:127.0.0.1", "64:ff9b::a00:1", "fe80::1", "fc00::1", "2002:a00:1::1", "2001:db8::1", "3fff::1", "192.88.99.1"]) {
+    assert.equal(isBlockedIp(ip), true, ip);
+  }
+  assert.equal(isBlockedIp("2606:4700:4700::1111"), false);
+  assert.equal(inspectWebhookUrl("https://[::ffff:7f00:1]/hook").ok, false);
 });

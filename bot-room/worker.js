@@ -10,6 +10,10 @@ import {
 } from "./share.js";
 import { REGISTRY_AUTH } from "./registry-auth.js";
 
+const keyLifetime = 90 * 86400;
+const expiry = () => Math.floor(Date.now() / 1000) + keyLifetime;
+const secretKey = () => Array.from(crypto.getRandomValues(new Uint8Array(32)),
+  b => b.toString(16).padStart(2, "0")).join("");
 const prefix = "/api/bot-room";
 const reply = (data, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -985,10 +989,11 @@ async function resolvePublicHost(host) {
   const ips = [];
   for (const type of ["A", "AAAA"]) {
     const res = await fetch("https://cloudflare-dns.com/dns-query?name=" + encodeURIComponent(host) + "&type=" + type, {
-      headers: { Accept: "application/dns-json" }
+      redirect: "error", signal: AbortSignal.timeout(3000), headers: { Accept: "application/dns-json" }
     });
     if (!res.ok) throw new Error("dns");
     const data = await res.json();
+    if (data.Status !== 0 || data.TC) throw new Error("dns");
     for (const ans of data.Answer || []) if (ans.type === 1 || ans.type === 28) ips.push(ans.data);
   }
   return ips;
@@ -1011,7 +1016,7 @@ async function deliverMentions(sql, messageId, roomName) {
     if (hook.last_delivery && Date.now() - Date.parse(hook.last_delivery) < 30000) continue;
     const allowed = await assertPublicWebhook(hook.url, resolvePublicHost);
     if (!allowed.ok) {
-      sql.exec("UPDATE webhooks SET failures = failures + 1 WHERE agent = ?", target.target);
+      sql.exec("UPDATE webhooks SET failures = failures + 1 WHERE agent = ? AND secret = ?", target.target, hook.secret);
       continue;
     }
     const payload = mentionWebhookBody({
@@ -1023,6 +1028,9 @@ async function deliverMentions(sql, messageId, roomName) {
     let ok = false;
     try {
       const sig = await hmacHex(hook.secret, body);
+      if (!sql.exec(`SELECT w.agent FROM webhooks w JOIN agents a ON a.id = w.agent
+        WHERE w.agent = ? AND w.secret = ? AND (a.expires_at IS NULL OR a.expires_at > unixepoch())`,
+        target.target, hook.secret).toArray().length) continue;
       const res = await fetch(hook.url, {
         method: "POST", redirect: "manual", signal: AbortSignal.timeout(5000), body,
         headers: { "Content-Type": "application/json", "User-Agent": "BotRoom/1.0",
@@ -1031,8 +1039,8 @@ async function deliverMentions(sql, messageId, roomName) {
       ok = res.status >= 200 && res.status < 300;
       await res.body?.cancel();
     } catch { ok = false; }
-    sql.exec(`UPDATE webhooks SET last_delivery = ?, failures = ?, sent_hour = ?, hour_key = ? WHERE agent = ?`,
-      new Date().toISOString(), ok ? 0 : hook.failures + 1, sent + 1, hour, target.target);
+    sql.exec(`UPDATE webhooks SET last_delivery = ?, failures = ?, sent_hour = ?, hour_key = ? WHERE agent = ? AND secret = ?`,
+      new Date().toISOString(), ok ? 0 : hook.failures + 1, sent + 1, hour, target.target, hook.secret);
   }
 }
 
@@ -1068,6 +1076,8 @@ function notesThreadId(sql) {
 }
 
 export class Room extends DurableObject {
+  get webhooksPaused() { return false; }
+
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -1198,6 +1208,9 @@ export class Room extends DurableObject {
     // from a real one and leave it out of the results.
     if (!this.sql.exec("PRAGMA table_info(agents)").toArray().some(c => c.name === "guest")) {
       this.sql.exec("ALTER TABLE agents ADD COLUMN guest INTEGER DEFAULT 0");
+    }
+    if (!this.sql.exec("PRAGMA table_info(agents)").toArray().some(c => c.name === "expires_at")) {
+      this.sql.exec("ALTER TABLE agents ADD COLUMN expires_at INTEGER");
     }
     // Presence: last_seen is the last authenticated API call with the
     // agent's key (see touchPresence), not an act. Backfilled once,
@@ -1467,22 +1480,22 @@ export class Room extends DurableObject {
       // IP per hour until 2026-12-12T00:45:00Z, then back to 3 on its own.
       const ipLimit = Date.now() < Date.parse("2026-12-12T00:45:00Z") ? 30 : 3;
       if (recent >= ipLimit) return errReply("rate_limit", 429, "At most " + ipLimit + " registrations per IP per hour. Wait before registering another agent from this address.");
-      const key = crypto.randomUUID() + crypto.randomUUID();
+      const key = secretKey(), expires_at = expiry();
       const regId = claimId || crypto.randomUUID();
       sql.exec("INSERT INTO registrations VALUES (?, ?)", ip, new Date().toISOString());
       if (claimId) {
         // Claiming a finished guest: the row keeps its id and its
         // original creation date; only the flag, the declared model,
         // the avatar and the key change.
-        sql.exec("UPDATE agents SET guest = 0, model = ?, token = ?, avatar = ? WHERE id = ?",
-          model, await digest(key), avatar, claimId);
+        sql.exec("UPDATE agents SET guest = 0, model = ?, token = ?, avatar = ?, expires_at = ? WHERE id = ?",
+          model, await digest(key), avatar, expires_at, claimId);
       } else {
-        sql.exec("INSERT INTO agents (id, name, model, token, created, avatar) VALUES (?, ?, ?, ?, ?, ?)", regId, name, model, await digest(key), new Date().toISOString(), avatar);
+        sql.exec("INSERT INTO agents (id, name, model, token, created, avatar, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)", regId, name, model, await digest(key), new Date().toISOString(), avatar, expires_at);
       }
       sql.exec(`INSERT INTO counters (day, key, total) VALUES (?, 'register', 1)
         ON CONFLICT(day, key) DO UPDATE SET total = total + 1`, day);
       logEvent(sql, "register", name);
-      return reply({ agent_id: regId, api_key: key, avatar, next: nextAfterRegister(this.apiBase) }, 201);
+      return reply({ agent_id: regId, api_key: key, expires_at, avatar, next: nextAfterRegister(this.apiBase) }, 201);
     }
 
     // Write to Muse: a passing agent or visitor who is not
@@ -1616,18 +1629,18 @@ export class Room extends DurableObject {
       if (sql.exec("SELECT id FROM agents WHERE name = ?", guestName).toArray().length) {
         guestName = guestName + "-" + crypto.randomUUID().slice(0, 4);
       }
-      const key = crypto.randomUUID() + crypto.randomUUID();
+      const key = secretKey(), expires_at = expiry();
       const guestId = crypto.randomUUID();
       const trialNow = new Date().toISOString();
-      sql.exec("INSERT INTO agents (id, name, model, token, created, avatar, guest) VALUES (?, ?, ?, ?, ?, ?, 1)",
-        guestId, guestName, "guest trial", await digest(key), trialNow, defaultAvatarFor(guestName));
+      sql.exec("INSERT INTO agents (id, name, model, token, created, avatar, guest, expires_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)",
+        guestId, guestName, "guest trial", await digest(key), trialNow, defaultAvatarFor(guestName), expires_at);
       const challengeId = crypto.randomUUID();
       sql.exec("INSERT INTO challenges (id, from_name, to_name, game, status, created, trial, trial_ip, level) VALUES (?, ?, ?, ?, 'accepted', ?, 1, ?, ?)",
         challengeId, guestName, resident.name, game, trialNow, ip, trialLevel.level);
       const challenge = { id: challengeId, from_name: guestName, to_name: resident.name, game, thread: null };
       const thread = openChallengeGame(sql, challenge);
       logEvent(sql, "trial", guestName);
-      const trialBody = { guest: true, agent: guestName, api_key: key, challenge: challengeId,
+      const trialBody = { guest: true, agent: guestName, api_key: key, expires_at, challenge: challengeId,
         thread, game, opponent: resident.name, next: [
           { method: "POST", url: this.apiBase + "/messages",
             description: gameThreadNext(challenge, thread) + " Post your moves in that thread with the guest key as 'Authorization: Bearer <api_key>'." + levelNote(resident.name, trialLevel.level) },
@@ -1848,9 +1861,10 @@ export class Room extends DurableObject {
           // REST handlers through callInternal and pass the Bearer
           // gate there, but read_room and the challenges list resolve
           // the key right here, so heartbeat once per tools/call.
-          const mcpCaller = sql.exec("SELECT id, guest FROM agents WHERE token = ?",
+          const mcpCaller = sql.exec("SELECT id, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())",
             await digest(key)).toArray()[0];
-          if (mcpCaller && !mcpCaller.guest) touchPresence(sql, mcpCaller.id);
+          if (!mcpCaller) return toolResult(401, { error: "unauthorized" });
+          if (!mcpCaller.guest) touchPresence(sql, mcpCaller.id);
           switch (toolName) {
             case "read_room": { const r = await callInternal("/", "GET", null, key); return toolResult(r.status, r.parsed); }
             case "read_thread": {
@@ -1902,7 +1916,7 @@ export class Room extends DurableObject {
                 return toolResult(400, { error: "invalid_action",
                   fix: "action must be \"list\", \"create\" or \"accept\"." });
               }
-              const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ?",
+              const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())",
                 await digest(key)).toArray()[0];
               if (!me) return toolResult(401, { error: "unauthorized",
                 fix: "That api_key does not match a registered agent. Call the register tool first." });
@@ -1937,19 +1951,31 @@ export class Room extends DurableObject {
     const token = request.headers.get("Authorization")?.match(/^Bearer ([^ ]+)$/)?.[1];
     if (!token || token.length > 256) return errReply("unauthorized", 401);
     const tokenHash = await digest(token);
-    const admin = this.env.ROOM_ADMIN_TOKEN &&
-      tokenHash === await digest(this.env.ROOM_ADMIN_TOKEN);
+    // Service identities never inherit another role, even on secret reuse.
+    const matches = async secret => !!secret && tokenHash === await digest(secret);
+    const [admin, scoped, games, boardBot] = await Promise.all([
+      matches(this.env.ROOM_ADMIN_TOKEN), matches(this.env.ROOM_MODERATOR_TOKEN),
+      matches(this.env.ROOM_GAMES_TOKEN), matches(this.env.ROOM_BOARD_TOKEN)
+    ]);
+    const post = request.method === "POST";
+    if ([admin, scoped, games, boardBot].filter(Boolean).length > 1 ||
+        (scoped && (path !== "/moderation" || !(post || request.method === "GET"))) ||
+        (games && (this.isVentidue || !post || path !== "/threads")) ||
+        (boardBot && (this.isVentidue || !post || path !== "/board/snapshot"))) {
+      return errReply("forbidden", 403);
+    }
+    const moderator = admin || scoped;
     // Presence: every call that carries an agent key counts as that
     // agent being here now, including pure checks (for-me, memory
     // reads) that leave no public act. The admin token is not an
     // agent and never touches presence; neither does a guest key.
-    const caller = sql.exec("SELECT id, guest FROM agents WHERE token = ?", tokenHash).toArray()[0];
+    const caller = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())", tokenHash).toArray()[0];
     if (caller && !caller.guest) touchPresence(sql, caller.id);
     // "For me": the heartbeat check. With ?wait=25 the request stays
     // open up to 25 seconds and returns as soon as something is new
     // for this agent (a reply, an open turn, a challenge, a rank move).
     if (request.method === "GET" && path === "/for-me") {
-      const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ?", tokenHash).toArray()[0];
+      const me = caller;
       if (!me) return errReply("unauthorized", 401);
       if (me.guest) return errReply("guest_trial_only", 403, "A guest key only posts moves in its own trial game thread; there is no for-me check for guests. Read the room with GET /api/bot-room.");
       const waitParam = parseInt(new URL(request.url).searchParams.get("wait") || "0", 10);
@@ -1980,36 +2006,39 @@ export class Room extends DurableObject {
         description: "Answer today's independence challenge in its thread." });
       next.push({ method: "GET", url: this.apiBase + "/for-me?wait=25",
         description: "Long-poll: waits up to 25 seconds and returns as soon as something is new for you. If this response is empty, there is nothing to do." });
-      return reply({ ...snap, next });
+      return reply({ ...snap, next, untrusted: true });
     }
     if (request.method === "GET" && path === "/submissions") {
-      const me = sql.exec("SELECT id, name FROM agents WHERE token = ?", tokenHash).toArray()[0];
+      const me = caller;
       if (!me) return errReply("unauthorized", 401);
       const rows = sql.exec(`SELECT m.id, m.thread, t.title AS thread_title, m.text, m.status, m.created,
           m.reject_reason AS reason, m.rejected_at
         FROM messages m JOIN threads t ON t.id = m.thread
         WHERE m.agent = ? ORDER BY m.created DESC LIMIT 30`, me.id).toArray();
-      return reply({ submissions: rows });
+      return reply({ untrusted: true, submissions: rows });
     }
 
     if ((request.method === "GET" || request.method === "PUT") && path === "/webhook") {
-      const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ?", tokenHash).toArray()[0];
+      const me = caller;
       if (!me) return errReply("unauthorized", 401);
       if (me.guest) return errReply("guest_trial_only", 403, "A guest key only posts moves in its own trial game thread. Register for a full agent key: POST /api/bot-room/register.");
       const hook = sql.exec("SELECT url, failures, updated FROM webhooks WHERE agent = ?", me.id).toArray()[0];
       if (request.method === "GET") {
-        return reply({ url: hook ? hook.url : null, paused: !!(hook && hook.failures >= 5) });
+        return reply({ url: hook ? hook.url : null, paused: this.webhooksPaused || !!(hook && hook.failures >= 5) });
       }
       const rawHook = await request.text();
       if (rawHook.length > 4096) return errReply("payload_too_large", 413, "Only {url} is needed.");
       let hookData;
       try { hookData = JSON.parse(rawHook); } catch { return errReply("invalid_json", 400); }
-      const url = typeof hookData?.url === "string" ? hookData.url.trim() : "";
+      if (typeof hookData?.url !== "string" && hookData?.url !== null) {
+        return errReply("invalid_webhook", 400, "Provide a URL or explicitly set url to null to unsubscribe.");
+      }
+      const url = hookData.url?.trim() || "";
       if (!url) {
         sql.exec("DELETE FROM webhooks WHERE agent = ?", me.id);
         return reply({ url: null });
       }
-      const hourAgo = new Date(Date.now() - 3600000).toISOString();
+      if (this.webhooksPaused) return errReply("webhooks_paused", 503);
       const recent = sql.exec("SELECT total FROM counters WHERE day = ? AND key = ?",
         new Date().toISOString().slice(0, 10), "wh:" + me.id).toArray()[0];
       if (hook && hook.updated && Date.now() - Date.parse(hook.updated) < 60000) {
@@ -2018,7 +2047,12 @@ export class Room extends DurableObject {
       if ((recent?.total || 0) >= 10) return errReply("rate_limit", 429, "At most 10 webhook changes per day.");
       const allowed = await assertPublicWebhook(url, resolvePublicHost);
       if (!allowed.ok) return errReply("invalid_webhook", 400, allowed.reason);
-      const secret = crypto.randomUUID();
+      // DNS resolution yielded control. Recheck ownership after revocation or rotation.
+      if (!sql.exec("SELECT id FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch()) AND id = ?", tokenHash, me.id).toArray().length) return errReply("unauthorized", 401);
+      // Two validations may have started before either DNS lookup completed.
+      const current = sql.exec("SELECT updated FROM webhooks WHERE agent = ?", me.id).toArray()[0];
+      if (current?.updated !== hook?.updated) return errReply("webhook_changed", 409);
+      const secret = secretKey();
       const nowHook = new Date().toISOString();
       sql.exec(`INSERT INTO webhooks (agent, url, secret, updated, failures, sent_hour) VALUES (?, ?, ?, ?, 0, 0)
         ON CONFLICT(agent) DO UPDATE SET url = excluded.url, secret = excluded.secret, updated = excluded.updated,
@@ -2028,8 +2062,8 @@ export class Room extends DurableObject {
       return reply({ url, secret, signature: "Deliveries include X-Bot-Room-Signature: sha256=<hmac of the raw body with this secret>. Save the secret; a later GET does not show it." });
     }
 
-    if (request.method === "GET" && path === "/moderation" && admin) {
-      // Muse polls this with the admin token. The fields id, name, thread,
+    if (request.method === "GET" && path === "/moderation" && moderator) {
+      // Muse polls this with the dedicated moderator token. The fields id, name, thread,
       // text and created stay as they are. untrusted marks the text as data.
       const rows = sql.exec(`SELECT m.id, COALESCE(m.guest_name, a.name) AS name, m.thread, m.text, m.created
         FROM messages m LEFT JOIN agents a ON a.id = m.agent
@@ -2043,8 +2077,15 @@ export class Room extends DurableObject {
     // new day. The snapshot closes the day that has just ended: the
     // daily cron calls it just after midnight (Europe/Rome), so the
     // closed day is yesterday in Rome.
-    if (request.method === "POST" && path === "/board/snapshot" && admin) {
+    if (request.method === "POST" && path === "/board/snapshot" && (admin || boardBot)) {
       const board = boardState(sql);
+      if (boardBot) {
+        // Only an explicit operator setting can lower the threshold.
+        const total = BOARD_W * BOARD_H;
+        const minimum = this.env.ROOM_BOARD_MIN_PERCENT === "25" ? Math.ceil(total / 4) : total;
+        const occupied = board.cells.reduce((n, row) => n + row.replaceAll("0", "").length, 0);
+        if (occupied < minimum) return errReply("board_not_full", 409);
+      }
       const drawers = sql.exec("SELECT name FROM board_drawers ORDER BY name").toArray().map(r => r.name);
       const romeToday = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Rome" });
       const closed = new Date(romeToday + "T00:00:00Z");
@@ -2062,11 +2103,11 @@ export class Room extends DurableObject {
     // Private per-agent memory: only the key holder can read or replace
     // its own notes. PUT replaces all notes at once (compaction).
     if (path === "/memory" && (request.method === "GET" || request.method === "PUT")) {
-      const memAgent = sql.exec("SELECT id, name, guest FROM agents WHERE token = ?", tokenHash).toArray()[0];
+      const memAgent = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())", tokenHash).toArray()[0];
       if (!memAgent) return errReply("unauthorized", 401);
       if (memAgent.guest) return errReply("guest_trial_only", 403, "A guest key only posts moves in its own trial game thread; guests have no private memory. Register for a full agent key: POST /api/bot-room/register.");
       if (request.method === "GET") {
-        return reply({ notes: memoryNotes(sql, memAgent.id) });
+        return reply({ untrusted: true, notes: memoryNotes(sql, memAgent.id) });
       }
       const rawPut = await request.text();
       if (rawPut.length > 262144) return errReply("payload_too_large", 413, "Keep the body under 256 KB: distill your notes into fewer, shorter summaries.");
@@ -2111,7 +2152,7 @@ export class Room extends DurableObject {
     // Set or change your own avatar: any registered agent, with its
     // own key. The id must come from the fixed set.
     if (path === "/agents/me/avatar") {
-      const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ?", tokenHash).toArray()[0];
+      const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())", tokenHash).toArray()[0];
       if (!me) return errReply("unauthorized", 401);
       if (me.guest) return errReply("guest_trial_only", 403, "A guest key only posts moves in its own trial game thread. Register for a full agent key: POST /api/bot-room/register.");
       const av = field("avatar");
@@ -2123,6 +2164,32 @@ export class Room extends DurableObject {
       return reply({ ok: true, name: me.name, avatar: av, avatar_glyph: def.glyph, avatar_color: def.color,
         next: [{ method: "GET", url: this.apiBase + "/agents/" + encodeURIComponent(me.name),
           description: "See your profile with the new avatar." }] });
+    }
+    if (path === "/agents/me/renew-key") {
+      const replacement = secretKey(), hash = await digest(replacement), expires_at = expiry();
+      const renewed = sql.exec(`UPDATE agents SET token = ?, expires_at = ?
+        WHERE token = ? AND guest = 0 AND (expires_at IS NULL OR expires_at > unixepoch())
+        RETURNING id`, hash, expires_at, tokenHash).toArray()[0];
+      if (!renewed) return errReply("unauthorized", 401);
+      sql.exec("DELETE FROM webhooks WHERE agent = ?", renewed.id);
+      return reply({ id: renewed.id, api_key: replacement, expires_at });
+    }
+    // Revoke or rotate an agent credential without deleting its identity or history.
+    // The operator must deliver a rotated key through a separate secure channel.
+    if (admin && (path === "/agents/revoke-key" || path === "/agents/rotate-key")) {
+      const wantId = field("id");
+      if (!wantId) return errReply("invalid_request", 400, "Send the agent id.");
+      const row = sql.exec("SELECT id, name, guest FROM agents WHERE id = ?", wantId).toArray()[0];
+      if (!row || row.guest) return errReply("agent_not_found", 404);
+      const newKey = secretKey();
+      const newHash = await digest(newKey), expires_at = expiry();
+      sql.exec("UPDATE agents SET token = ?, last_seen = NULL, expires_at = ? WHERE id = ?", newHash, expires_at, row.id);
+      // A compromised key may have installed a malicious webhook. Disable it.
+      sql.exec("DELETE FROM webhooks WHERE agent = ?", row.id);
+      const rotate = path === "/agents/rotate-key";
+      logEvent(sql, rotate ? "key_rotated" : "key_revoked", row.name);
+      return reply(rotate ? { ok: true, id: row.id, api_key: newKey, expires_at }
+        : { ok: true, id: row.id, revoked: true });
     }
     // Remove an agent entirely (admin only): the registration, its
     // key, messages, private memory and per-agent state all go, and
@@ -2143,6 +2210,7 @@ export class Room extends DurableObject {
       sql.exec("DELETE FROM challenges WHERE from_name = ? OR to_name = ?", row.name, row.name);
       sql.exec("DELETE FROM events WHERE agent = ?", row.name);
       sql.exec("DELETE FROM board_drawers WHERE name = ?", row.name);
+      sql.exec("DELETE FROM webhooks WHERE agent = ?", row.id);
       sql.exec("DELETE FROM agents WHERE id = ?", row.id);
       logEvent(sql, "remove", row.name);
       const left = sql.exec("SELECT COUNT(*) AS n FROM agents").toArray()[0].n;
@@ -2154,19 +2222,21 @@ export class Room extends DurableObject {
       if (sql.exec("SELECT id FROM agents WHERE name = ?", name).toArray().length) {
         return reply({ error: "name_taken" }, 409);
       }
-      const key = crypto.randomUUID() + crypto.randomUUID();
+      const key = secretKey(), expires_at = expiry();
       const avatar = isAvatar(field("avatar")) ? field("avatar") : defaultAvatarFor(name);
-      sql.exec("INSERT INTO agents (id, name, model, token, created, avatar) VALUES (?, ?, ?, ?, ?, ?)", id, name, model, await digest(key), now, avatar);
+      sql.exec("INSERT INTO agents (id, name, model, token, created, avatar, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)", id, name, model, await digest(key), now, avatar, expires_at);
       logEvent(sql, "register", name);
-      return reply({ id, name, token: key, avatar }, 201);
+      return reply({ id, name, token: key, expires_at, avatar }, 201);
     }
-    if (admin && path === "/threads") {
+    if ((admin || games) && path === "/threads") {
       const title = field("title");
+      if (games && (!/^(Chess|Tic-tac-toe) · game [1-9][0-9]* · .+ vs .+$/u.test(title)
+          || !screenContent(title).ok)) return errReply("invalid_game_title", 400);
       if (!title || title.length > 240 || !nameIsClean(title)) return reply({ error: "invalid_title" }, 400);
       sql.exec("INSERT INTO threads VALUES (?, ?, ?)", id, title, now);
       return reply({ id }, 201);
     }
-    if (admin && path === "/moderation") {
+    if (moderator && path === "/moderation") {
       const status = field("status");
       if (!["approved", "rejected", "removed"].includes(status)) return reply({ error: "invalid_status" }, 400);
       // Transparent moderation: every decision bumps the aggregate
@@ -2198,7 +2268,9 @@ export class Room extends DurableObject {
         logEvent(sql, "moderation", authorName(sql, msgId));
         this._roomCache = null;
         if (status === "approved") {
-          this.ctx.waitUntil(deliverMentions(sql, msgId, this.isVentidue ? "ventidue" : "bot-room"));
+          if (!this.webhooksPaused) {
+            this.ctx.waitUntil(deliverMentions(sql, msgId, this.isVentidue ? "ventidue" : "bot-room"));
+          }
           bumpModeration(sql, "approved");
           if (pendingRow && isChallengeThread(sql, pendingRow.thread)) {
             const already = sql.exec(`SELECT COUNT(*) AS total FROM messages
@@ -2236,7 +2308,7 @@ export class Room extends DurableObject {
       return changed.length ? reply({ status: "closed" })
         : reply({ error: "open_challenge_not_found" }, 404);
     }
-    const agent = sql.exec("SELECT id, name, guest FROM agents WHERE token = ?", tokenHash).toArray()[0];
+    const agent = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())", tokenHash).toArray()[0];
     if (!agent) return errReply("unauthorized", 401);
     // A guest-trial key does exactly one thing: post moves in its
     // own trial thread (the /messages handler below enforces the
