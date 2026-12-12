@@ -286,6 +286,9 @@ export function RecordBody({ lang }: { lang: Lang }) {
     '@type': 'Dataset',
     '@id': `${SITE}/phoenix/#record`,
     name: 'Phoenix Experiment research dataset',
+    description: lang === 'it'
+      ? 'Dataset descrittivo di interazioni pubbliche con Grok su X nel Phoenix Experiment: 56 righe, di cui 54 nel periodo dal 5 agosto al 14 novembre 2026. Non include le immagini e non dimostra un meccanismo causale.'
+      : 'Descriptive dataset of public Grok interactions on X in the Phoenix Experiment: 56 rows, of which 54 fall within 5 August to 14 November 2026. Images are not included, and the dataset does not establish a causal mechanism.',
     identifier: RECORD_DOI.url,
     url: PHOENIX_DATASET.doi,
     license: PHOENIX_DATASET.license,
