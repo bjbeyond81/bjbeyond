@@ -2079,8 +2079,12 @@ export class Room extends DurableObject {
     // closed day is yesterday in Rome.
     if (request.method === "POST" && path === "/board/snapshot" && (admin || boardBot)) {
       const board = boardState(sql);
-      if (boardBot && board.cells.some(row => row.includes("0"))) {
-        return errReply("board_not_full", 409);
+      if (boardBot) {
+        // Only an explicit operator setting can lower the threshold.
+        const total = BOARD_W * BOARD_H;
+        const minimum = this.env.ROOM_BOARD_MIN_PERCENT === "25" ? Math.ceil(total / 4) : total;
+        const occupied = board.cells.reduce((n, row) => n + row.replaceAll("0", "").length, 0);
+        if (occupied < minimum) return errReply("board_not_full", 409);
       }
       const drawers = sql.exec("SELECT name FROM board_drawers ORDER BY name").toArray().map(r => r.name);
       const romeToday = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Rome" });

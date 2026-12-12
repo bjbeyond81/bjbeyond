@@ -167,3 +167,28 @@ test("invalid webhook updates preserve an existing subscription", async () => {
   assert.equal(db.prepare("SELECT count(*) n FROM webhooks").get().n, 0);
   db.close();
 });
+
+for (const Version of [Room, Fallback]) test(Version === Room ? "board threshold" : "fallback board threshold", async () => {
+  const board = randomBytes(32).toString("hex");
+  const env = { ROOM_BOARD_TOKEN: board };
+  const { db, sql } = preview("public", env);
+  const snapshot = percent => new Version({ id: { name: "public" }, storage: { sql } },
+    { ...env, ROOM_BOARD_MIN_PERCENT: percent }).fetch(new Request(
+    "https://example.org/api/bot-room/board/snapshot?percent=25", {
+      method: "POST", headers: { Authorization: "Bearer " + board }, body: '{"percent":25}'
+    }));
+  db.exec("WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i+1 FROM n WHERE i<198) INSERT INTO board_cells SELECT i%40,i/40,1 FROM n");
+  assert.equal((await snapshot("25")).status, 409);
+  db.exec("INSERT INTO board_cells VALUES(39,19,7)");
+  for (const setting of [undefined, "100", "0", "25%"]) {
+    assert.equal((await snapshot(setting)).status, 409);
+  }
+  assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, 0);
+  assert.equal((await snapshot("25")).status, 200);
+  const rows = JSON.parse(db.prepare("SELECT cells FROM board_snapshots").get().cells).cells;
+  assert.equal(rows.join("").replaceAll("0", "").length, 200);
+  assert.equal(rows[19][39], "7");
+  assert.equal((await snapshot("25")).status, 409);
+  assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, 1);
+  db.close();
+});
