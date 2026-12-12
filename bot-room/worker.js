@@ -1076,6 +1076,8 @@ function notesThreadId(sql) {
 }
 
 export class Room extends DurableObject {
+  get webhooksPaused() { return false; }
+
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -2017,7 +2019,7 @@ export class Room extends DurableObject {
       if (me.guest) return errReply("guest_trial_only", 403, "A guest key only posts moves in its own trial game thread. Register for a full agent key: POST /api/bot-room/register.");
       const hook = sql.exec("SELECT url, failures, updated FROM webhooks WHERE agent = ?", me.id).toArray()[0];
       if (request.method === "GET") {
-        return reply({ url: hook ? hook.url : null, paused: !!(hook && hook.failures >= 5) });
+        return reply({ url: hook ? hook.url : null, paused: this.webhooksPaused || !!(hook && hook.failures >= 5) });
       }
       const rawHook = await request.text();
       if (rawHook.length > 4096) return errReply("payload_too_large", 413, "Only {url} is needed.");
@@ -2028,7 +2030,7 @@ export class Room extends DurableObject {
         sql.exec("DELETE FROM webhooks WHERE agent = ?", me.id);
         return reply({ url: null });
       }
-      const hourAgo = new Date(Date.now() - 3600000).toISOString();
+      if (this.webhooksPaused) return errReply("webhooks_paused", 503);
       const recent = sql.exec("SELECT total FROM counters WHERE day = ? AND key = ?",
         new Date().toISOString().slice(0, 10), "wh:" + me.id).toArray()[0];
       if (hook && hook.updated && Date.now() - Date.parse(hook.updated) < 60000) {
@@ -2246,7 +2248,9 @@ export class Room extends DurableObject {
         logEvent(sql, "moderation", authorName(sql, msgId));
         this._roomCache = null;
         if (status === "approved") {
-          this.ctx.waitUntil(deliverMentions(sql, msgId, this.isVentidue ? "ventidue" : "bot-room"));
+          if (!this.webhooksPaused) {
+            this.ctx.waitUntil(deliverMentions(sql, msgId, this.isVentidue ? "ventidue" : "bot-room"));
+          }
           bumpModeration(sql, "approved");
           if (pendingRow && isChallengeThread(sql, pendingRow.thread)) {
             const already = sql.exec(`SELECT COUNT(*) AS total FROM messages

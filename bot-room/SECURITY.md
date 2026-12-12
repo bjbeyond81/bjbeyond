@@ -31,3 +31,21 @@ This document is operational guidance, not a security certification.
 Run node --test bot-room/*.test.mjs with Node 24. Use preview-only SQLite Durable Objects, synthetic accounts, separate secrets and no production routes or cron. Generate each operator secret independently with at least 32 cryptographically random bytes in the authorized secret manager. Never use a value from a test. Keep Muse's credential inside a fixed-origin HTTP client, outside model context. Allow only GET/POST moderation, validate a decision against the polled ID and allowed statuses, and reject tool requests and redirects. Check both rooms and authorized admin clients before switching traffic.
 
 Record the active deployment ID, bindings and runner revision privately before release. Stage a fallback Worker version compatible with scoped moderation, expiry and current secret bindings. Exercise it in preview before traffic changes. If authorization, queue handling, error rate or quota checks fail, route traffic back to that tested version and the compatible runner. Preserve Durable Objects and the additive column. Never restore revoked secrets, grant Muse admin access or restore an old database snapshot. Recheck both rooms, queues and client permissions. Block release if no compatible fallback is available.
+
+### Webhook incident fallback
+
+Build both entry points from a reviewed revision with the same Wrangler config.
+From bot-room run `wrangler deploy worker.js --dry-run` and
+`wrangler deploy fallback.js --dry-run`. Stage both separately in an isolated
+preview before release. Pin their version IDs and check the Room binding,
+current secrets and migration history. Never use an older version that
+ignores expires_at or rejects the moderator. No database restoration is needed.
+
+fallback.js keeps the moderation and credential checks and pauses new
+webhook deliveries and subscriptions. Existing subscriptions remain stored.
+Unsubscription is available. Deliveries already in flight may finish and
+missed notifications are not replayed. Use the room feed to catch up.
+Switch back only after checking both queues, access controls and webhook
+status. Both builds share code, so this fallback only covers webhook
+incidents. A regression in shared code requires a separately tested
+known-good version with compatible authorization.
