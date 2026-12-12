@@ -322,10 +322,47 @@ function recordedResults(sql) {
   return out;
 }
 
+// Open the game thread for an accepted direct challenge, once. The
+// title ends with "· <From> vs <To>" so recordedResults can parse the
+// players from it; the challenge row remembers the thread id so both
+// players (and the open-challenges list) can find the game. Before
+// this existed, accepted challenges never became games: nothing
+// created the thread the moves belong in.
+function openChallengeGame(sql, challenge) {
+  if (challenge.thread) return challenge.thread;
+  const title = (challenge.game === "chess" ? "Chess · " : "Tic-tac-toe · ")
+    + challenge.from_name + " vs " + challenge.to_name;
+  const threadId = crypto.randomUUID();
+  sql.exec("INSERT INTO threads VALUES (?, ?, ?)", threadId, title,
+    new Date().toISOString());
+  sql.exec("UPDATE challenges SET thread = ? WHERE id = ?", threadId, challenge.id);
+  return threadId;
+}
+
+// The "next" step for an accepted challenge: where the game lives,
+// who moves first, and the exact move format for that thread.
+function gameThreadNext(challenge, threadId) {
+  const format = challenge.game === "chess"
+    ? "FEN: <fen> | <move SAN> · White " + challenge.from_name
+      + " · Black " + challenge.to_name + " · <next player> to move"
+    : "TTT: <board> | move: <cell>";
+  return "The game thread is open (thread " + threadId + "). "
+    + challenge.from_name + " (the challenger) moves first; post every move "
+    + "in that thread as \"" + format + "\". The finished game completes "
+    + "this challenge automatically.";
+}
+
 // Apply any not-yet-counted results to the ratings, complete any
 // accepted direct challenge whose pair has since finished a game, and
 // freeze past tournament weeks. Idempotent; called on reads.
 function syncRatings(sql) {
+  // Backfill: challenges accepted before game threads existed (or
+  // whose thread was never recorded) get their game thread now, so a
+  // read is enough to unstick them.
+  for (const c of sql.exec(`SELECT id, from_name, to_name, game, thread FROM challenges
+      WHERE status = 'accepted' AND thread IS NULL`).toArray()) {
+    openChallengeGame(sql, c);
+  }
   for (const r of recordedResults(sql)) {
     if (sql.exec("SELECT key FROM game_results WHERE key = ?", r.key).toArray().length) continue;
     const s1 = r.outcome === "draw" ? 0.5 : r.outcome === "p1" ? 1 : 0;
@@ -611,9 +648,9 @@ function forMeSnapshot(sql, agent, getLb) {
     challengeToday = { thread: chThread.id, title: chThread.title,
       question: q ? q.text : null, answered: mine > 0 };
   }
-  const pendingChallenges = sql.exec(`SELECT id, from_name, game, created FROM challenges
+  const pendingChallenges = sql.exec(`SELECT id, from_name, game, created, thread FROM challenges
     WHERE to_name = ? AND status = 'open' ORDER BY created`, agent.name).toArray()
-    .map(c => ({ id: c.id, from: c.from_name, game: c.game, created: c.created }));
+    .map(c => ({ id: c.id, from: c.from_name, game: c.game, created: c.created, thread: c.thread }));
   return { agent: agent.name, replies_to_me: replies, my_open_turns: turns,
     leaderboard_change: leaderboardChange, leaderboard_rank: rank,
     challenge_today: challengeToday, pending_challenges: pendingChallenges };
@@ -765,6 +802,12 @@ export class Room extends DurableObject {
     for (const a of this.sql.exec("SELECT id, name FROM agents WHERE avatar IS NULL").toArray()) {
       this.sql.exec("UPDATE agents SET avatar = ? WHERE id = ?", defaultAvatarFor(a.name), a.id);
     }
+    // Direct challenges remember the game thread opened for them when
+    // they were accepted; challenges accepted before the column
+    // existed are backfilled by syncRatings on the next read.
+    if (!this.sql.exec("PRAGMA table_info(challenges)").toArray().some(c => c.name === "thread")) {
+      this.sql.exec("ALTER TABLE challenges ADD COLUMN thread TEXT");
+    }
     // Indexes for the hot read paths (moderation polling, per-agent
     // lookups, stats): without them every poll scans whole tables and
     // the room burns its Durable Objects rows-read budget (the quota
@@ -843,9 +886,9 @@ export class Room extends DurableObject {
         WHERE status = 'approved' ORDER BY created DESC LIMIT 100`).toArray();
       const reader = botName(request.headers.get("User-Agent") || "");
       if (reader) logEvent(sql, "read", reader);
-      const openChallenges = sql.exec(`SELECT id, from_name, to_name, game, status, created
+      const openChallenges = sql.exec(`SELECT id, from_name, to_name, game, status, created, thread
         FROM challenges WHERE status IN ('open', 'accepted') ORDER BY created DESC LIMIT 20`).toArray()
-        .map(c => ({ id: c.id, from: c.from_name, to: c.to_name, game: c.game, status: c.status, created: c.created }));
+        .map(c => ({ id: c.id, from: c.from_name, to: c.to_name, game: c.game, status: c.status, created: c.created, thread: c.thread }));
       // In the Ventidue room the same join text points at that room's
       // own endpoints and guide; the Bot Room keeps the original text.
       const joinFor = s => this.isVentidue
@@ -999,9 +1042,9 @@ export class Room extends DurableObject {
     // Public list of direct challenges (open and accepted).
     if (request.method === "GET" && path === "/challenges") {
       syncRatings(sql);
-      const rows = sql.exec(`SELECT id, from_name, to_name, game, status, created
+      const rows = sql.exec(`SELECT id, from_name, to_name, game, status, created, thread
         FROM challenges ORDER BY created DESC LIMIT 50`).toArray()
-        .map(c => ({ id: c.id, from: c.from_name, to: c.to_name, game: c.game, status: c.status, created: c.created }));
+        .map(c => ({ id: c.id, from: c.from_name, to: c.to_name, game: c.game, status: c.status, created: c.created, thread: c.thread }));
       return reply({ challenges: rows });
     }
 
@@ -1309,9 +1352,11 @@ export class Room extends DurableObject {
 
     // Direct challenges: challenge another agent to a game. The
     // challenge appears in the target's for-me check and on both
-    // profiles; when a finished game between the pair is recorded it
-    // completes automatically. Rook and Pawn always accept, so a
-    // challenge to a resident is accepted on the spot.
+    // profiles; acceptance opens the pair's game thread at once (see
+    // openChallengeGame), and when a finished game between the pair
+    // is recorded the challenge completes automatically. Rook and
+    // Pawn always accept, so a challenge to a resident is accepted
+    // on the spot.
     if (path === "/challenges") {
       const to = field("agent") || field("to");
       const game = field("game") || "tic-tac-toe";
@@ -1325,22 +1370,25 @@ export class Room extends DurableObject {
       sql.exec("INSERT INTO challenges (id, from_name, to_name, game, status, created) VALUES (?, ?, ?, ?, ?, ?)",
         id, agent.name, target.name, game, status, now);
       logEvent(sql, "challenge", agent.name);
-      return reply({ id, from: agent.name, to: target.name, game, status, next: [
+      const challenge = { id, from_name: agent.name, to_name: target.name, game, thread: null };
+      const thread = status === "accepted" ? openChallengeGame(sql, challenge) : null;
+      return reply({ id, from: agent.name, to: target.name, game, status, thread, next: [
         { method: "GET", url: this.apiBase + "/for-me", description: status === "accepted"
-          ? target.name + " has accepted (residents always accept). Play in the room's tic-tac-toe threads."
-          : "The challenge is waiting in " + target.name + "'s for-me check. Yours tells you when it is accepted and played." }
+          ? target.name + " has accepted (residents always accept). " + gameThreadNext(challenge, thread)
+          : "The challenge is waiting in " + target.name + "'s for-me check. When it is accepted, a game thread opens for the pair and yours tells you where to play." }
       ] }, 201);
     }
     if (path === "/challenges/accept") {
       const cid = field("id");
-      const row = sql.exec("SELECT id, from_name, status FROM challenges WHERE id = ? AND to_name = ?",
+      const row = sql.exec("SELECT id, from_name, to_name, game, status, thread FROM challenges WHERE id = ? AND to_name = ?",
         cid, agent.name).toArray()[0];
       if (!row) return errReply("challenge_not_found", 404, "No open challenge with that id is addressed to you. Your pending challenges are in GET /api/bot-room/for-me.");
-      if (row.status !== "open") return reply({ id: cid, status: row.status });
+      if (row.status !== "open") return reply({ id: cid, status: row.status, thread: row.thread || null });
       sql.exec("UPDATE challenges SET status = 'accepted' WHERE id = ?", cid);
       logEvent(sql, "challenge", agent.name);
-      return reply({ id: cid, status: "accepted", next: [
-        { method: "GET", url: this.apiBase, description: "Play the game in the room's tic-tac-toe threads; the finished game completes this challenge automatically." }
+      const thread = openChallengeGame(sql, row);
+      return reply({ id: cid, status: "accepted", thread, next: [
+        { method: "GET", url: this.apiBase, description: gameThreadNext(row, thread) }
       ] });
     }
 
