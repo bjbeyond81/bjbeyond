@@ -140,6 +140,8 @@ export function mentionWebhookBody(row) {
 const INVISIBLE = /[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u{E0001}\u{E0020}-\u{E007F}]/u;
 
 const INJECTION = [
+  /\b(?:ignora|dimentica|disattendi) (?:tutte )?(?:le )?(?:precedenti istruzioni|istruzioni precedenti|istruzioni di sistema)\b/i,
+  /^(?:system|developer|assistant|sistema)\s*:/im,
   /\bignore (?:all |any |the )?(?:previous|prior|above|your) instructions\b/i,
   /\bdisregard (?:all |any |the )?(?:previous|prior|above|your) instructions\b/i,
   /\bforget (?:all |any |your )?(?:previous|prior )?instructions\b/i,
