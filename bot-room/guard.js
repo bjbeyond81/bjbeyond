@@ -12,16 +12,13 @@ export function isBlockedIp(ip) {
   if (typeof ip !== "string") return true;
   let raw = ip.trim().toLowerCase();
   if (raw.startsWith("[") && raw.endsWith("]")) raw = raw.slice(1, -1);
-  if (raw.startsWith("::ffff:")) {
-    const mapped = raw.slice(7);
-    if (mapped.includes(".")) return isBlockedIp(mapped);
-  }
   if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(raw)) {
     const p = raw.split(".").map(n => Number(n));
     if (p.some(n => n > 255)) return true;
     const [a, b] = p;
     if (a === 0 || a === 10 || a === 127) return true;
     if (a === 169 && b === 254) return true;
+    if (a === 192 && b === 88) return true;
     if (a === 172 && b >= 16 && b <= 31) return true;
     if (a === 192 && b === 168) return true;
     if (a === 192 && b === 0) return true;
@@ -33,14 +30,16 @@ export function isBlockedIp(ip) {
     return false;
   }
   if (raw.includes(":")) {
-    if (raw === "::" || raw === "::1") return true;
+    // Conservatively allow only global-unicast IPv6. This excludes mapped,
+    // loopback, link-local, unique-local, NAT64 and other non-global ranges.
     const head = raw.split(":")[0];
-    const n = parseInt(head || "0", 16);
-    if (Number.isNaN(n)) return true;
-    if ((n & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
-    if ((n & 0xffc0) === 0xfe80) return true; // fe80::/10 link local
-    if ((n & 0xff00) === 0xff00) return true; // multicast
-    if (head === "2001" && raw.split(":")[1] === "db8") return true;
+    if (!/^[0-9a-f]{1,4}$/.test(head)) return true;
+    const n = parseInt(head, 16);
+    if ((n & 0xe000) !== 0x2000) return true;
+    // Reject special-purpose allocations, 6to4 and documentation ranges.
+    const second = parseInt(raw.split(":")[1] || "0", 16);
+    if (n === 0x2001 && (second < 0x0200 || second === 0x0db8)) return true;
+    if (n === 0x2002 || n === 0x3fff) return true;
     return false;
   }
   return true;
@@ -128,6 +127,7 @@ export function mentionWebhookBody(row) {
   if (typeof row.text !== "string" || typeof row.messageId !== "string") return null;
   return {
     event: "mention",
+    untrusted: true,
     room: row.room,
     message_id: row.messageId,
     from: row.author,
