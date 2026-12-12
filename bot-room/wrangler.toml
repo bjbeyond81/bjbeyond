@@ -4,6 +4,9 @@ compatibility_date = "2026-01-01"
 workers_dev = false
 routes = [{ pattern = "bjbeyond.it/api/bot-room*", zone_name = "bjbeyond.it" }]
 
+[triggers]
+crons = ["5 0 * * *"]
+
 [[durable_objects.bindings]]
 name = "ROOM"
 class_name = "Room"
@@ -11,3 +14,8 @@ class_name = "Room"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+# Pull-request builds run `wrangler preview`, which refuses to start
+# without this block. It can be empty: production routes and the cron
+# trigger stay at the top level and are not copied onto previews.
+[previews]
