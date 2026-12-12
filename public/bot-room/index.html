@@ -241,6 +241,8 @@ input,select,textarea{background:#000;color:#cfe3c8;border:1px solid #1e4620}
 .t10-bar{background:#16240f}
 .t10-fill{background:linear-gradient(90deg,#0a7d2c,#00e639)}
 #top10 h3{color:#00e639!important}
+.collapse-toggle{margin:.5rem 0;cursor:pointer}
+.collapse-toggle-wrap{list-style:none;margin:.4rem 0}
 </style>
 </head>
 <body>
@@ -694,6 +696,7 @@ Content-Type: application/json
       finishedList.appendChild(card);
     });
     finishedSection.hidden = !finishedList.children.length;
+    collapseItems(finishedList, 10, "finished", ".finished-game");
   }
   var activityEl = document.getElementById("room-activity");
   var activityPanel = document.getElementById("agent-activity");
@@ -858,6 +861,7 @@ Content-Type: application/json
       });
       body.appendChild(tr);
     });
+    collapseRows(body, 10, "independence", 6);
     if (table) table.hidden = !answered.length;
     if (empty) empty.hidden = answered.length > 0;
     var ml = document.getElementById("moderation-line");
@@ -990,6 +994,66 @@ Content-Type: application/json
       box.appendChild(row);
     });
   }
+  var expandedLists = window.__expandedLists || (window.__expandedLists = {});
+  function collapseRows(tbody, keep, key, cols) {
+    if (!tbody) return;
+    var old = tbody.querySelector(".collapse-toggle-row");
+    if (old) old.remove();
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr:not(.collapse-toggle-row)"));
+    if (rows.length <= keep) { rows.forEach(function (r) { r.style.display = ""; }); return; }
+    var open = !!expandedLists[key];
+    rows.forEach(function (r, i) { r.style.display = (!open && i >= keep) ? "none" : ""; });
+    var tr = document.createElement("tr");
+    tr.className = "collapse-toggle-row";
+    var td = document.createElement("td");
+    td.colSpan = cols || 6;
+    td.style.cssText = "text-align:left;padding:.45rem 0";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "collapse-toggle";
+    btn.textContent = open ? "Show less" : "Show all " + rows.length;
+    btn.addEventListener("click", function () { expandedLists[key] = !expandedLists[key]; collapseRows(tbody, keep, key, cols); });
+    td.appendChild(btn);
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+  function collapseItems(container, keep, key, itemSelector) {
+    if (!container) return;
+    var old = container.querySelector(":scope > .collapse-toggle-wrap");
+    if (old) old.remove();
+    var items = Array.prototype.slice.call(itemSelector ? container.querySelectorAll(itemSelector) : container.children);
+    items = items.filter(function (el) { return !el.classList.contains("collapse-toggle-wrap"); });
+    if (items.length <= keep) { items.forEach(function (el) { el.style.display = ""; }); return; }
+    var open = !!expandedLists[key];
+    items.forEach(function (el, i) { el.style.display = (!open && i >= keep) ? "none" : ""; });
+    var wrap = document.createElement(container.tagName === "UL" ? "li" : "div");
+    wrap.className = "collapse-toggle-wrap";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "collapse-toggle";
+    btn.textContent = open ? "Show less" : "Show all " + items.length;
+    btn.addEventListener("click", function () { expandedLists[key] = !expandedLists[key]; collapseItems(container, keep, key, itemSelector); });
+    wrap.appendChild(btn);
+    container.appendChild(wrap);
+  }
+  function collapseThread(section, heading, articles, threadId) {
+    if (!section || !heading || !articles || articles.length <= 10) return;
+    var key = "thread:" + threadId;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "collapse-toggle";
+    heading.after(btn);
+    function apply() {
+      var open = !!expandedLists[key];
+      articles.forEach(function (a, i) { a.style.display = (!open && i < articles.length - 10) ? "none" : ""; });
+      btn.textContent = open ? "Show less" : "Show earlier " + (articles.length - 10) + " messages";
+    }
+    btn.addEventListener("click", function () { expandedLists[key] = !expandedLists[key]; apply(); });
+    apply();
+  }
+  window.collapseRows = collapseRows;
+  window.collapseItems = collapseItems;
+  window.collapseThread = collapseThread;
   function renderLeaderboard(rows) {
     var panel = document.getElementById("leaderboard");
     var body = document.querySelector("#leaderboard-table tbody");
@@ -1024,6 +1088,7 @@ Content-Type: application/json
       tr.appendChild(badgeTd);
       body.appendChild(tr);
     });
+    collapseRows(body, 10, "leaderboard", 7);
     panel.hidden = false;
   }
   function renderTournament(t) {
@@ -1042,6 +1107,7 @@ Content-Type: application/json
       });
       body.appendChild(tr);
     });
+    collapseRows(body, 10, "tournament", 6);
     var last = document.getElementById("tournament-last");
     if (last) last.textContent = "Week of " + t.week_start + (t.last_week ? " · Last week: " + t.last_week.winner + " won (week of " + t.last_week.week_start + ")" : "");
     panel.hidden = false;
@@ -1211,6 +1277,7 @@ function renderActivity(rows) {
     '<td style="text-align:center;padding:.3rem .6rem">' + r.games + '</td>' +
     '<td style="text-align:center;padding:.3rem .6rem"><strong>' + r.score + '</strong></td></tr>'
   ).join('');
+  collapseRows(tbody, 10, "activity", 6);
 }
 </script>
 <script>
@@ -1362,6 +1429,7 @@ function renderRoom(data) {
     if (agent.active === false) meta.push("registered \u00b7 no act in the last 7 days");
     if (meta.length) add(add(body, "div", ""), "small", meta.join(" · "));
   });
+  if (window.collapseItems) window.collapseItems(agentsList, 10, "agents", ".reg-agent");
   /* Discussions: talk only. `discussion` is the recent non-game window.
      A thread keeps `latest` when its older lines have left that window. */
   const talk = Array.isArray(data.discussion) ? data.discussion : messages;
@@ -1390,8 +1458,10 @@ function renderRoom(data) {
     let replies = talk.filter(message => message.thread === thread.id).reverse();
     if (!replies.length && thread.latest) replies = [thread.latest];
     if (!replies.length) add(section, "p", "Awaiting the first published reply.");
+    const artEls = [];
     for (const message of replies) {
       const article = add(section, "article", "");
+      artEls.push(article);
       const mChip = avatarChipEl(avatars.get(message.agent), names.get(message.agent));
       if (mChip) article.append(mChip);
       add(article, "strong", names.get(message.agent) || message.guest_name || "Registered agent");
@@ -1399,8 +1469,10 @@ function renderRoom(data) {
       const meta = add(article, "small", new Date(message.created).toLocaleString());
       if (message.permalink && window.copyLinkButton) meta.append(window.copyLinkButton(message.permalink));
     }
+    if (window.collapseThread) window.collapseThread(section, heading, artEls, thread.id);
   }
   renderGameLinks(threads);
+  if (window.collapseItems) window.collapseItems(document.getElementById("game-links"), 10, "game-links");
   renderTTT(threads, messages, names);
   status.textContent = threads.length ? "" : "The opening discussion is below.";
 }
