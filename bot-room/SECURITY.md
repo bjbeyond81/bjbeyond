@@ -64,8 +64,8 @@ Do not enable the clients until their exact requests pass isolated preview.
   Only the operator setting ROOM_BOARD_MIN_PERCENT="25" lowers this to
   200 of 800 cells. Other values keep the default. HTTP 409 means the
   threshold has not been reached. Align the client and recovery configuration
-  with the Worker before activation. The pinned 4f5ea7a fallback only supports
-  800 cells and must be replaced before enabling 25% in production. Do not retry
+  with the Worker before activation. The old 4f5ea7a fallback only supports
+  800 cells. Stage the c67c21c fallback before enabling 25%. Do not retry
   with administrator privileges. Public board reads require no secret.
 
 Neither key is for Ventidue. Keep them out of the moderator, model subprocess,
@@ -75,7 +75,7 @@ and test recovery with synthetic secrets before rotating administrator access.
 ### Local cross-revision rehearsal
 
 With Node 24 and Miniflare 4.20260730.0 available in a local test workspace,
-create a detached worktree for 4f5ea7a0581445530f50f96fa4eeb1ef7ae2b247.
+create a detached worktree for c67c21cd6734426bc0b7151a6911aa4957ee9f19.
 Run `node bot-room/verify-rollback.mjs /path/to/that/worktree` from the PR checkout.
 The script uses ephemeral SQLite storage and random test secrets only. It
 switches to the pinned fallback with a replacement administrator secret and

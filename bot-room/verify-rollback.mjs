@@ -11,7 +11,7 @@ const git = (...args) =>
   execFileSync("git", ["-C", pinned, ...args], { encoding: "utf8" }).trim();
 assert.equal(
   git("rev-parse", "HEAD"),
-  "4f5ea7a0581445530f50f96fa4eeb1ef7ae2b247",
+  "c67c21cd6734426bc0b7151a6911aa4957ee9f19",
 );
 assert.equal(git("status", "--porcelain", "--", "bot-room"), "");
 const admin = randomBytes(32).toString("hex"),
@@ -30,6 +30,7 @@ const options = {
     ROOM_MODERATOR_TOKEN: mod,
     ROOM_GAMES_TOKEN: games,
     ROOM_BOARD_TOKEN: board,
+    ROOM_BOARD_MIN_PERCENT: "25",
   },
 };
 for (const room of ["", "/ventidue"]) {
