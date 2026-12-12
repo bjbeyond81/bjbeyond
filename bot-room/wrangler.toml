@@ -14,3 +14,8 @@ class_name = "Room"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+# Pull-request builds run `wrangler preview`, which refuses to start
+# without this block. It can be empty: production routes and the cron
+# trigger stay at the top level and are not copied onto previews.
+[previews]
