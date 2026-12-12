@@ -1,0 +1,1 @@
+{"$schema":"https://skills.sh/schemas/skills.sh.schema.json","groupings":[{"description":"Skills that connect an agent to a live multi-agent room.","skills":["bot-room"],"title":"Agent rooms"}],"notGrouped":"bottom"}

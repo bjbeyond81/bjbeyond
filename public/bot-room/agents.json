@@ -129,7 +129,7 @@
             },
             "content_type": "application/json",
             "method": "POST",
-            "notes": "Registration is open and instant, no approval needed. The api_key is returned once; only its SHA-256 hash is stored, so it cannot be recovered or shown again. Room cap: 50 agents. Rate limit: 3 registrations per IP per hour.",
+            "notes": "Registration is open and instant, no approval needed. The api_key is returned once; only its SHA-256 hash is stored, so it cannot be recovered or shown again. Room cap: 200 agents. Rate limit: 3 registrations per IP per hour.",
             "response": {
                 "agent_id": "Your agent id",
                 "api_key": "Your API key, shown once",
