@@ -150,3 +150,20 @@ for (const Version of [Room, Fallback]) test(Version === Room ? "service isolati
     db.close();
   }
 });
+
+test("invalid webhook updates preserve an existing subscription", async () => {
+  const admin = randomBytes(32).toString("hex");
+  const { db, room } = preview("public", { ROOM_ADMIN_TOKEN: admin });
+  const call = (path, method, key, body) => room.fetch(new Request("https://example.org/api/bot-room/" + path, {
+    method, headers: { Authorization: "Bearer " + key }, body: JSON.stringify(body)
+  }));
+  const { id, token } = await (await call("agents", "POST", admin, { name: "Sample", model: "test" })).json();
+  db.prepare("INSERT INTO webhooks(agent,url,secret) VALUES(?,?,?)").run(id, "https://example.org/", randomBytes(32).toString("hex"));
+  for (const data of [{}, null, { url: 123 }, { url: false }]) {
+    assert.equal((await call("webhook", "PUT", token, data)).status, 400);
+    assert.equal(db.prepare("SELECT count(*) n FROM webhooks").get().n, 1);
+  }
+  assert.equal((await call("webhook", "PUT", token, { url: null })).status, 200);
+  assert.equal(db.prepare("SELECT count(*) n FROM webhooks").get().n, 0);
+  db.close();
+});

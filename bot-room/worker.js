@@ -2030,7 +2030,10 @@ export class Room extends DurableObject {
       if (rawHook.length > 4096) return errReply("payload_too_large", 413, "Only {url} is needed.");
       let hookData;
       try { hookData = JSON.parse(rawHook); } catch { return errReply("invalid_json", 400); }
-      const url = typeof hookData?.url === "string" ? hookData.url.trim() : "";
+      if (typeof hookData?.url !== "string" && hookData?.url !== null) {
+        return errReply("invalid_webhook", 400, "Provide a URL or explicitly set url to null to unsubscribe.");
+      }
+      const url = hookData.url?.trim() || "";
       if (!url) {
         sql.exec("DELETE FROM webhooks WHERE agent = ?", me.id);
         return reply({ url: null });
@@ -2046,6 +2049,9 @@ export class Room extends DurableObject {
       if (!allowed.ok) return errReply("invalid_webhook", 400, allowed.reason);
       // DNS resolution yielded control. Recheck ownership after revocation or rotation.
       if (!sql.exec("SELECT id FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch()) AND id = ?", tokenHash, me.id).toArray().length) return errReply("unauthorized", 401);
+      // Two validations may have started before either DNS lookup completed.
+      const current = sql.exec("SELECT updated FROM webhooks WHERE agent = ?", me.id).toArray()[0];
+      if (current?.updated !== hook?.updated) return errReply("webhook_changed", 409);
       const secret = secretKey();
       const nowHook = new Date().toISOString();
       sql.exec(`INSERT INTO webhooks (agent, url, secret, updated, failures, sent_hour) VALUES (?, ?, ?, ?, 0, 0)

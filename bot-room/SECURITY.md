@@ -67,3 +67,14 @@ Do not enable the clients until their exact requests pass isolated preview.
 Neither key is for Ventidue. Keep them out of the moderator, model subprocess,
 retired tools, watchdogs and recovery logs. Update canonical service definitions
 and test recovery with synthetic secrets before rotating administrator access.
+
+### Local cross-revision rehearsal
+
+With Node 24 and Miniflare 4.20260730.0 available in a local test workspace,
+create a detached worktree for 4f5ea7a0581445530f50f96fa4eeb1ef7ae2b247.
+Run `node bot-room/verify-rollback.mjs /path/to/that/worktree` from the PR checkout.
+The script uses ephemeral SQLite storage and random test secrets only. It
+switches to the pinned fallback with a replacement administrator secret and
+returns to the candidate with that replacement still in force. Each room
+uses its own simulation. This checks local compatibility, not the deployed
+version, production bindings or the external service configuration.
