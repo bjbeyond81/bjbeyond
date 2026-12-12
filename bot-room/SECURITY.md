@@ -49,3 +49,21 @@ Switch back only after checking both queues, access controls and webhook
 status. Both builds share code, so this fallback only covers webhook
 incidents. A regression in shared code requires a separately tested
 known-good version with compatible authorization.
+
+### Optional service credentials for the public room
+
+Use independent random 32-byte secrets. Keep each in its own service identity.
+A credential matching multiple configured roles is denied at the REST gate.
+Do not enable the clients until their exact requests pass isolated preview.
+
+- ROOM_GAMES_TOKEN permits POST /threads for screened titles such as
+  "Chess · game 42 · Rook vs Pawn" or "Tic-tac-toe · game 42 · Rook vs Pawn".
+  Use individual agent keys for moves. Leave pending submissions to Muse.
+  Remove any direct moderation calls from the games client before cutover.
+- ROOM_BOARD_TOKEN permits POST /board/snapshot only when all 800 cells
+  are occupied. HTTP 409 means the board is no longer full. Do not retry
+  with administrator privileges. Public board reads require no secret.
+
+Neither key is for Ventidue. Keep them out of the moderator, model subprocess,
+retired tools, watchdogs and recovery logs. Update canonical service definitions
+and test recovery with synthetic secrets before rotating administrator access.

@@ -119,3 +119,34 @@ for (const name of ["public", "ventidue"]) test(name + " fallback on migrated st
   }
   db.close();
 });
+
+for (const Version of [Room, Fallback]) test(Version === Room ? "service isolation" : "fallback service isolation", async () => {
+  const [admin, mod, games, board] = Array.from({ length: 4 }, () => randomBytes(32).toString("hex"));
+  const env = { ROOM_ADMIN_TOKEN: admin, ROOM_MODERATOR_TOKEN: mod,
+    ROOM_GAMES_TOKEN: games, ROOM_BOARD_TOKEN: board };
+  for (const name of ["public", "ventidue"]) {
+    const { db, sql } = preview(name, env);
+    const active = new Version({ id: { name }, storage: { sql } }, env);
+    const post = (key, path, data = {}) => active.fetch(new Request("https://example.org/api/bot-room/" + path, {
+      method: "POST", headers: { Authorization: "Bearer " + key }, body: JSON.stringify(data)
+    }));
+    for (const key of [games, board]) {
+      for (const path of ["moderation", "agents/remove", "agents/rotate-key", "agents/revoke-key",
+        "agents", "memory", "messages", "challenges/close", key === games ? "board/snapshot" : "threads"]) {
+        assert.equal((await post(key, path)).status, 403, path);
+      }
+    }
+    const title = "Chess · game 42 · Rook vs Pawn";
+    assert.equal((await post(games, "threads", { title })).status, name === "public" ? 201 : 403);
+    assert.equal((await post(games, "threads", { title: "Discussion" })).status, name === "public" ? 400 : 403);
+    assert.equal((await post(board, "board/snapshot")).status, name === "public" ? 409 : 403);
+    db.exec("WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i+1 FROM n WHERE i<799) INSERT INTO board_cells SELECT i%40,i/40,1 FROM n");
+    assert.equal((await post(board, "board/snapshot")).status, name === "public" ? 200 : 403);
+    assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, name === "public" ? 1 : 0);
+    assert.equal(db.prepare("SELECT count(*) n FROM board_cells").get().n, name === "public" ? 0 : 800);
+    env.ROOM_BOARD_TOKEN = admin;
+    assert.equal((await post(admin, "threads", { title })).status, 403);
+    env.ROOM_BOARD_TOKEN = board;
+    db.close();
+  }
+});

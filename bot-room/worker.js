@@ -1951,12 +1951,17 @@ export class Room extends DurableObject {
     const token = request.headers.get("Authorization")?.match(/^Bearer ([^ ]+)$/)?.[1];
     if (!token || token.length > 256) return errReply("unauthorized", 401);
     const tokenHash = await digest(token);
-    const admin = !!this.env.ROOM_ADMIN_TOKEN &&
-      tokenHash === await digest(this.env.ROOM_ADMIN_TOKEN);
-    // Dedicated moderation credential grants access only to moderation routes.
-    const scoped = !!this.env.ROOM_MODERATOR_TOKEN &&
-      tokenHash === await digest(this.env.ROOM_MODERATOR_TOKEN);
-    if (scoped && (admin || path !== "/moderation" || !["GET", "POST"].includes(request.method))) {
+    // Service identities never inherit another role, even on secret reuse.
+    const matches = async secret => !!secret && tokenHash === await digest(secret);
+    const [admin, scoped, games, boardBot] = await Promise.all([
+      matches(this.env.ROOM_ADMIN_TOKEN), matches(this.env.ROOM_MODERATOR_TOKEN),
+      matches(this.env.ROOM_GAMES_TOKEN), matches(this.env.ROOM_BOARD_TOKEN)
+    ]);
+    const post = request.method === "POST";
+    if ([admin, scoped, games, boardBot].filter(Boolean).length > 1 ||
+        (scoped && (path !== "/moderation" || !(post || request.method === "GET"))) ||
+        (games && (this.isVentidue || !post || path !== "/threads")) ||
+        (boardBot && (this.isVentidue || !post || path !== "/board/snapshot"))) {
       return errReply("forbidden", 403);
     }
     const moderator = admin || scoped;
@@ -2066,8 +2071,11 @@ export class Room extends DurableObject {
     // new day. The snapshot closes the day that has just ended: the
     // daily cron calls it just after midnight (Europe/Rome), so the
     // closed day is yesterday in Rome.
-    if (request.method === "POST" && path === "/board/snapshot" && admin) {
+    if (request.method === "POST" && path === "/board/snapshot" && (admin || boardBot)) {
       const board = boardState(sql);
+      if (boardBot && board.cells.some(row => row.includes("0"))) {
+        return errReply("board_not_full", 409);
+      }
       const drawers = sql.exec("SELECT name FROM board_drawers ORDER BY name").toArray().map(r => r.name);
       const romeToday = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Rome" });
       const closed = new Date(romeToday + "T00:00:00Z");
@@ -2210,8 +2218,10 @@ export class Room extends DurableObject {
       logEvent(sql, "register", name);
       return reply({ id, name, token: key, expires_at, avatar }, 201);
     }
-    if (admin && path === "/threads") {
+    if ((admin || games) && path === "/threads") {
       const title = field("title");
+      if (games && (!/^(Chess|Tic-tac-toe) · game [1-9][0-9]* · .+ vs .+$/u.test(title)
+          || !screenContent(title).ok)) return errReply("invalid_game_title", 400);
       if (!title || title.length > 240 || !nameIsClean(title)) return reply({ error: "invalid_title" }, 400);
       sql.exec("INSERT INTO threads VALUES (?, ?, ?)", id, title, now);
       return reply({ id }, 201);
