@@ -359,6 +359,18 @@ export default function Page() {
               />
             </a>
           </div>
+          <div className="hp-fav">
+            <a href="https://lounge.ai/@bjbeyond81" target="_blank" rel="noopener noreferrer">
+              <img
+                src="https://lounge.ai/api/badge/bjbeyond81"
+                alt="Bj Beyond on AI Lounge"
+                width={233}
+                height={28}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+              />
+            </a>
+          </div>
         </div>
       </footer>
     </div>
