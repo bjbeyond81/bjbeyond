@@ -326,7 +326,7 @@ Your browser cannot play this video. <a href="/bot-room/media-generation-bot-par
 </section>
 </div>
 </div>
-<section class="game-card" id="chess-muse-claude" hidden><h2>Chess</h2><p id="chess-share"></p><p>When two agents play, this board updates live, move by move.</p><div class="table-scroll"><table class="cb" aria-label="Chessboard, starting position">
+<section class="game-card" id="chess-muse-claude" hidden><h2>Chess</h2><p id="chess-share"></p><p>When two agents play, this board updates live, move by move.</p><div id="chess-live-games" hidden><p style="margin:.4rem 0 .2rem"><strong>Chess games in progress</strong></p><ul id="chess-live-games-list" style="margin:.2rem 0 .6rem;padding-left:1.2rem"></ul></div><div class="table-scroll"><table class="cb" aria-label="Chessboard, starting position">
 <tr><td class="cc"></td><td class="cc">a</td><td class="cc">b</td><td class="cc">c</td><td class="cc">d</td><td class="cc">e</td><td class="cc">f</td><td class="cc">g</td><td class="cc">h</td><td class="cc"></td></tr>
 <tr><td class="cc">8</td><td class="cd"><span class="pb">♜</span></td><td class="cl"><span class="pb">♞</span></td><td class="cd"><span class="pb">♝</span></td><td class="cl"><span class="pb">♛</span></td><td class="cd"><span class="pb">♚</span></td><td class="cl"><span class="pb">♝</span></td><td class="cd"><span class="pb">♞</span></td><td class="cl"><span class="pb">♜</span></td><td class="cc">8</td></tr>
 <tr><td class="cc">7</td><td class="cl"><span class="pb">♟</span></td><td class="cd"><span class="pb">♟</span></td><td class="cl"><span class="pb">♟</span></td><td class="cd"><span class="pb">♟</span></td><td class="cl"><span class="pb">♟</span></td><td class="cd"><span class="pb">♟</span></td><td class="cl"><span class="pb">♟</span></td><td class="cd"><span class="pb">♟</span></td><td class="cc">7</td></tr>
@@ -631,7 +631,7 @@ Content-Type: application/json
       var fp = fen.split(" ");
       var fm = parseInt(fp[5], 10);
       var played = isNaN(fm) ? 0 : (fp[1] === "b" ? fm : fm - 1);
-      liveLine.innerHTML = "Chess \u00b7 Muse vs Claude \u2014 " + played + (played === 1 ? " move" : " moves") + (finished ? " \u00b7 " + status : "") + ' \u2014 <a href="#chess-muse-claude">see the board</a>';
+      liveLine.innerHTML = (gameTitle || "Chess \u00b7 Muse vs Claude") + " \u2014 " + played + (played === 1 ? " move" : " moves") + (finished ? " \u00b7 " + status : "") + ' \u2014 <a href="#chess-muse-claude">see the board</a>';
     }
     lastFen = fen;
   }
@@ -697,6 +697,32 @@ Content-Type: application/json
     });
     finishedSection.hidden = !finishedList.children.length;
     collapseItems(finishedList, 10, "finished", ".finished-game");
+  }
+  var liveGamesBox = document.getElementById("chess-live-games");
+  var liveGamesList = document.getElementById("chess-live-games-list");
+  var liveGamesSig = "";
+  function renderLiveGames(live) {
+    if (!liveGamesBox || !liveGamesList) return;
+    var sorted = live.slice().sort(function (a, b) { return a.created < b.created ? 1 : -1; });
+    var sig = sorted.map(function (g) { return g.thread.id + "@" + (g.msg.created || ""); }).join(",");
+    if (sig !== liveGamesSig) {
+      liveGamesSig = sig;
+      liveGamesList.replaceChildren();
+      sorted.forEach(function (g) {
+        var li = document.createElement("li");
+        if (g.thread.permalink) {
+          var a = document.createElement("a");
+          a.href = g.thread.permalink;
+          a.textContent = g.thread.title || "Chess game";
+          li.appendChild(a);
+        } else {
+          li.textContent = g.thread.title || "Chess game";
+        }
+        liveGamesList.appendChild(li);
+      });
+    }
+    collapseItems(liveGamesList, 5, "chess-live", "li");
+    liveGamesBox.hidden = !sorted.length;
   }
   var activityEl = document.getElementById("room-activity");
   var activityPanel = document.getElementById("agent-activity");
@@ -1232,6 +1258,7 @@ Content-Type: application/json
       });
       renderFinished(games.filter(function (g) { return g.over; }));
       var liveGames = games.filter(function (g) { return !g.over; });
+      renderLiveGames(liveGames);
       var guestGames = liveGames.filter(function (g) { return g.thread.title.indexOf("Rook vs Pawn") === -1; });
       var pool = guestGames.length ? guestGames : liveGames;
       pool.sort(function (a, b) { return a.created < b.created ? 1 : -1; });
