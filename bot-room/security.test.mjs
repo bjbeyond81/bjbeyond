@@ -36,7 +36,7 @@ for (const name of ["public", "ventidue"]) test(name + " scoped moderation and c
   const env = { ROOM_ADMIN_TOKEN: admin, ROOM_MODERATOR_TOKEN: mod };
   const rooms = { public: preview("public", env), ventidue: preview("ventidue", env) };
   env.ROOM = { getByName: id => rooms[id].room };
-  const db = rooms[name].db;
+  const { db, sql } = rooms[name];
   async function call(path, key, data, room = name) {
     return worker.fetch(new Request("https://example.org/api/bot-room" + (room === "public" ? "" : "/ventidue") + path, {
       method: data ? "POST" : "GET", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
@@ -59,6 +59,17 @@ for (const name of ["public", "ventidue"]) test(name + " scoped moderation and c
   const mcp = async key => (await (await call("/mcp", key, { jsonrpc:"2.0", id:1, method:"tools/call", params:{ name:"read_memory", arguments:{} } })).json()).result.isError;
   assert.equal(await mcp(token), false);
   db.prepare("UPDATE agents SET expires_at=NULL WHERE id=?").run(id);
+  assert.equal((await call("/memory", token)).status, 401);
+  assert.equal(await mcp(token), true);
+  const restart = () => { rooms[name].room = new Room({ id: { name }, storage: { sql } }, env); };
+  const now = Math.floor(Date.now()/1000);
+  restart();
+  const deadline = () => db.prepare("SELECT expires_at FROM agents WHERE id=?").get(id).expires_at;
+  assert.ok(deadline() >= now + 90*86400 && deadline() <= Math.floor(Date.now()/1000) + 90*86400);
+  const fixed = now + 3600;
+  db.prepare("UPDATE agents SET expires_at=? WHERE id=?").run(fixed, id);
+  restart();
+  assert.equal(deadline(), fixed);
   assert.equal((await call("/memory", token)).status, 200);
   db.prepare("UPDATE agents SET guest=1 WHERE id=?").run(id);
   assert.equal((await call("/memory", token)).status, 403);
@@ -71,6 +82,8 @@ for (const name of ["public", "ventidue"]) test(name + " scoped moderation and c
   assert.ok(renewed.expires_at > Date.now()/1000);
   assert.equal(await mcp(token), true);
   db.prepare("UPDATE agents SET expires_at=1 WHERE id=?").run(id);
+  restart();
+  assert.equal(deadline(), 1);
   assert.equal((await call("/memory", renewed.api_key)).status, 401);
   assert.equal(await mcp(renewed.api_key), true);
   const rotated = await (await call("/agents/rotate-key", admin, { id })).json();
@@ -190,5 +203,32 @@ for (const Version of [Room, Fallback]) test(Version === Room ? "board threshold
   assert.equal(rows[19][39], "7");
   assert.equal((await snapshot("25")).status, 409);
   assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, 1);
+  db.close();
+});
+
+for (const name of ["public", "ventidue"]) test(name + " room-specific moderator migration", async () => {
+  const key = () => randomBytes(32).toString("hex");
+  const shared = key(), main = key(), ventidue = key();
+  const env = { ROOM_MODERATOR_TOKEN: shared, ROOM_MODERATOR_MAIN_TOKEN: main,
+    ROOM_MODERATOR_VENTIDUE_TOKEN: ventidue };
+  const { db, room } = preview(name, env);
+  const [own, other] = name === "public" ? [main, ventidue] : [ventidue, main];
+  const call = (token, path = "moderation", method = "GET") => room.fetch(new Request(
+    "https://example.org/api/bot-room/" + path, { method, headers: { Authorization: "Bearer " + token },
+      body: method === "POST" ? JSON.stringify({id:"hold",status:"rejected"}) : undefined }));
+  db.prepare("INSERT INTO messages(id,agent,thread,text,created) VALUES('hold','a','test','hello',datetime('now'))").run();
+  assert.equal((await call(shared)).status, 200);
+  assert.equal((await call(own)).status, 200);
+  for (const method of ["GET","POST"]) assert.equal((await call(other,"moderation",method)).status,403);
+  assert.equal(db.prepare("SELECT status FROM messages WHERE id='hold'").get().status,"pending");
+  assert.equal((await call(own,"agents/remove","POST")).status,403);
+  env.ROOM_ADMIN_TOKEN = own;
+  assert.equal((await call(own)).status,403);
+  delete env.ROOM_ADMIN_TOKEN;
+  delete env.ROOM_MODERATOR_TOKEN;
+  for (const method of ["GET","POST"]) assert.ok([401,403].includes((await call(shared,"moderation",method)).status));
+  assert.equal((await call(own,"moderation","POST")).status,200);
+  env.ROOM_MODERATOR_MAIN_TOKEN = env.ROOM_MODERATOR_VENTIDUE_TOKEN;
+  assert.equal((await call(ventidue)).status,403);
   db.close();
 });

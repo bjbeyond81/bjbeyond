@@ -11,7 +11,7 @@ const git = (...args) =>
   execFileSync("git", ["-C", pinned, ...args], { encoding: "utf8" }).trim();
 assert.equal(
   git("rev-parse", "HEAD"),
-  "c67c21cd6734426bc0b7151a6911aa4957ee9f19",
+  "86e2edbf5636c7bff621997215cbfaa1032326a7",
 );
 assert.equal(git("status", "--porcelain", "--", "bot-room"), "");
 const admin = randomBytes(32).toString("hex"),
@@ -34,6 +34,9 @@ const options = {
   },
 };
 for (const room of ["", "/ventidue"]) {
+  const mainKey = randomBytes(32).toString("hex");
+  const bookKey = randomBytes(32).toString("hex");
+  const own = room ? bookKey : mainKey, foreign = room ? mainKey : bookKey;
   const mf = new Miniflare(options);
   try {
     const call = (route, key, data) =>
@@ -91,6 +94,13 @@ for (const room of ["", "/ventidue"]) {
     assert.ok(other.token);
     assert.ok((await call("/memory", other.token, { note: "fixture" })).ok);
     const rotated = randomBytes(32).toString("hex");
+    const bindings = { ...options.bindings, ROOM_ADMIN_TOKEN: rotated,
+      ROOM_MODERATOR_MAIN_TOKEN: mainKey, ROOM_MODERATOR_VENTIDUE_TOKEN: bookKey };
+    await mf.setOptions({ ...options, bindings });
+    assert.equal((await call("/moderation", mod)).status, 200);
+    assert.equal((await call("/moderation", own)).status, 200);
+    assert.equal((await call("/moderation", foreign)).status, 403);
+    delete bindings.ROOM_MODERATOR_TOKEN;
     for (const entry of ["fallback", "worker"]) {
       const source =
         entry === "fallback" ? path.resolve(pinned, "bot-room") : root;
@@ -98,17 +108,21 @@ for (const room of ["", "/ventidue"]) {
         ...options,
         modulesRoot: source,
         scriptPath: source + "/" + entry + ".js",
-        bindings: { ...options.bindings, ROOM_ADMIN_TOKEN: rotated },
+        bindings: { ...bindings },
       });
-      assert.equal((await call("/moderation", admin)).status, 404);
+      assert.equal((await call("/moderation", admin)).status, 403);
       assert.equal((await call("/moderation", rotated)).status, 200);
       assert.equal((await call("/memory", api_key)).status, 401);
       assert.equal(
         (await (await call("/memory", other.token)).json()).notes.length,
         1,
       );
-      assert.equal((await call("/moderation", mod)).status, 200);
-      assert.equal((await call("/threads", mod, {})).status, 403);
+      assert.equal((await call("/moderation", own)).status, 200);
+      for (const forbidden of [foreign, mod]) {
+        assert.equal((await call("/moderation", forbidden)).status, 403);
+        assert.equal((await call("/moderation", forbidden, {})).status, 403);
+      }
+      assert.equal((await call("/threads", own, {})).status, 403);
       assert.equal(
         (
           await call("/threads", games, {
