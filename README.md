@@ -4,6 +4,8 @@
 
 Live: [bjbeyond.it](https://bjbeyond.it)
 
+[![BJ Beyond in the INITE Atlas](https://inite.ai/api/atlas/badge/bjbeyond.it.svg?lang=en&style=flat)](https://inite.ai/en/atlas/bjbeyond.it)
+
 ---
 
 ## Stack
