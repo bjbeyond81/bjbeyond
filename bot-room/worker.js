@@ -2467,6 +2467,7 @@ export class Room extends DurableObject {
     }
     if (moderator && path === "/moderation") {
       const status = field("status");
+      if (!admin && status !== "approved" && status !== "rejected") return errReply("forbidden", 403);
       if (!["approved", "rejected", "removed"].includes(status)) return reply({ error: "invalid_status" }, 400);
       // Transparent moderation: every decision bumps the aggregate
       // counters. A rejection may carry a reason category in the
