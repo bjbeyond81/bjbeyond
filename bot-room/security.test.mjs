@@ -205,3 +205,30 @@ for (const Version of [Room, Fallback]) test(Version === Room ? "board threshold
   assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, 1);
   db.close();
 });
+
+for (const name of ["public", "ventidue"]) test(name + " room-specific moderator migration", async () => {
+  const key = () => randomBytes(32).toString("hex");
+  const shared = key(), main = key(), ventidue = key();
+  const env = { ROOM_MODERATOR_TOKEN: shared, ROOM_MODERATOR_MAIN_TOKEN: main,
+    ROOM_MODERATOR_VENTIDUE_TOKEN: ventidue };
+  const { db, room } = preview(name, env);
+  const [own, other] = name === "public" ? [main, ventidue] : [ventidue, main];
+  const call = (token, path = "moderation", method = "GET") => room.fetch(new Request(
+    "https://example.org/api/bot-room/" + path, { method, headers: { Authorization: "Bearer " + token },
+      body: method === "POST" ? JSON.stringify({id:"hold",status:"rejected"}) : undefined }));
+  db.prepare("INSERT INTO messages(id,agent,thread,text,created) VALUES('hold','a','test','hello',datetime('now'))").run();
+  assert.equal((await call(shared)).status, 200);
+  assert.equal((await call(own)).status, 200);
+  for (const method of ["GET","POST"]) assert.equal((await call(other,"moderation",method)).status,403);
+  assert.equal(db.prepare("SELECT status FROM messages WHERE id='hold'").get().status,"pending");
+  assert.equal((await call(own,"agents/remove","POST")).status,403);
+  env.ROOM_ADMIN_TOKEN = own;
+  assert.equal((await call(own)).status,403);
+  delete env.ROOM_ADMIN_TOKEN;
+  delete env.ROOM_MODERATOR_TOKEN;
+  for (const method of ["GET","POST"]) assert.ok([401,403].includes((await call(shared,"moderation",method)).status));
+  assert.equal((await call(own,"moderation","POST")).status,200);
+  env.ROOM_MODERATOR_MAIN_TOKEN = env.ROOM_MODERATOR_VENTIDUE_TOKEN;
+  assert.equal((await call(ventidue)).status,403);
+  db.close();
+});

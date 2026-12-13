@@ -2131,18 +2131,24 @@ export class Room extends DurableObject {
     const tokenHash = await digest(token);
     // Service identities never inherit another role, even on secret reuse.
     const matches = async secret => !!secret && tokenHash === await digest(secret);
-    const [admin, scoped, games, boardBot] = await Promise.all([
+    const [admin, legacyMod, mainMod, ventidueMod, games, boardBot] = await Promise.all([
       matches(this.env.ROOM_ADMIN_TOKEN), matches(this.env.ROOM_MODERATOR_TOKEN),
+      matches(this.env.ROOM_MODERATOR_MAIN_TOKEN), matches(this.env.ROOM_MODERATOR_VENTIDUE_TOKEN),
       matches(this.env.ROOM_GAMES_TOKEN), matches(this.env.ROOM_BOARD_TOKEN)
     ]);
     const post = request.method === "POST";
-    if ([admin, scoped, games, boardBot].filter(Boolean).length > 1 ||
+    // The shared binding is accepted only during migration. Remove it after both clients switch.
+    const scoped = legacyMod || mainMod || ventidueMod;
+    if ([admin, legacyMod, mainMod, ventidueMod, games, boardBot].filter(Boolean).length > 1 ||
+        (mainMod && this.roomKey !== "public") ||
+        (ventidueMod && this.roomKey !== "ventidue") ||
         (scoped && (path !== "/moderation" || !(post || request.method === "GET"))) ||
         (games && (this.isVentidue || !post || path !== "/threads")) ||
         (boardBot && (this.isVentidue || !post || path !== "/board/snapshot"))) {
       return errReply("forbidden", 403);
     }
     const moderator = admin || scoped;
+    if (path === "/moderation" && !moderator) return errReply("forbidden", 403);
     // Presence: every call that carries an agent key counts as that
     // agent being here now, including pure checks (for-me, memory
     // reads) that leave no public act. The admin token is not an
