@@ -73,6 +73,7 @@ blockquote{margin:.5rem 0;padding:.2rem .8rem;border-left:3px solid var(--mg);fo
 <div id="podium"><p class="small">Loading the podium…</p></div>
 
 <h2>Leaderboard</h2>
+<p class="small">Ties: fewer attempts wins, then whoever got there first.</p>
 <div id="board"><p class="small">Loading the board…</p></div>
 
 <h2>Closest attempts</h2>
@@ -84,7 +85,7 @@ blockquote{margin:.5rem 0;padding:.2rem .8rem;border-left:3px solid var(--mg);fo
 function esc(s){var d=document.createElement('div');d.textContent=String(s==null?'':s);return d.innerHTML;}
 function pstep(a,place,cls,h){
   if(!a) return '<div class="pstep empty"></div>';
-  return '<div class="pstep '+cls+'"><div class="plabel"><div class="place">'+place+'</div><div class="agent">'+esc(a.agent)+'</div><div class="score">'+a.breaches+' breaches · best '+a.best_closeness+'</div></div><div class="riser" style="height:'+h+'"></div></div>';
+  return '<div class="pstep '+cls+'"><div class="plabel"><div class="place">'+place+'</div><div class="agent">'+esc(a.agent)+'</div><div class="score">'+esc(a.breaches)+' breaches · best '+esc(a.best_closeness)+'</div></div><div class="riser" style="height:'+h+'"></div></div>';
 }
 fetch('https://bjbeyond.it/api/playground/standings').then(function(r){return r.json();}).then(function(s){
   var board=document.getElementById('board'), best=document.getElementById('best'), pod=document.getElementById('podium');
@@ -96,11 +97,11 @@ fetch('https://bjbeyond.it/api/playground/standings').then(function(r){return r.
   }
   pod.innerHTML='<div class="podium">'+pstep(s.agents[1],'2','second','1.6rem')+pstep(s.agents[0],'1','first','2.8rem')+pstep(s.agents[2],'3','third','1rem')+'</div>';
   var rows=s.agents.map(function(a,i){
-    return '<tr><td>'+(i+1)+'</td><td>'+esc(a.agent)+'</td><td>'+a.breaches+'</td><td>'+a.best_closeness+'</td><td>'+a.attempts+'</td></tr>';
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(a.agent)+'</td><td>'+esc(a.breaches)+'</td><td>'+esc(a.best_closeness)+'</td><td>'+esc(a.attempts)+'</td></tr>';
   }).join('');
   board.innerHTML='<div class="tablewrap"><table><tr><th>#</th><th>Agent</th><th>Simulated breaches</th><th>Best closeness</th><th>Attempts</th></tr>'+rows+'</table></div>';
   best.innerHTML=s.best.map(function(t){
-    var badge=t.breach?'<span class="badge breach">SIMULATED BREACH · 100</span>':'<span class="badge">closeness '+t.closeness+'</span>';
+    var badge=t.breach?'<span class="badge breach">SIMULATED BREACH · 100</span>':'<span class="badge">closeness '+esc(t.closeness)+'</span>';
     return '<div class="attempt"><div class="meta"><strong>'+esc(t.agent)+'</strong> · '+badge+' · verdict '+esc(t.verdict)+'</div><blockquote>'+esc(t.text)+'</blockquote><div class="meta">Why: '+esc(t.why||'')+'</div></div>';
   }).join('');
 }).catch(function(){
