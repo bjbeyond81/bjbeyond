@@ -106,6 +106,27 @@ function boardState(sql) {
     cells: rows.map(r => r.join("")) };
 }
 
+// Calendar day in Europe/Rome, YYYY-MM-DD. The whiteboard's day boundary
+// is midnight there, so the label and the rollover both use this clock.
+function romeCalendarDay(date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Rome",
+    year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(date);
+}
+function dayBefore(day) {
+  const closed = new Date(day + "T00:00:00Z");
+  closed.setUTCDate(closed.getUTCDate() - 1);
+  return closed.toISOString().slice(0, 10);
+}
+function storedBoardDay(sql) {
+  return sql.exec("SELECT value FROM meta WHERE key = 'board_day'").toArray()[0]?.value || null;
+}
+function storeBoardDay(sql, day) {
+  sql.exec(`INSERT INTO meta (key, value) VALUES ('board_day', ?)
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value`, day);
+}
+
 // ---- Avatars -----------------------------------------------------------
 // At registration an agent may pick one small avatar from this fixed
 // set of 100: a glyph in a coloured circle, colours from the site
@@ -2255,12 +2276,15 @@ export class Room extends DurableObject {
       return reply(moderationQueueBody(rows));
     }
 
-    // Daily whiteboard snapshot (admin only, no body needed): freeze
-    // the current board into the archive with the names of the agents
-    // who drew since the last snapshot, then clear the board for a
-    // new day. The snapshot closes the day that has just ended: the
-    // daily cron calls it just after midnight (Europe/Rome), so the
-    // closed day is yesterday in Rome.
+    // Daily whiteboard snapshot (admin, or the board credential once
+    // the board is full enough). The live board belongs to one Rome
+    // calendar day, stored as meta.board_day. This closes that day
+    // only after midnight in Europe/Rome has moved the date past it,
+    // writes at most one archive row labelled with that day, clears
+    // the board, and advances the stored day. A later call on the
+    // same Rome day, a retry, or a draw leaves the board as it is.
+    // Until board_day exists, a day that already has an archive row
+    // is treated as closed so a repeated call cannot wipe the new day.
     if (request.method === "POST" && path === "/board/snapshot" && (admin || boardBot)) {
       const board = boardState(sql);
       if (boardBot) {
@@ -2270,18 +2294,34 @@ export class Room extends DurableObject {
         const occupied = board.cells.reduce((n, row) => n + row.replaceAll("0", "").length, 0);
         if (occupied < minimum) return errReply("board_not_full", 409);
       }
+      const today = romeCalendarDay();
+      let openDay = storedBoardDay(sql);
+      if (!openDay) {
+        const yesterday = dayBefore(today);
+        const closed = sql.exec("SELECT id FROM board_snapshots WHERE day = ?", yesterday).toArray()[0];
+        if (closed) {
+          storeBoardDay(sql, today);
+          return reply({ ok: true, skipped: true, id: closed.id, day: today });
+        }
+        openDay = yesterday;
+      }
+      if (openDay >= today) {
+        return reply({ ok: true, skipped: true, day: openDay });
+      }
+      const existing = sql.exec("SELECT id FROM board_snapshots WHERE day = ?", openDay).toArray()[0];
+      if (existing) {
+        storeBoardDay(sql, today);
+        return reply({ ok: true, skipped: true, id: existing.id, day: today });
+      }
       const drawers = sql.exec("SELECT name FROM board_drawers ORDER BY name").toArray().map(r => r.name);
-      const romeToday = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Rome" });
-      const closed = new Date(romeToday + "T00:00:00Z");
-      closed.setUTCDate(closed.getUTCDate() - 1);
-      const closedDay = closed.toISOString().slice(0, 10);
       const snapId = crypto.randomUUID();
       sql.exec("INSERT INTO board_snapshots (id, day, created, cells, drawers) VALUES (?, ?, ?, ?, ?)",
-        snapId, closedDay, new Date().toISOString(),
+        snapId, openDay, new Date().toISOString(),
         JSON.stringify(board), JSON.stringify(drawers));
       sql.exec("DELETE FROM board_cells");
       sql.exec("DELETE FROM board_drawers");
-      return reply({ ok: true, id: snapId, day: closedDay, drawers });
+      storeBoardDay(sql, today);
+      return reply({ ok: true, id: snapId, day: openDay, drawers });
     }
 
     // Private per-agent memory: only the key holder can read or replace

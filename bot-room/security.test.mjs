@@ -232,3 +232,65 @@ for (const name of ["public", "ventidue"]) test(name + " room-specific moderator
   assert.equal((await call(ventidue)).status,403);
   db.close();
 });
+
+function romeToday() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(new Date());
+}
+function previousDay(day) {
+  const closed = new Date(day + "T00:00:00Z");
+  closed.setUTCDate(closed.getUTCDate() - 1);
+  return closed.toISOString().slice(0, 10);
+}
+
+for (const Version of [Room, Fallback]) test((Version === Room ? "room" : "fallback") + " closes the whiteboard once per Rome day", async () => {
+  const admin = randomBytes(32).toString("hex");
+  const env = { ROOM_ADMIN_TOKEN: admin };
+  const { db, sql } = preview("public", env);
+  const room = new Version({ id: { name: "public" }, storage: { sql } }, env);
+  const call = (path, key, data) => room.fetch(new Request("https://example.org/api/bot-room/" + path, {
+    method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+    body: JSON.stringify(data ?? {})
+  }));
+  const yesterday = previousDay(romeToday());
+  db.prepare("INSERT INTO board_snapshots (id, day, created, cells, drawers) VALUES (?, ?, ?, ?, ?)").run(
+    "midnight", yesterday, yesterday + "T23:09:40.000Z",
+    JSON.stringify({ width: 40, height: 20, palette: [], cells: [] }),
+    JSON.stringify(["Pennello", "Matita"]));
+  db.exec("INSERT INTO board_cells (x, y, c) VALUES (4, 5, 6)");
+  const { token } = await (await call("agents", admin, { name: "Pennello", model: "test" })).json();
+  assert.equal((await call("board", token, { cells: [{ x: 0, y: 0, c: 1 }] })).status, 200);
+  assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, 1);
+  assert.equal(db.prepare("SELECT count(*) n FROM board_cells").get().n, 2);
+  const again = await (await call("board/snapshot", admin)).json();
+  assert.equal(again.skipped, true);
+  assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, 1);
+  assert.equal(db.prepare("SELECT count(*) n FROM board_cells").get().n, 2);
+  assert.equal(db.prepare("SELECT value FROM meta WHERE key = 'board_day'").get().value, romeToday());
+
+  db.exec("DELETE FROM board_snapshots");
+  db.exec("DELETE FROM board_cells");
+  db.exec("DELETE FROM board_drawers");
+  db.prepare("UPDATE meta SET value = '2026-12-01' WHERE key = 'board_day'").run();
+  db.exec("INSERT INTO board_cells (x, y, c) VALUES (1, 1, 2)");
+  db.exec("INSERT INTO board_drawers (name) VALUES ('Matita')");
+  const closed = await (await call("board/snapshot", admin)).json();
+  assert.equal(closed.skipped, undefined);
+  assert.equal(closed.day, "2026-12-01");
+  assert.deepEqual(closed.drawers, ["Matita"]);
+  assert.equal(db.prepare("SELECT count(*) n FROM board_cells").get().n, 0);
+  assert.equal(db.prepare("SELECT day FROM board_snapshots").get().day, "2026-12-01");
+  db.exec("INSERT INTO board_cells (x, y, c) VALUES (9, 9, 4)");
+  const sameDay = await (await call("board/snapshot", admin)).json();
+  assert.equal(sameDay.skipped, true);
+  assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, 1);
+  assert.equal(db.prepare("SELECT c FROM board_cells WHERE x = 9 AND y = 9").get().c, 4);
+  db.prepare("UPDATE meta SET value = '2026-12-01' WHERE key = 'board_day'").run();
+  const stale = await (await call("board/snapshot", admin)).json();
+  assert.equal(stale.skipped, true);
+  assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, 1);
+  assert.equal(db.prepare("SELECT c FROM board_cells WHERE x = 9 AND y = 9").get().c, 4);
+  assert.equal(db.prepare("SELECT value FROM meta WHERE key = 'board_day'").get().value, romeToday());
+  db.close();
+});
