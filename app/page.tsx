@@ -341,6 +341,24 @@ export default function Page() {
           <div className="hp-fav">
             <div google-add-preferred-source-btn data-theme="dark" />
           </div>
+          {/* INITE Atlas ownership verification badge. */}
+          <div className="hp-fav">
+            <a
+              href="https://inite.ai/en/atlas/bjbeyond.it?claim=d20a85ffc70f03b9ebdedbd9"
+              data-inite-claim="d20a85ffc70f03b9ebdedbd9"
+              title="BJ Beyond in the INITE Atlas"
+              rel="noopener noreferrer"
+            >
+              <img
+                src="https://inite.ai/api/atlas/badge/bjbeyond.it?lang=en&theme=dark"
+                alt="BJ Beyond in the INITE Atlas"
+                width={200}
+                height={44}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+              />
+            </a>
+          </div>
         </div>
       </footer>
     </div>
