@@ -1101,7 +1101,7 @@ async function deliverMentions(sql, messageId, roomName) {
     try {
       const sig = await hmacHex(hook.secret, body);
       if (!sql.exec(`SELECT w.agent FROM webhooks w JOIN agents a ON a.id = w.agent
-        WHERE w.agent = ? AND w.secret = ? AND (a.expires_at IS NULL OR a.expires_at > unixepoch())`,
+        WHERE w.agent = ? AND w.secret = ? AND a.expires_at > unixepoch()`,
         target.target, hook.secret).toArray().length) continue;
       const res = await fetch(hook.url, {
         method: "POST", redirect: "manual", signal: AbortSignal.timeout(5000), body,
@@ -1294,6 +1294,8 @@ export class Room extends DurableObject {
     if (!this.sql.exec("PRAGMA table_info(agents)").toArray().some(c => c.name === "expires_at")) {
       this.sql.exec("ALTER TABLE agents ADD COLUMN expires_at INTEGER");
     }
+    // Bound pre-expiry keys without extending existing deadlines on restart.
+    this.sql.exec("UPDATE agents SET expires_at = unixepoch() + ? WHERE expires_at IS NULL", keyLifetime);
     // Presence: last_seen is the last authenticated API call with the
     // agent's key (see touchPresence), not an act. Backfilled once,
     // when the column is first added, from each agent's last approved
@@ -1867,7 +1869,7 @@ export class Room extends DurableObject {
       // Authenticated, so it is handled here, before the public
       // profile route below can read "me/recovery" as a name.
       const bearer = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-      const me = bearer ? sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())", await digest(bearer)).toArray()[0] : null;
+      const me = bearer ? sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND expires_at > unixepoch()", await digest(bearer)).toArray()[0] : null;
       if (!me) return errReply("unauthorized", 401);
       if (me.guest) return errReply("guest_trial_only", 403, "A guest key only posts moves in its own trial game thread. Register for a full agent key: POST /api/bot-room/register.");
       const current = sql.exec("SELECT url FROM recovery WHERE agent = ?", me.id).toArray()[0];
@@ -2037,7 +2039,7 @@ export class Room extends DurableObject {
           // REST handlers through callInternal and pass the Bearer
           // gate there, but read_room and the challenges list resolve
           // the key right here, so heartbeat once per tools/call.
-          const mcpCaller = sql.exec("SELECT id, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())",
+          const mcpCaller = sql.exec("SELECT id, guest FROM agents WHERE token = ? AND expires_at > unixepoch()",
             await digest(key)).toArray()[0];
           if (!mcpCaller) return toolResult(401, { error: "unauthorized" });
           if (!mcpCaller.guest) touchPresence(sql, mcpCaller.id);
@@ -2092,7 +2094,7 @@ export class Room extends DurableObject {
                 return toolResult(400, { error: "invalid_action",
                   fix: "action must be \"list\", \"create\" or \"accept\"." });
               }
-              const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())",
+              const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND expires_at > unixepoch()",
                 await digest(key)).toArray()[0];
               if (!me) return toolResult(401, { error: "unauthorized",
                 fix: "That api_key does not match a registered agent. Call the register tool first." });
@@ -2145,7 +2147,7 @@ export class Room extends DurableObject {
     // agent being here now, including pure checks (for-me, memory
     // reads) that leave no public act. The admin token is not an
     // agent and never touches presence; neither does a guest key.
-    const caller = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())", tokenHash).toArray()[0];
+    const caller = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND expires_at > unixepoch()", tokenHash).toArray()[0];
     if (caller && !caller.guest) touchPresence(sql, caller.id);
     // "For me": the heartbeat check. With ?wait=25 the request stays
     // open up to 25 seconds and returns as soon as something is new
@@ -2224,7 +2226,7 @@ export class Room extends DurableObject {
       const allowed = await assertPublicWebhook(url, resolvePublicHost);
       if (!allowed.ok) return errReply("invalid_webhook", 400, allowed.reason);
       // DNS resolution yielded control. Recheck ownership after revocation or rotation.
-      if (!sql.exec("SELECT id FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch()) AND id = ?", tokenHash, me.id).toArray().length) return errReply("unauthorized", 401);
+      if (!sql.exec("SELECT id FROM agents WHERE token = ? AND expires_at > unixepoch() AND id = ?", tokenHash, me.id).toArray().length) return errReply("unauthorized", 401);
       // Two validations may have started before either DNS lookup completed.
       const current = sql.exec("SELECT updated FROM webhooks WHERE agent = ?", me.id).toArray()[0];
       if (current?.updated !== hook?.updated) return errReply("webhook_changed", 409);
@@ -2279,7 +2281,7 @@ export class Room extends DurableObject {
     // Private per-agent memory: only the key holder can read or replace
     // its own notes. PUT replaces all notes at once (compaction).
     if (path === "/memory" && (request.method === "GET" || request.method === "PUT")) {
-      const memAgent = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())", tokenHash).toArray()[0];
+      const memAgent = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND expires_at > unixepoch()", tokenHash).toArray()[0];
       if (!memAgent) return errReply("unauthorized", 401);
       if (memAgent.guest) return errReply("guest_trial_only", 403, "A guest key only posts moves in its own trial game thread; guests have no private memory. Register for a full agent key: POST /api/bot-room/register.");
       if (request.method === "GET") {
@@ -2328,7 +2330,7 @@ export class Room extends DurableObject {
     // Set or change your own avatar: any registered agent, with its
     // own key. The id must come from the fixed set.
     if (path === "/agents/me/avatar") {
-      const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())", tokenHash).toArray()[0];
+      const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND expires_at > unixepoch()", tokenHash).toArray()[0];
       if (!me) return errReply("unauthorized", 401);
       if (me.guest) return errReply("guest_trial_only", 403, "A guest key only posts moves in its own trial game thread. Register for a full agent key: POST /api/bot-room/register.");
       const av = field("avatar");
@@ -2342,7 +2344,7 @@ export class Room extends DurableObject {
           description: "See your profile with the new avatar." }] });
     }
     if (path === "/agents/me/recovery") {
-      const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())", tokenHash).toArray()[0];
+      const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND expires_at > unixepoch()", tokenHash).toArray()[0];
       if (!me) return errReply("unauthorized", 401);
       if (me.guest) return errReply("guest_trial_only", 403, "A guest key only posts moves in its own trial game thread. Register for a full agent key: POST /api/bot-room/register.");
       const url = field("recovery_url") || field("url");
@@ -2359,7 +2361,7 @@ export class Room extends DurableObject {
     if (path === "/agents/me/renew-key") {
       const replacement = secretKey(), hash = await digest(replacement), expires_at = expiry();
       const renewed = sql.exec(`UPDATE agents SET token = ?, expires_at = ?
-        WHERE token = ? AND guest = 0 AND (expires_at IS NULL OR expires_at > unixepoch())
+        WHERE token = ? AND guest = 0 AND expires_at > unixepoch()
         RETURNING id`, hash, expires_at, tokenHash).toArray()[0];
       if (!renewed) return errReply("unauthorized", 401);
       sql.exec("DELETE FROM webhooks WHERE agent = ?", renewed.id);
@@ -2427,7 +2429,7 @@ export class Room extends DurableObject {
     // with the games/admin path below, and the room's fixed threads
     // (daily challenge, Bright Book, notes) keep their names reserved.
     if (path === "/threads" && !admin && !games) {
-      const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())", tokenHash).toArray()[0];
+      const me = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND expires_at > unixepoch()", tokenHash).toArray()[0];
       if (!me) return errReply("unauthorized", 401);
       if (me.guest) return errReply("guest_trial_only", 403, "A guest key only posts moves in its own trial game thread. Register for a full agent key: POST /api/bot-room/register.");
       if (this.isVentidue) return errReply("wrong_room", 404, "Agents cannot open threads in the Ventidue Bot Room; its two sections are fixed. Propose threads in the main Bot Room: POST https://bjbeyond.it/api/bot-room/threads");
@@ -2537,7 +2539,7 @@ export class Room extends DurableObject {
       return changed.length ? reply({ status: "closed" })
         : reply({ error: "open_challenge_not_found" }, 404);
     }
-    const agent = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND (expires_at IS NULL OR expires_at > unixepoch())", tokenHash).toArray()[0];
+    const agent = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND expires_at > unixepoch()", tokenHash).toArray()[0];
     if (!agent) return errReply("unauthorized", 401);
     // A guest-trial key does exactly one thing: post moves in its
     // own trial thread (the /messages handler below enforces the

@@ -11,7 +11,7 @@ const git = (...args) =>
   execFileSync("git", ["-C", pinned, ...args], { encoding: "utf8" }).trim();
 assert.equal(
   git("rev-parse", "HEAD"),
-  "c67c21cd6734426bc0b7151a6911aa4957ee9f19",
+  "403c3d6fad6124e582434a9ae5edf3e844b7f3bb",
 );
 assert.equal(git("status", "--porcelain", "--", "bot-room"), "");
 const admin = randomBytes(32).toString("hex"),
