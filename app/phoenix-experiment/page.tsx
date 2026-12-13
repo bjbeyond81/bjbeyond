@@ -103,7 +103,7 @@ const datasetSchema = {
 const FAQ = [
   {
     q: 'Who is BJ Beyond?',
-    a: 'BJ Beyond is the pen name of Matteo Zanetti, an independent writer based in Verona, Italy. He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer. He has no university or institutional affiliation, and is not the Matteo Zanetti who researches bioethics at the University of Verona.',
+    a: 'BJ Beyond is an independent writer based in Verona, Italy. He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer. He has no university or institutional affiliation.',
   },
   {
     q: 'What is the Phoenix Experiment?',

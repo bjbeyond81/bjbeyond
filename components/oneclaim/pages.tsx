@@ -40,7 +40,7 @@ export function webPage(type: string | string[], path: string, name: string, des
 const FAQ_IT = [
   {
     q: 'Chi è BJ Beyond?',
-    a: "BJ Beyond è lo pseudonimo di Matteo Zanetti, scrittore indipendente di Verona. Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. Si definisce cinque volte HackerNoon top writer. Non ha affiliazioni universitarie o istituzionali, e non è il Matteo Zanetti che studia bioetica all'Università di Verona.",
+    a: "BJ Beyond è uno scrittore indipendente di Verona. Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. Si definisce cinque volte HackerNoon top writer. Non ha affiliazioni universitarie o istituzionali.",
   },
   {
     q: "Cos'è il Phoenix Experiment?",
@@ -177,8 +177,8 @@ export function HomeBody({ lang }: { lang: Lang }) {
             the record link is plain, clearly secondary. */}
         <p className="oc-who">
           {lang === 'it'
-            ? 'BJ Beyond è lo pseudonimo di Matteo Zanetti, scrittore indipendente di Verona.'
-            : 'BJ Beyond is the pen name of Matteo Zanetti, an independent writer in Verona, Italy.'}
+            ? 'BJ Beyond è uno scrittore indipendente di Verona.'
+            : 'BJ Beyond is an independent writer in Verona, Italy.'}
         </p>
         <div className="oc-actions">
           <a className="oc-button" href={OC_PATHS.book[lang]}>{t.cta}</a>

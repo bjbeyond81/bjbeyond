@@ -91,7 +91,7 @@ const TOOLS = [
 const FAQ = [
   {
     q: 'Who is BJ Beyond?',
-    a: 'BJ Beyond is the pen name of Matteo Zanetti, an independent writer based in Verona, Italy. He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer. He has no university or institutional affiliation, and is not the Matteo Zanetti who researches bioethics at the University of Verona.',
+    a: 'BJ Beyond is an independent writer based in Verona, Italy. He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer. He has no university or institutional affiliation.',
   },
   {
     q: 'What is the Phoenix Experiment?',
@@ -166,7 +166,7 @@ export default function Page() {
           </div>
           <p className="hp-kicker">BJ Beyond — The Phoenix record</p>
           <h1 id="hp-claim">{t.claim}</h1>
-          <p className="hp-who">BJ Beyond is the pen name of Matteo Zanetti, an independent writer in Verona, Italy.</p>
+          <p className="hp-who">BJ Beyond is an independent writer in Verona, Italy.</p>
           <div className="hp-actions">
             <a className="hp-button" href={OC_PATHS.book.en}>
               {t.cta}

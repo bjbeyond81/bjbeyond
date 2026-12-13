@@ -1894,8 +1894,6 @@
      "beyond",
      "wrote",
      "write",
-     "matteo",
-     "zanetti",
      "verona"
     ],
     "phrases": [
@@ -1906,7 +1904,7 @@
      "about bj"
     ]
    },
-   "answer": "BJ Beyond is an independent writer in Verona, exploring art, AI and human judgment. Human Edge, Phoenix Experiment, Phoenix Soulfire.\n\nBJ Beyond is the pen name of Matteo Zanetti. He opened an X account in February 2026 to talk about art, under the name BJ. X account: @BJ_Beyond.\n\nAbout: https://bjbeyond.it/about/ — HackerNoon: BJ is a five-time HackerNoon top writer — https://hackernoon.com/u/bj_beyond",
+   "answer": "BJ Beyond is an independent writer in Verona, exploring art, AI and human judgment. Human Edge, Phoenix Experiment, Phoenix Soulfire.\n\nBJ Beyond is an independent writer in Verona, Italy. He opened an X account in February 2026 to talk about art, under the name BJ. X account: @BJ_Beyond.\n\nAbout: https://bjbeyond.it/about/ — HackerNoon: BJ is a five-time HackerNoon top writer — https://hackernoon.com/u/bj_beyond",
    "links": [
     "https://bjbeyond.it/about/",
     "https://hackernoon.com/u/bj_beyond"
@@ -1974,7 +1972,7 @@
      "what is bj beyond s background"
     ]
    },
-   "answer": "BJ Beyond is the pen name of Matteo Zanetti, an independent writer based in Verona, Italy. He writes about contemporary art, art market intelligence, AI, authorship and human judgment. ORCID: 0009-0003-7338-6426.\n\nHe states: \"I am not a university academic and have no institutional affiliation.\" He is not the Matteo Zanetti who researches bioethics at the University of Verona, nor the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X). He offers no consulting or professional services.\n\nAbout: https://bjbeyond.it/about/",
+   "answer": "BJ Beyond is an independent writer based in Verona, Italy. He writes about contemporary art, art market intelligence, AI, authorship and human judgment. ORCID: 0009-0003-7338-6426.\n\nHe states: \"I am not a university academic and have no institutional affiliation.\" He offers no consulting or professional services.\n\nAbout: https://bjbeyond.it/about/",
    "links": [
     "https://bjbeyond.it/about/",
     "https://orcid.org/0009-0003-7338-6426"
@@ -12103,22 +12101,12 @@
    "bare": false
   },
   {
-   "text": "who is matteo zanetti",
-   "intent": "bj-who",
-   "bare": false
-  },
-  {
    "text": "who's bj beyond",
    "intent": "bj-who",
    "bare": false
   },
   {
    "text": "who's bj",
-   "intent": "bj-who",
-   "bare": false
-  },
-  {
-   "text": "who's matteo zanetti",
    "intent": "bj-who",
    "bare": false
   },
@@ -12133,22 +12121,12 @@
    "bare": false
   },
   {
-   "text": "tell me about matteo zanetti",
-   "intent": "bj-who",
-   "bare": false
-  },
-  {
    "text": "about bj beyond",
    "intent": "bj-who",
    "bare": false
   },
   {
    "text": "about bj",
-   "intent": "bj-who",
-   "bare": false
-  },
-  {
-   "text": "about matteo zanetti",
    "intent": "bj-who",
    "bare": false
   },
@@ -14450,6 +14428,6 @@
  ],
  "meta": {
   "intent_count": 78,
-  "entry_count": 2414
+  "entry_count": 2410
  }
 }

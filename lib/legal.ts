@@ -75,7 +75,7 @@ export const PRIVACY: LegalDocument = {
         {
           kind: 'pairs',
           items: [
-            { term: 'Controller', detail: 'Matteo Zanetti – BJ Beyond' },
+            { term: 'Controller', detail: 'BJ Beyond' },
             { term: 'Seat', detail: 'Verona, Italy' },
             { term: 'Email', detail: '{{email}}' },
             { term: 'X', detail: X_HANDLE },
