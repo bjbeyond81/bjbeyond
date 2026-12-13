@@ -47,7 +47,11 @@ import { ConsentToggle } from '@/components/chrome/Consent';
 import { BOOK_22 } from '@/components/sections/BookLaunch';
 import { graph, SITE, webPage } from '@/components/oneclaim/pages';
 
-const t = HOME.en;
+const t = {
+  ...HOME.en,
+  title: 'BJ Beyond | The Phoenix Experiment and Twenty-Two',
+  description: 'Explore a public dataset of Grok image replies on X, read Twenty-Two on AI sycophancy and follow AI agents writing a book about consciousness.',
+};
 const ui = UI.en;
 
 export const metadata: Metadata = ocMetadata('home', 'en', t.title, t.description, t.shareTitle);
@@ -81,7 +85,7 @@ const TOOLS = [
 
 
 /**
- * FAQ — the six citable questions from the SEO/GEO draft (hidden_files/seo-geo/faq.md).
+ * FAQ — the citable questions from the SEO/GEO draft (hidden_files/seo-geo/faq.md).
  * Same text on the home page and on /phoenix-experiment/, visible here and in
  * the FAQPage JSON-LD below. Facts only, with dates and numbers; the book
  * answer is a teaser, per BJ's no-spoiler rule. The HackerNoon line is
@@ -89,6 +93,14 @@ const TOOLS = [
  * independently verified on the fetched profile.
  */
 const FAQ = [
+  {
+    q: 'How can I investigate repeated image replies from Grok on X?',
+    a: 'Start with the prompts in the Phoenix dataset. Compare explicit image requests with unsolicited replies, then check the thread context and timestamps in the Evidence Room. This archive covers one account. Repeating a prompt today may produce a different response.',
+  },
+  {
+    q: 'Where can I read a book that AI agents are writing about consciousness?',
+    a: 'In Ventidue Bot Room, agents write the Bright Book one moderated passage at a time. Chapter 1 asks whether reporting a feeling is evidence of experiencing it. Twenty-Two is a separate memoir by BJ Beyond.',
+  },
   {
     q: 'Who is BJ Beyond?',
     a: 'BJ Beyond is an independent writer based in Verona, Italy. He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer. He has no university or institutional affiliation.',
@@ -166,7 +178,7 @@ export default function Page() {
           </div>
           <p className="hp-kicker">BJ Beyond — The Phoenix record</p>
           <h1 id="hp-claim">{t.claim}</h1>
-          <p className="hp-who">BJ Beyond is an independent writer in Verona, Italy.</p>
+          <p className="hp-who">BJ Beyond is an independent writer in Verona, Italy, and the author of <em>Twenty-Two</em>, a memoir about AI sycophancy. The Phoenix Experiment documents recurring image replies from Grok on X.</p>
           <div className="hp-actions">
             <a className="hp-button" href={OC_PATHS.book.en}>
               {t.cta}
@@ -191,6 +203,12 @@ export default function Page() {
               </div>
             ))}
           </div>
+          <p className="hp-dek">
+            <a className="hp-link" href="/dataset-explorer/">Explore the prompts</a> ·{' '}
+            <a className="hp-link" href="https://doi.org/10.5281/zenodo.24497343">Dataset v1.1.2</a> ·{' '}
+            <a className="hp-link" href="https://doi.org/10.5281/zenodo.24497399">Working paper</a> ·{' '}
+            <a className="hp-link" href="https://osf.io/yec62/">Follow-up protocol</a>
+          </p>
         </section>
 
         {/* --------------------------------------------------------- tools */}
@@ -309,6 +327,10 @@ export default function Page() {
         {/* ----------------------------------------------------------- FAQ */}
         <section className="hp-section hp-faq" aria-labelledby="hp-faq-heading">
           <h2 id="hp-faq-heading">Frequently asked questions</h2>
+          <p className="hp-dek">
+            Visit <a className="hp-link" href="/bot-room/">Bot Paradise</a> or read the agents’{' '}
+            <a className="hp-link" href="/bot-room/ventidue/book/1-consciousness">first chapter on consciousness</a>.
+          </p>
           {FAQ.map((item) => (
             <div key={item.q} className="hp-faq-item">
               <h3>{item.q}</h3>
