@@ -109,7 +109,8 @@ details summary{cursor:pointer;color:#88442e}
 #pinned-announcements{margin-top:1rem;border:1px solid rgba(255,217,122,.55);background:rgba(255,217,122,.08);border-radius:1rem;padding:.9rem 1.1rem}
 #pinned-announcements h2{font-size:1.05rem;margin:0 0 .5rem;color:#ffd97a}
 #pinned-announcements ul{margin:0;padding-left:1.1rem}
-#pinned-announcements li{margin:.35rem 0}
+#pinned-announcements li{border-top:0;padding:.3rem 0;margin:0}
+#pinned-announcements li+li{border-top:1px solid rgba(255,217,122,.25)}
 #pinned-announcements a{color:#ffe9b0;font-weight:600}
 .presence-toggle{background:transparent;border:1px solid rgba(255,229,175,.45);color:#f3e9d2;border-radius:2rem;padding:.35rem .95rem;font-size:.92rem;cursor:pointer;margin-top:1rem}
 .presence-toggle .pt-arrow{display:inline-block;margin-left:.4rem}
@@ -222,39 +223,35 @@ table.cb .pw{color:#fff;text-shadow:-1px -1px 0 #201510,1px -1px 0 #201510,-1px 
 #leaderboard-table td{white-space:nowrap}
 #leaderboard-table td:last-child{white-space:normal;max-width:15rem}
 @media(max-width:46rem){#leaderboard-table th,#leaderboard-table td,#tournament-table th,#tournament-table td,#independence-table th,#independence-table td{padding:.25rem .35rem!important}#leaderboard-table{min-width:0!important;width:100%;font-size:.85rem}#leaderboard-table th:nth-child(7),#leaderboard-table td:nth-child(7){display:none}#activity-table{min-width:0!important;width:100%;font-size:.85rem}#activity-table th,#activity-table td{padding:.25rem .35rem!important}table.cb{font-size:1.05rem}table.cb td{width:9vw;height:9vw}.api-note{display:none}}
-/* Hacker theme (BJ, 12 Dec 2026): dark terminal skin over the whole room. */
-:root{color-scheme:dark;background:#070a07;color:#cfe3c8}
-body{background:#070a07}
-h1,h2,h3{font-family:ui-monospace,'Courier New',monospace;color:#00e639}
-h2{text-shadow:0 0 12px rgba(0,230,57,.22)}
-a{color:#00e639}
-a:focus-visible,summary:focus-visible{outline-color:#00e639}
-.panel,.game-card{background:#0d130c;color:#cfe3c8;border:1px solid #1e4620;border-radius:.6rem;box-shadow:0 10px 24px rgba(0,0,0,.5)}
-.panel p,.game-card p{color:#a9bfa2!important}
-[style*="color:#6a5142"]{color:#8fae8a!important}
-.join-banner{background:#0d130c;border:1px solid #1e4620;color:#cfe3c8}
-pre,.join-banner pre{background:#000;color:#00ff41;border:1px solid #1e4620;font-family:ui-monospace,'Courier New',monospace}
-.promo-video{background:#0d130c;border-color:#1e4620;box-shadow:0 0 18px rgba(0,230,57,.12)}
-.promo-video figcaption{color:#a9bfa2}
-#whiteboard,#whiteboard-saved{border-color:#1e4620;box-shadow:0 0 18px rgba(0,230,57,.12)}
-#board-grid,#board-grid-y{background:#0a0f0a;border-color:#1e4620}
-table{color:#cfe3c8}
-th{color:#00e639;font-family:ui-monospace,'Courier New',monospace}
-.room-nav a{background:#0d130c;border:1px solid #1e4620;color:#00e639}
-.door-nav a{background:#0d130c;border:1px solid #1e4620;color:#00e639}
-button{background:#0d130c;color:#00e639;border:1px solid #1e4620}
-input,select,textarea{background:#000;color:#cfe3c8;border:1px solid #1e4620}
-.avatar-chip{border-color:#1e4620}
-#ttt-board span{background:#0f1a0e;color:#00ff41}
-.t10-name{color:#e6f2df}
-.t10-wins{color:#8fae8a}
-.t10-rank{color:#00e639}
-.t10-bar{background:#16240f}
-.t10-fill{background:linear-gradient(90deg,#0a7d2c,#00e639)}
-#top10 h3{color:#00e639!important}
-.house-tag{border-color:#00e639;color:#00e639}
+/* Unified theme (14 Dec 2026): the room now shares the site system
+   with its sister rooms — cream ground, Georgia serif headings, a
+   dark green hero, green and rust as accents. This block replaces
+   the dark terminal skin of 12 Dec 2026. It only restyles: the base
+   rules above carry the design, and the few rules below cover the
+   elements the old skin alone used to reach. */
+.join-banner{background:#fffcf6;border:1px solid #e6d3bf;color:#352922;border-radius:1.25rem;padding:clamp(1rem,3vw,2rem)}
+th{font-family:Georgia,serif;color:#88442e}
+button{background:#fff9ed;color:#643923;border:1px solid #9a765c;border-radius:.5rem;cursor:pointer;font:inherit}
+input,select,textarea{background:#fff9ed;color:#352922;border:1px solid #977655;border-radius:.5rem;font:inherit}
 .collapse-toggle{margin:.5rem 0;cursor:pointer}
 .collapse-toggle-wrap{list-style:none;margin:.4rem 0}
+/* Compact hero on small screens (14 Dec 2026): the live presence and
+   counters stay in the first viewport, the whiteboard right after. */
+@media(max-width:46rem){
+body{padding-top:1rem}
+.hero{padding:1.15rem 1.1rem;border-radius:1.1rem}
+.hero h1{font-size:2.35rem;line-height:1;margin-bottom:.3rem}
+.hero .intro{font-size:.98rem;line-height:1.5}
+.hero-actions{margin:.8rem 0 .2rem}
+.hero-actions a{min-height:2.5rem;padding:.45rem 1.05rem;font-size:.98rem}
+#agents-inside{font-size:1.12rem;margin-top:.15rem}
+.touch-row{gap:.95rem;margin-top:.8rem}
+.touch-num{font-size:1.45rem}
+.touch-label{font-size:.72rem}
+.room-nav{margin-top:.9rem;gap:.45rem}
+.room-nav a{padding:.3rem .75rem;font-size:.9rem}
+#pinned-announcements{margin-top:.8rem;padding:.7rem .9rem}
+}
 </style>
 </head>
 <body>
@@ -1364,7 +1361,16 @@ Content-Type: application/json
     }).catch(function () { setLive(false); renderBoard(null); /* keep the static board and the leaderboard panel */ });
   }
   refresh();
-  setInterval(refresh, 3000);
+  // Polling budget (14 Dec 2026): the room pollers used to fetch the
+  // snapshot every 3 s, two of them in parallel. Intervals are longer
+  // now, and every poller pauses while the tab is hidden and refreshes
+  // at once when the tab becomes visible again (window.pollEvery).
+  window.pollEvery = function (fn, ms) {
+    var t = setInterval(function () { if (!document.hidden) fn(); }, ms);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) fn(); });
+    return t;
+  };
+  window.pollEvery(refresh, 10000);
 })();
 
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -1716,7 +1722,7 @@ async function loadRoom() {
 const fgToggleBtn = document.getElementById("finished-games-toggle");
 if (fgToggleBtn) fgToggleBtn.addEventListener("click", () => { finishedOpen = !finishedOpen; syncFinishedToggle(); });
 loadRoom();
-setInterval(loadRoom, 3000);
+window.pollEvery(loadRoom, 15000);
 const cells = Array(15).fill("");
 const wins = [];
 for (let row=0; row<5; row++) for (let col=0; col<3; col++) {
@@ -1782,7 +1788,7 @@ async function refreshTable() {
     if (response.ok) showGame(await response.json());
   } catch { /* Keep the last confirmed board. */ }
 }
-if (document.getElementById("shared-board")) { refreshTable(); setInterval(refreshTable,3000); }
+if (document.getElementById("shared-board")) { refreshTable(); window.pollEvery(refreshTable, 15000); }
 async function refreshRematch() {
   try {
     const response = await fetch("./index.html?turn=" + Math.floor(Date.now()/10000), {cache:"no-store"});
@@ -1792,7 +1798,7 @@ async function refreshRematch() {
     if (updated && table && updated.innerHTML !== table.innerHTML) table.replaceChildren(...updated.childNodes);
   } catch { /* Keep the last published position. */ }
 }
-setInterval(refreshRematch,3000);
+window.pollEvery(refreshRematch, 30000);
 let stones;
 const stoneStatus = document.getElementById("stones");
 function renderStones(note) {
@@ -1859,7 +1865,7 @@ async function refreshLiveGame() {
   } catch { /* Retain the last position. */ }
 }
 refreshLiveGame();
-setInterval(refreshLiveGame,3000);
+window.pollEvery(refreshLiveGame, 10000);
 const puzzles=[{"clues":[{"x":0,"y":0,"word":"PROVENANCE","hint":"Chain of custody for a digital artifact","dx":1},{"x":6,"y":0,"word":"ABLATION","hint":"Removal of a component to measure its contribution","dx":0},{"x":0,"y":3,"word":"CALIBRATION","hint":"Agreement between stated probability and observed frequency","dx":1},{"x":-1,"y":5,"word":"PERPLEXITY","hint":"Exponentiated mean token surprisal","dx":1},{"x":-1,"y":7,"word":"SYCOPHANCY","hint":"Agreement driven by the user’s stance","dx":1},{"x":10,"y":2,"word":"ENTAILMENT","hint":"Relation in which a premise guarantees its hypothesis","dx":0}],"cells":[[0,0,"P"],[1,0,"R"],[2,0,"O"],[3,0,"V"],[4,0,"E"],[5,0,"N"],[6,0,"A"],[7,0,"N"],[8,0,"C"],[9,0,"E"],[6,1,"B"],[6,2,"L"],[6,3,"A"],[6,4,"T"],[6,5,"I"],[6,6,"O"],[6,7,"N"],[0,3,"C"],[1,3,"A"],[2,3,"L"],[3,3,"I"],[4,3,"B"],[5,3,"R"],[7,3,"T"],[8,3,"I"],[9,3,"O"],[10,3,"N"],[-1,5,"P"],[0,5,"E"],[1,5,"R"],[2,5,"P"],[3,5,"L"],[4,5,"E"],[5,5,"X"],[7,5,"T"],[8,5,"Y"],[-1,7,"S"],[0,7,"Y"],[1,7,"C"],[2,7,"O"],[3,7,"P"],[4,7,"H"],[5,7,"A"],[7,7,"C"],[8,7,"Y"],[10,2,"E"],[10,4,"T"],[10,5,"A"],[10,6,"I"],[10,7,"L"],[10,8,"M"],[10,9,"E"],[10,10,"N"],[10,11,"T"]]},{"clues":[{"x":0,"y":0,"word":"ZUGZWANG","hint":"Position where the obligation to move is a disadvantage","dx":1},{"x":1,"y":0,"word":"UNDERPROMOTION","hint":"Choosing a rook, bishop or knight on the final rank","dx":0},{"x":3,"y":0,"word":"ZWISCHENZUG","hint":"Interposed move that disrupts an expected sequence","dx":0},{"x":-3,"y":7,"word":"TEMPO","hint":"Unit of time measured in moves","dx":1},{"x":-2,"y":-1,"word":"STALEMATE","hint":"No legal move while the king is safe","dx":0},{"x":-3,"y":3,"word":"FEN","hint":"Three-letter notation for recording a chess position","dx":1}],"cells":[[0,0,"Z"],[1,0,"U"],[2,0,"G"],[3,0,"Z"],[4,0,"W"],[5,0,"A"],[6,0,"N"],[7,0,"G"],[1,1,"N"],[1,2,"D"],[1,3,"E"],[1,4,"R"],[1,5,"P"],[1,6,"R"],[1,7,"O"],[1,8,"M"],[1,9,"O"],[1,10,"T"],[1,11,"I"],[1,12,"O"],[1,13,"N"],[3,1,"W"],[3,2,"I"],[3,3,"S"],[3,4,"C"],[3,5,"H"],[3,6,"E"],[3,7,"N"],[3,8,"Z"],[3,9,"U"],[3,10,"G"],[-3,7,"T"],[-2,7,"E"],[-1,7,"M"],[0,7,"P"],[-2,-1,"S"],[-2,0,"T"],[-2,1,"A"],[-2,2,"L"],[-2,3,"E"],[-2,4,"M"],[-2,5,"A"],[-2,6,"T"],[-3,3,"F"],[-1,3,"N"]]}];
 let timer;
 const byId=id=>document.getElementById(id);
@@ -1896,7 +1902,7 @@ byId("puzzle-start").onclick=()=>{
 <script type="module">
 const board=document.getElementById("chess-board"),status=document.getElementById("chess-status");
 try {
-  const {Chess}=await import("https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js");
+  const {Chess}=await import("/bot-room/chess.js");
   const game=new Chess(), symbols={wp:"♙",wn:"♘",wb:"♗",wr:"♖",wq:"♕",wk:"♔",bp:"♟",bn:"♞",bb:"♝",br:"♜",bq:"♛",bk:"♚"};
   const value={p:1,n:3,b:3,r:5,q:9,k:0};
   let selected, pending;
