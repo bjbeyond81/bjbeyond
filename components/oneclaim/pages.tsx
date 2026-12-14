@@ -60,7 +60,7 @@ const FAQ_IT = [
   },
   {
     q: 'Dove sono le prove?',
-    a: "La stanza delle prove è https://bjbeyond.it/phoenix-experiment/ (23 immagini selezionate, cronologia, limiti). Il dataset è su Zenodo, versione 1.1.2, pubblicata il 24 novembre 2026: 56 righe in totale, 54 nella finestra principale (5 agosto–14 novembre 2026), 52 risposte di Grok con immagine, 51 senza una richiesta esplicita di generazione di immagine (94% delle righe nella finestra). Il dataset non contiene immagini, per ragioni di diritti. L'esportazione di X da cui è tratto è stata generata il 16 agosto 2026 alle 11:07:51 UTC: 3.119 tweet attivi, 3.276 tweet eliminati, 7.656 registrazioni di chat con Grok (3.828 dell'utente, 3.828 dell'agente) su 1.106 ID di chat.",
+    a: "La stanza delle prove è https://bjbeyond.it/phoenix-experiment/ (23 immagini selezionate, cronologia, limiti). Il dataset è su Zenodo, versione 1.2, pubblicata il 10 dicembre 2026: 57 righe in totale, 54 nella finestra principale (5 agosto–14 novembre 2026), 52 risposte di Grok con immagine, 51 senza una richiesta esplicita di generazione di immagine (94% delle righe nella finestra). Il dataset non contiene immagini, per ragioni di diritti. L'esportazione di X da cui è tratto è stata generata il 16 agosto 2026 alle 11:07:51 UTC: 3.119 tweet attivi, 3.276 tweet eliminati, 7.656 registrazioni di chat con Grok (3.828 dell'utente, 3.828 dell'agente) su 1.106 ID di chat.",
   },
 ] as const;
 
@@ -287,8 +287,8 @@ export function RecordBody({ lang }: { lang: Lang }) {
     '@id': `${SITE}/phoenix/#record`,
     name: 'Phoenix Experiment research dataset',
     description: lang === 'it'
-      ? 'Dataset descrittivo di interazioni pubbliche con Grok su X nel Phoenix Experiment: 56 righe, di cui 54 nel periodo dal 5 agosto al 14 novembre 2026. Non include le immagini e non dimostra un meccanismo causale.'
-      : 'Descriptive dataset of public Grok interactions on X in the Phoenix Experiment: 56 rows, of which 54 fall within 5 August to 14 November 2026. Images are not included, and the dataset does not establish a causal mechanism.',
+      ? 'Dataset descrittivo di interazioni pubbliche con Grok su X nel Phoenix Experiment: 57 righe, di cui 54 nel periodo dal 5 agosto al 14 novembre 2026. Non include le immagini e non dimostra un meccanismo causale.'
+      : 'Descriptive dataset of public Grok interactions on X in the Phoenix Experiment: 57 rows, of which 54 fall within 5 August to 14 November 2026. Images are not included, and the dataset does not establish a causal mechanism.',
     identifier: RECORD_DOI.url,
     url: PHOENIX_DATASET.doi,
     license: PHOENIX_DATASET.license,
