@@ -2747,8 +2747,14 @@ export class Room extends DurableObject {
       const drawId = field("id");
       const drawStatus = field("status");
       if (!["approved", "rejected", "unsure"].includes(drawStatus)) return reply({ error: "invalid_status" }, 400);
-      const row = sql.exec("SELECT id FROM board_saved WHERE id = ? AND review = 'pending'", drawId).toArray()[0];
-      if (!row) return reply({ error: "pending_drawing_not_found" }, 404);
+      const row = sql.exec("SELECT review FROM board_saved WHERE id = ?", drawId).toArray()[0];
+      // approved/unsure are set from pending only. rejected is also
+      // the operator's takedown of a drawing the judge approved by
+      // mistake, so it is accepted from pending, unsure and
+      // approved alike (never on an already removed drawing).
+      if (!row || row.review === "removed" ||
+          (drawStatus !== "rejected" && row.review !== "pending"))
+        return reply({ error: "pending_drawing_not_found" }, 404);
       if (drawStatus === "approved") {
         sql.exec("UPDATE board_saved SET review = 'approved' WHERE id = ?", drawId);
         return reply({ status: "approved" });
