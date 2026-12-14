@@ -1,5 +1,5 @@
 {
- "version": "2026-12-14-notion",
+ "version": "2026-12-14-phoenix-v12",
  "generated": "2026-12-14",
  "description": "Ask Muse knowledge base. Static, offline-friendly. Intents carry the verified answer; entries are natural-language paraphrases pointing at an intent. No server, no API key, no external DB.",
  "intents": [
@@ -423,7 +423,7 @@
      "does grok recognize"
     ]
    },
-   "answer": "What the record shows: dated posts, with IDs, where image replies followed messages with no explicit command to generate an image. In the dataset's main window, 51 of 54 rows (v1.1.2, per the site) had no explicit image request — a selected record, not a platform-wide rate.\n\nWhat it does NOT show: why the model chose to generate an image; hidden reasoning, memory, intent or agency; that the behaviour is rare across the platform; any causal link between the testing and account decisions. \"The archive can document the sequence. It cannot tell us why the model chose to generate the image.\"\n\nEvidence room: https://bjbeyond.it/phoenix-experiment/",
+   "answer": "What the record shows: dated posts, with IDs, where image replies followed messages with no explicit command to generate an image. In the dataset's main window, 51 of 54 rows (v1.2, per the site) had no explicit image request — a selected record, not a platform-wide rate.\n\nWhat it does NOT show: why the model chose to generate an image; hidden reasoning, memory, intent or agency; that the behaviour is rare across the platform; any causal link between the testing and account decisions. \"The archive can document the sequence. It cannot tell us why the model chose to generate the image.\"\n\nEvidence room: https://bjbeyond.it/phoenix-experiment/",
    "links": [
     "https://bjbeyond.it/phoenix-experiment/"
    ],
@@ -501,7 +501,8 @@
      "doi",
      "zenodo",
      "24209866",
-     "24497343"
+     "24497343",
+     "25072950"
     ],
     "phrases": [
      "phoenix i",
@@ -511,7 +512,7 @@
      "conceptual doi"
     ]
    },
-   "answer": "Phoenix I is the dataset and working paper from the Phoenix Experiment. There is no peer-reviewed publication for these five works, and a version DOI is not a distinct work — cite the conceptual DOI for a general link, and the version DOI when citing material actually consulted.\n\nDataset: conceptual DOI 10.5281/zenodo.24209866; version to cite v1.1.2, DOI 10.5281/zenodo.24497343. Historical: v1.0.0 DOI 10.5281/zenodo.24209867, v1.0.1 DOI 10.5281/zenodo.24284935.\n\nWorking paper: conceptual DOI 10.5281/zenodo.24221577; v1.1.2 DOI 10.5281/zenodo.24497399.\n\nLimits: the dataset documents selected observations, not the frequency on X nor Grok's internal mechanism.\n\nRecord: https://zenodo.org/records/24209867",
+   "answer": "Phoenix I is the dataset and working paper from the Phoenix Experiment. There is no peer-reviewed publication for these five works, and a version DOI is not a distinct work — cite the conceptual DOI for a general link, and the version DOI when citing material actually consulted.\n\nDataset: conceptual DOI 10.5281/zenodo.24209866; version to cite v1.2, DOI 10.5281/zenodo.25072950. Historical: v1.0.0 DOI 10.5281/zenodo.24209867, v1.0.1 DOI 10.5281/zenodo.24284935, v1.1.2 DOI 10.5281/zenodo.24497343.\n\nWorking paper: conceptual DOI 10.5281/zenodo.24221577; v1.1.2 DOI 10.5281/zenodo.24497399.\n\nLimits: the dataset documents selected observations, not the frequency on X nor Grok's internal mechanism.\n\nRecord: https://zenodo.org/records/24209867",
    "links": [
     "https://zenodo.org/records/24209867",
     "https://doi.org/10.5281/zenodo.24209866"
@@ -654,7 +655,7 @@
      "phoenix publications"
     ]
    },
-   "answer": "Five Phoenix works, verified 3 December 2026 (DataCite/Zenodo/OSF). No peer-reviewed publication for these five; a version DOI is not a distinct work.\n\n1. Phoenix I dataset — conceptual DOI 10.5281/zenodo.24209866 (v1.1.2: 10.5281/zenodo.24497343).\n2. Phoenix I working paper — conceptual DOI 10.5281/zenodo.24221577 (v1.1.2: 10.5281/zenodo.24497399).\n3. Phoenix II, Contextual Memory Ablation — conceptual DOI 10.5281/zenodo.24686385 (v1.2: 10.5281/zenodo.24693795).\n4. Phoenix III, Task Completion — conceptual DOI 10.5281/zenodo.24694349 (deposit contains no results or data).\n5. Phoenix Confirmatory Phase — OSF preregistration, DOI 10.17605/osf.io/yec62 (not a results article).",
+   "answer": "Five Phoenix works, verified 3 December 2026 (DataCite/Zenodo/OSF). No peer-reviewed publication for these five; a version DOI is not a distinct work.\n\n1. Phoenix I dataset — conceptual DOI 10.5281/zenodo.24209866 (v1.2: 10.5281/zenodo.25072950).\n2. Phoenix I working paper — conceptual DOI 10.5281/zenodo.24221577 (v1.1.2: 10.5281/zenodo.24497399).\n3. Phoenix II, Contextual Memory Ablation — conceptual DOI 10.5281/zenodo.24686385 (v1.2: 10.5281/zenodo.24693795).\n4. Phoenix III, Task Completion — conceptual DOI 10.5281/zenodo.24694349 (deposit contains no results or data).\n5. Phoenix Confirmatory Phase — OSF preregistration, DOI 10.17605/osf.io/yec62 (not a results article).",
    "links": [
     "https://doi.org/10.5281/zenodo.24209866",
     "https://osf.io/yec62/"
@@ -1751,7 +1752,7 @@
      "explore the dataset"
     ]
    },
-   "answer": "The Dataset Explorer at https://bjbeyond.it/dataset-explorer/ shows aggregate facts from the Phoenix Experiment dataset on Zenodo.\n\nNote: it still describes v1.0.0 (53 rows, 5 August – 13 November 2026). The current dataset is v1.1.2 — ask me about the dataset for the current numbers.",
+   "answer": "The Dataset Explorer at https://bjbeyond.it/dataset-explorer/ shows aggregate facts from the Phoenix Experiment dataset on Zenodo.\n\nNote: it still describes v1.0.0 (53 rows, 5 August – 13 November 2026). The current dataset is v1.2 — ask me about the dataset for the current numbers.",
    "links": [
     "https://bjbeyond.it/dataset-explorer/",
     "https://zenodo.org/records/24209867"
@@ -1785,7 +1786,7 @@
   },
   {
    "id": "dataset",
-   "topic": "Dataset — current version v1.1.2 (per the site) vs book v1.0.0",
+   "topic": "Dataset — current version v1.2 vs book v1.0.0",
    "canonical": "Where is the Phoenix dataset?",
    "synonyms": {
     "words": [
@@ -1810,7 +1811,7 @@
      "zenodo dataset"
     ]
    },
-   "answer": "The Phoenix Experiment dataset is on Zenodo: https://zenodo.org/records/24209867 — cite the concept DOI https://doi.org/10.5281/zenodo.24209866\n\nCurrent version v1.1.2 (24 November 2026, per the site): 56 rows total, 54 in-window (5 August – 14 November 2026), 52 Grok image replies, 51 without an explicit image-generation request (94% of in-window rows).\n\nBook version v1.0.0 (14 November 2026): 53 main-period rows, 51 public replies, 50 without an explicit request (98% of those 51). Never quote a percentage without its denominator and version.\n\nThe dataset contains only exchanges with images; images are not included, for rights reasons — rows cite original post IDs and links. Evidence room: https://bjbeyond.it/phoenix-experiment/",
+   "answer": "The Phoenix Experiment dataset is on Zenodo: https://zenodo.org/records/24209867 — cite the concept DOI https://doi.org/10.5281/zenodo.24209866\n\nCurrent version v1.2 (10 December 2026): 57 rows total, 54 in-window (5 August – 14 November 2026), 52 Grok image replies, 51 without an explicit image-generation request (94% of in-window rows). Version 1.2 adds observation R05, Grok's reply under HackerNoon's post of 5 December 2026: post-window, text only, the first third-party-host observation.\n\nBook version v1.0.0 (14 November 2026): 53 main-period rows, 51 public replies, 50 without an explicit request (98% of those 51). Never quote a percentage without its denominator and version.\n\nThe dataset contains only exchanges with images; images are not included, for rights reasons — rows cite original post IDs and links. Evidence room: https://bjbeyond.it/phoenix-experiment/",
    "links": [
     "https://zenodo.org/records/24209867",
     "https://bjbeyond.it/phoenix-experiment/",
@@ -1852,7 +1853,7 @@
   },
   {
    "id": "dataset-v112",
-   "topic": "Dataset v1.1.2 — the current version (per the site)",
+   "topic": "Dataset v1.1.2 — the previous version",
    "canonical": "What is dataset version 1.1.2?",
    "synonyms": {
     "words": [
@@ -1863,21 +1864,49 @@
      "56",
      "54",
      "52",
-     "94",
-     "current",
-     "latest"
+     "94"
     ],
     "phrases": [
      "dataset v1 1 2",
-     "version 1 1 2",
+     "version 1 1 2"
+    ]
+   },
+   "answer": "Dataset v1.1.2, published 24 November 2026 on Zenodo, CC BY 4.0, DOI 10.5281/zenodo.24497343. 56 rows total; 54 in-window rows (5 August – 14 November 2026); 52 Grok image replies; 51 without an explicit image-generation request (94% of in-window rows).\n\nSuperseded on 10 December 2026 by v1.2, which adds observation R05.\n\nNote: v1.1.2 figures are per the site and BJ's Notion; they were NOT verified from the Zenodo record page directly in the source pass (the fetched Zenodo copy showed v1.0.0 only). The Dataset Explorer page still shows v1.0.0.\n\nRecord: https://zenodo.org/records/24209867",
+   "links": [
+    "https://zenodo.org/records/24209867",
+    "https://doi.org/10.5281/zenodo.24497343"
+   ],
+   "source": "site",
+   "no_spoiler": false
+  },
+  {
+   "id": "dataset-v12",
+   "topic": "Dataset v1.2 — the current version",
+   "canonical": "What is dataset version 1.2?",
+   "synonyms": {
+    "words": [
+     "v1",
+     "2",
+     "version",
+     "57",
+     "54",
+     "52",
+     "94",
+     "current",
+     "latest",
+     "r05"
+    ],
+    "phrases": [
+     "dataset v1 2",
+     "version 1 2",
      "current dataset version",
      "latest dataset"
     ]
    },
-   "answer": "Dataset v1.1.2, current version per the site, published 24 November 2026 on Zenodo, CC BY 4.0, DOI 10.5281/zenodo.24497343. 56 rows total; 54 in-window rows (5 August – 14 November 2026); 52 Grok image replies; 51 without an explicit image-generation request (94% of in-window rows).\n\nNote: v1.1.2 figures are per the site and BJ's Notion; they were NOT verified from the Zenodo record page directly in the source pass (the fetched Zenodo copy showed v1.0.0 only). The Dataset Explorer page still shows v1.0.0.\n\nRecord: https://zenodo.org/records/24209867",
+   "answer": "Dataset v1.2, current version, published 10 December 2026 on Zenodo, CC BY 4.0, DOI 10.5281/zenodo.25072950. 57 rows total; 54 in-window rows (5 August – 14 November 2026); 52 Grok image replies; 51 without an explicit image-generation request (94% of in-window rows).\n\nVersion 1.2 adds observation R05: Grok's reply under HackerNoon's 'I Am the Phoenix' post of 5 December 2026, the first third-party-host observation, post-window and without an image.\n\nRecord: https://zenodo.org/records/25072950",
    "links": [
-    "https://zenodo.org/records/24209867",
-    "https://doi.org/10.5281/zenodo.24497343"
+    "https://zenodo.org/records/25072950",
+    "https://doi.org/10.5281/zenodo.25072950"
    ],
    "source": "site",
    "no_spoiler": false
@@ -12089,7 +12118,142 @@
   },
   {
    "text": "what is the latest dataset version",
-   "intent": "dataset-v112",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "What is dataset version 1.2?",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "what is dataset v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "what is v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "what's dataset v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "what's dataset version 1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "what's v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "tell me about dataset v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "tell me about dataset version 1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "tell me about v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "explain dataset v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "explain dataset version 1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "explain v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "dataset v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "dataset version 1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "about dataset v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "about dataset version 1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "about v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "what do you know about dataset v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "what do you know about dataset version 1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "what do you know about v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "can you explain dataset v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "can you explain dataset version 1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "can you explain v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "how many rows in v1 2",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "what is observation r05",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
+   "text": "what is r05",
+   "intent": "dataset-v12",
    "bare": false
   },
   {
@@ -14263,6 +14427,11 @@
    "bare": false
   },
   {
+   "text": "57 rows total 54 in window",
+   "intent": "dataset-v12",
+   "bare": false
+  },
+  {
    "text": "53 rows 51 public replies",
    "intent": "dataset-v1",
    "bare": false
@@ -14285,6 +14454,11 @@
   {
    "text": "doi 10 5281 zenodo 24497343",
    "intent": "dataset-v112",
+   "bare": false
+  },
+  {
+   "text": "doi 10 5281 zenodo 25072950",
+   "intent": "dataset-v12",
    "bare": false
   },
   {
