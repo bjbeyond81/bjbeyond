@@ -1,6 +1,6 @@
 {
- "version": "2026-12-08-notion",
- "generated": "2026-12-08",
+ "version": "2026-12-14-notion",
+ "generated": "2026-12-14",
  "description": "Ask Muse knowledge base. Static, offline-friendly. Intents carry the verified answer; entries are natural-language paraphrases pointing at an intent. No server, no API key, no external DB.",
  "intents": [
   {
@@ -806,7 +806,9 @@
      "9798149478842",
      "9798149497966",
      "9798149706570",
-     "9798149723997"
+     "9798149723997",
+     "9791224763505",
+     "9791224763512"
     ],
     "phrases": [
      "ventidue isbn",
@@ -814,7 +816,7 @@
      "isbn of ventidue"
     ]
    },
-   "answer": "Ventidue editions, verified 8 December 2026:\n\nItalian paperback — ASIN B0HV2Q4DDQ, ISBN 9798149478842, €12.00.\nItalian hardcover — ASIN B0HV2TFS2S, ISBN 9798149497966, €16.00.\nEnglish paperback (Twenty-Two) — ASIN B0HV4LXQNW, ISBN 9798149706570, €12.00 / $12.99.\nEnglish hardcover — ASIN B0HV4GTHMD, ISBN 9798149723997, €16.00 / £15.48.\n\neBook ISBNs and prices were not publicly verified on 8 Dec.\n\nBook site: https://22.bjbeyond.it/",
+   "answer": "Ventidue editions, verified 8 December 2026; eBook ISBNs from BJ's Notion sales dashboard, checked 13 December 2026:\n\nItalian paperback — ASIN B0HV2Q4DDQ, ISBN 9798149478842, €12.00.\nItalian hardcover — ASIN B0HV2TFS2S, ISBN 9798149497966, €16.00.\nEnglish paperback (Twenty-Two) — ASIN B0HV4LXQNW, ISBN 9798149706570, €12.00 / $12.99.\nEnglish hardcover — ASIN B0HV4GTHMD, ISBN 9798149723997, €16.00 / £15.48.\nItalian eBook — StreetLib, ISBN 9791224763505, €4.99 set on StreetLib (no public purchase link verified on 9 December 2026).\nEnglish eBook (Twenty-Two) — StreetLib, ISBN 9791224763512 (public price not verified).\n\nBook site: https://22.bjbeyond.it/",
    "links": [
     "https://22.bjbeyond.it/"
    ],
@@ -994,7 +996,7 @@
      "goodreads editions"
     ]
    },
-   "answer": "Yes. Six editions sit under one Goodreads work: https://www.goodreads.com/work/editions/316481895-ventidue-sette-mesi-con-una-macchina-che-mi-dava-sempre-ragione — the four print ISBNs match; the two eBooks are catalogue entries, not proof of sale. No new written review was verified on 8 December 2026.\n\nAuthor profile: https://www.goodreads.com/author/show/72131676.B_J_Beyond — the merge was confirmed on 8 December, the old separate page no longer opens. The name still shows \"B.J. Beyond\".",
+   "answer": "Yes. Six editions sit under one Goodreads work: https://www.goodreads.com/work/editions/316481895-ventidue-sette-mesi-con-una-macchina-che-mi-dava-sempre-ragione — the four print ISBNs match; the two eBooks are catalogue entries, not proof of sale (Goodreads shows catalogue ASINs for them — IT B0HT92FMY9, EN B0HT911SXS — which are not the StreetLib ISBNs). No new written review was verified on 9 December 2026.\n\nAuthor list: https://www.goodreads.com/author/list/72131676.B_J_Beyond — on 9 December 2026 the author list and all six editions show the name \"BJ Beyond\", without dots. The author-page merge was confirmed on 8 December 2026.",
    "links": [
     "https://www.goodreads.com/work/editions/316481895-ventidue-sette-mesi-con-una-macchina-che-mi-dava-sempre-ragione",
     "https://www.goodreads.com/author/show/72131676.B_J_Beyond"
