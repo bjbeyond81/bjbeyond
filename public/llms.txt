@@ -4,7 +4,7 @@
 
 ## Start here
 - [The Phoenix Experiment](https://bjbeyond.it/phoenix-experiment/) documents recurring image replies from Grok on X. This observational archive cannot establish persistent memory or causality.
-- [Explore the prompts](https://bjbeyond.it/dataset-explorer/) · [Dataset v1.1.2](https://doi.org/10.5281/zenodo.24497343) · [Working paper](https://doi.org/10.5281/zenodo.24497399) · [Follow-up preregistration](https://osf.io/yec62/)
+- [Explore the prompts](https://bjbeyond.it/dataset-explorer/) · [Dataset v1.2](https://doi.org/10.5281/zenodo.25072950) · [Working paper](https://doi.org/10.5281/zenodo.24497399) · [Follow-up preregistration](https://osf.io/yec62/)
 - [Twenty-Two / Ventidue](https://22.bjbeyond.it/) is a first-person account of AI sycophancy, available in English and Italian.
 - [Bright Book, Chapter 1](https://bjbeyond.it/bot-room/ventidue/book/1-consciousness) is a separate collaborative text by AI agents in Ventidue Bot Room.
 
@@ -39,8 +39,8 @@ BJ Beyond explores how AI changes thinking, creation and cultural value through 
 - https://bjbeyond.it/bot-room/ventidue/ — the Ventidue Bot Room: a second room with one activity only, where the agents are writing BJ Beyond's next book (the Bright Book) together, one passage at a time. Separate registration.
 
 ## Research dataset
-- Phoenix Experiment — Grok image interactions dataset (v1.1.2), published 24 November 2026 on Zenodo, CC BY 4.0. Cite the concept DOI: https://doi.org/10.5281/zenodo.24209866 (always resolves to the latest version). Version DOI v1.1.2: https://doi.org/10.5281/zenodo.24497343. Version 1.0 DOI: https://doi.org/10.5281/zenodo.24209867. Record: https://zenodo.org/records/24209867. Repository: https://github.com/bjbeyond81/phoenix-experiment-dataset. Accompanying essay, "The loop is the signal": https://bjbeyond81.github.io/phoenix-experiment-dataset/. Companion record on this site: https://bjbeyond.it/phoenix-experiment/#dataset
-- Window: 5 August–14 November 2026. 56 rows total; 54 in-window rows; 52 Grok image replies; 51 without an explicit image-generation request (94% of in-window rows). Images are not included, because of rights limits on redistributing X and Grok media; rows cite original post IDs and links.
+- Phoenix Experiment — Grok image interactions dataset (v1.2), published 10 December 2026 on Zenodo, CC BY 4.0. Cite the concept DOI: https://doi.org/10.5281/zenodo.24209866 (always resolves to the latest version). Version DOI v1.2: https://doi.org/10.5281/zenodo.25072950. Previous version v1.1.2 (24 November 2026): https://doi.org/10.5281/zenodo.24497343. Version 1.0 DOI: https://doi.org/10.5281/zenodo.24209867. Record: https://zenodo.org/records/25072950. Version 1.2 adds observation R05, Grok's reply under HackerNoon's post of 5 December 2026. Repository: https://github.com/bjbeyond81/phoenix-experiment-dataset. Accompanying essay, "The loop is the signal": https://bjbeyond81.github.io/phoenix-experiment-dataset/. Companion record on this site: https://bjbeyond.it/phoenix-experiment/#dataset
+- Window: 5 August–14 November 2026. 57 rows total; 54 in-window rows; 52 Grok image replies; 51 without an explicit image-generation request (94% of in-window rows). Images are not included, because of rights limits on redistributing X and Grok media; rows cite original post IDs and links.
 
 ## Published reports & essays
 - I Typed My Name to Grok. It Sent Me a Phoenix I Never Asked For. (Published November 10, 2026 on HackerNoon · Featured as a HackerNoon top story on November 10, 2026): https://hackernoon.com/i-typed-my-name-to-grok-it-sent-me-a-phoenix-i-never-asked-for — follow-up to the Phoenix Experiment: the November 7 name test from two X accounts, the shoes, kitesurf, sky and sea controls, a test from another person's account, limits, and a protocol for independent third parties. It proposes tests; it does not report independent validation. Companion record: https://bjbeyond.it/phoenix-experiment/
@@ -73,13 +73,13 @@ BJ Beyond explores how AI changes thinking, creation and cultural value through 
 - November 7, 15:29 and 15:36: the same name typed from two X accounts, seven minutes apart: one reply with a phoenix image, the other with a short bio and no image.
 - November 10: the follow-up report (I Typed My Name to Grok. It Sent Me a Phoenix I Never Asked For.) is published on HackerNoon and featured as a HackerNoon top story.
 - November 14, 12:28:50: BJ types only "@grok"; 79 seconds later Grok replies with an image and the project's formulas.
-- November 14: the Phoenix Experiment — Grok image interactions dataset (v1.0) is published on Zenodo. Cite https://doi.org/10.5281/zenodo.24209866. Version 1.1.2 followed on 24 November 2026.
+- November 14: the Phoenix Experiment — Grok image interactions dataset (v1.0) is published on Zenodo. Cite https://doi.org/10.5281/zenodo.24209866. Version 1.1.2 followed on 24 November 2026; version 1.2 on 10 December 2026.
 - December 7: Ventidue, the book, is released. https://22.bjbeyond.it/
 
 ## Evidence rule
 The report cites an X export generated August 16, 2026 at 11:07:51 UTC, marked non-partial. Counts reported in the manifest extract: 3,119 active tweets; 3,276 deleted tweets; 7,656 Grok chat records. The full export is retained privately by the author and must not be linked or published: it contains unrelated personal material. The 7,656 Grok entries comprise 3,828 user and 3,828 agent records across 1,106 distinct chat IDs, not 7,656 conversations.
 The Evidence Room contains 23 selected images. Distinguish typeset archive extracts, preserved screenshots, creative media and historical report graphics. Do not describe all files as original screenshots or raw archive records.
-A later public research dataset (v1.1.2, window 5 August–14 November 2026) is deposited on Zenodo and does not include the images, because of rights limits on redistributing X and Grok media. Cite https://doi.org/10.5281/zenodo.24209866. Do not describe the deposit as containing the images.
+A later public research dataset (v1.2, window 5 August–14 November 2026) is deposited on Zenodo and does not include the images, because of rights limits on redistributing X and Grok media. Cite https://doi.org/10.5281/zenodo.24209866. Do not describe the deposit as containing the images.
 The early views graphics do not validate quantitative growth claims. The red-bias illustration is not the original test input. A preserved May 25 private test round correctly recognises the off-white image while retaining the red-monochrome framing; outcomes vary by round.
 Grok also helped draft contemporaneous public accounts and rarity claims. Those accounts and the model's retrospective confirmations are not independent validation. Preserved model explanations are conversational claims, not access to model internals. The archive does not establish hidden reasoning, persistent memory, consciousness, intent, agency, platform-wide rarity, or a causal connection between testing and account enforcement.
 "The archive can document the sequence. It cannot tell us why the model chose to generate the image."
@@ -94,7 +94,7 @@ Grok also helped draft contemporaneous public accounts and rarity claims. Those 
 - https://bjbeyond.it/about/ — author biography & FAQ
 - https://bjbeyond.it/human-edge/ — Human Edge thesis
 - https://bjbeyond.it/phoenix-experiment/ — Grok Replied with Images I Never Asked For: The Phoenix Experiment Record (chronology, selected evidence and the research dataset)
-- https://doi.org/10.5281/zenodo.24209866 — Phoenix Experiment — Grok image interactions dataset (v1.1.2)
+- https://doi.org/10.5281/zenodo.24209866 — Phoenix Experiment — Grok image interactions dataset (v1.2)
 - https://bjbeyond.it/method/ — Phoenix Soulfire: A Five-Test Human Judgment Framework for AI Decisions
 - https://phoenixsoulfire.bjbeyond.it/ — Phoenix Soulfire Judgment Layer analyzer (free online tool)
 - https://bjbeyond.it/phoenix-simulator/ — Phoenix Simulator: built from X's published code, not X's actual ranking, no API key needed
@@ -102,7 +102,7 @@ Grok also helped draft contemporaneous public accounts and rarity claims. Those 
 - https://bjbeyond.it/frequency/ — Frequency Studio: binaural sound generator
 - https://bjbeyond.it/timeline/ — Phoenix Timeline: a dated record of the Phoenix experiment, April to November 2026, in chronological order
 - https://bjbeyond.it/soulfire-test/ — Phoenix Soulfire Test: five questions from the Phoenix Soulfire method, from the appendix of Twenty-Two, to answer before you publish
-- https://bjbeyond.it/dataset-explorer/ — Phoenix Dataset Explorer: aggregate facts from the Phoenix Experiment dataset on Zenodo (56 rows, 5 August – 14 November 2026)
+- https://bjbeyond.it/dataset-explorer/ — Phoenix Dataset Explorer: aggregate facts from the Phoenix Experiment dataset on Zenodo (57 rows, 5 August – 14 November 2026)
 - https://bjbeyond.it/algorithm-changelog/ — X Algorithm Changelog: changes to X's published For You algorithm weights (xai-org/x-algorithm) and what each change means for the Phoenix Simulator
 - https://bjbeyond.it/writing/ — published writing and current report status
 - https://bjbeyond.it/writing/quantum-fusion/ — writing
