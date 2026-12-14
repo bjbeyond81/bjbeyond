@@ -123,7 +123,7 @@ export interface RecordItem {
 
 const DATASET_DOIS = [
   { id: '10.5281/zenodo.24209866', url: 'https://doi.org/10.5281/zenodo.24209866' },
-  { id: '10.5281/zenodo.24497343', url: PHOENIX_DATASET.versionDoi },
+  { id: '10.5281/zenodo.25072950', url: PHOENIX_DATASET.versionDoi },
   { id: '10.5281/zenodo.24209867', url: 'https://doi.org/10.5281/zenodo.24209867' },
 ] as const;
 
@@ -144,7 +144,7 @@ export const RECORD = {
         href: PHOENIX_DATASET.doi,
         dois: [
           { ...DATASET_DOIS[0], note: 'concept DOI, always the latest version. Cite this one.' },
-          { ...DATASET_DOIS[1], note: `version ${PHOENIX_DATASET.version}, 24 November 2026` },
+          { ...DATASET_DOIS[1], note: `version ${PHOENIX_DATASET.version}, 10 December 2026` },
           { ...DATASET_DOIS[2], note: 'version 1.0, 14 November 2026' },
         ],
       },
@@ -185,7 +185,7 @@ export const RECORD = {
         href: PHOENIX_DATASET.doi,
         dois: [
           { ...DATASET_DOIS[0], note: 'DOI concettuale, punta sempre all’ultima versione. Cita questo.' },
-          { ...DATASET_DOIS[1], note: `versione ${PHOENIX_DATASET.version}, 24 novembre 2026` },
+          { ...DATASET_DOIS[1], note: `versione ${PHOENIX_DATASET.version}, 10 dicembre 2026` },
           { ...DATASET_DOIS[2], note: 'versione 1.0, 14 novembre 2026' },
         ],
       },
