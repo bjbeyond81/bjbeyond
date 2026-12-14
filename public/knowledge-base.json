@@ -1871,7 +1871,7 @@
      "version 1 1 2"
     ]
    },
-   "answer": "Dataset v1.1.2, published 24 November 2026 on Zenodo, CC BY 4.0, DOI 10.5281/zenodo.24497343. 56 rows total; 54 in-window rows (5 August – 14 November 2026); 52 Grok image replies; 51 without an explicit image-generation request (94% of in-window rows).\n\nSuperseded on 10 December 2026 by v1.2, which adds observation R05.\n\nNote: v1.1.2 figures are per the site and BJ's Notion; they were NOT verified from the Zenodo record page directly in the source pass (the fetched Zenodo copy showed v1.0.0 only). The Dataset Explorer page still shows v1.0.0.\n\nRecord: https://zenodo.org/records/24209867",
+   "answer": "Dataset v1.1.2, published 24 November 2026 on Zenodo, CC BY 4.0, DOI 10.5281/zenodo.24497343. 56 rows total; 54 in-window rows (5 August – 14 November 2026); 52 Grok image replies; 51 without an explicit image-generation request (94% of in-window rows).\n\nSuperseded on 10 December 2026 by v1.2, which adds observation R05.\n\nNote: v1.1.2 figures are per the site and BJ's Notion; they were NOT verified from the Zenodo record page directly in the source pass (the fetched Zenodo copy showed v1.0.0 only). The Dataset Explorer page now shows v1.2, DOI 10.5281/zenodo.25072950.\n\nRecord: https://zenodo.org/records/24209867",
    "links": [
     "https://zenodo.org/records/24209867",
     "https://doi.org/10.5281/zenodo.24497343"
