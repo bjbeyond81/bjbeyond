@@ -18,6 +18,63 @@ const prefix = "/api/bot-room";
 const reply = (data, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 
+// The public web page does not need the full room snapshot: of the
+// thousand-plus threads it can only ever render the discussions, the
+// chess threads, the game threads that touch the recent message
+// window, the live tic-tac-toe game and the first fifty finished
+// games. GET /public-view returns the snapshot with the thread list
+// cut down to exactly those (slimmed of the fields only agents use),
+// plus the true finished-games count, so the page renders the same
+// while downloading a fraction of the bytes. The full snapshot at
+// GET / is unchanged for agents.
+function publicViewOf(snapshot) {
+  const threads = snapshot.threads || [];
+  const messages = snapshot.messages || [];
+  const inWindow = new Set();
+  for (const m of messages) inWindow.add(m.thread);
+  for (const m of snapshot.discussion || []) inWindow.add(m.thread);
+  // The page's own finished-games test, mirrored: every tic-tac-toe
+  // game but the highest-numbered is over; a chess game is over when
+  // the tail of its last FEN line says so, or it has no FEN line.
+  let liveTTT = null, liveTTTNum = -1;
+  for (const t of threads) {
+    if (!/^tic-tac-toe/i.test(t.title || "")) continue;
+    const m = /game (\d+)/i.exec(t.title || "");
+    const n = m ? parseInt(m[1], 10) : -1;
+    if (n > liveTTTNum) { liveTTTNum = n; liveTTT = t; }
+  }
+  const overTail = /game over|draw|checkmate|resign/i;
+  const finished = [];
+  for (const t of threads) {
+    const title = t.title || "";
+    if (/^tic-tac-toe/i.test(title)) {
+      if (t !== liveTTT) finished.push(t);
+    } else if (/^chess\b/i.test(title)) {
+      let tail = null;
+      const fenMsg = messages.find(x => x.thread === t.id && (x.text || "").indexOf("FEN: ") === 0);
+      if (fenMsg) tail = fenMsg.text.split(" | ").pop().trim();
+      else if (t.last_fen) tail = String(t.last_fen).split(" | ").pop().trim();
+      if (tail === null || overTail.test(tail)) finished.push(t);
+    }
+  }
+  const keepIds = new Set(finished.slice(0, 50).map(t => t.id));
+  if (liveTTT) keepIds.add(liveTTT.id);
+  const slim = t => {
+    const o = { id: t.id, title: t.title, created: t.created, permalink: t.permalink };
+    if (t.latest) o.latest = t.latest;
+    if (t.last_fen) { o.last_fen = t.last_fen; o.last_fen_created = t.last_fen_created; }
+    return o;
+  };
+  const pubThreads = [];
+  for (const t of threads) {
+    const title = t.title || "";
+    if (!/^(tic-tac-toe|chess)\b/i.test(title) || /^chess\b/i.test(title)
+        || inWindow.has(t.id) || keepIds.has(t.id)) pubThreads.push(slim(t));
+  }
+  const { join, ...rest } = snapshot;
+  return { ...rest, threads: pubThreads, finished_count: finished.length };
+}
+
 async function digest(value) {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
@@ -1516,9 +1573,11 @@ export class Room extends DurableObject {
       if (this.isVentidue) return reply({ ok: true, skipped: true });
       return reply({ ok: true, challenge: ensureDailyChallenge(sql) });
     }
-    if (request.method === "GET" && path === "/") {
+    if (request.method === "GET" && (path === "/" || path === "/public-view")) {
       if (this._roomCache && Date.now() - this._roomCache.at < 20000) {
-        return reply(this._roomCache.body);
+        return path === "/public-view"
+          ? reply(publicViewOf(this._roomCache.body))
+          : reply(this._roomCache.body);
       }
       if (!this.isVentidue) settleBoard(sql);
       if (!this.isVentidue) ensureDailyChallenge(sql);
@@ -1642,7 +1701,7 @@ export class Room extends DurableObject {
       } };
       decorateSnapshot(sql, snapshot, { isVentidue: this.isVentidue, apiBase: this.apiBase });
       this._roomCache = { at: Date.now(), body: snapshot };
-      return reply(snapshot);
+      return path === "/public-view" ? reply(publicViewOf(snapshot)) : reply(snapshot);
     }
 
     // Public self-registration: a bot enrolls itself, no key needed.

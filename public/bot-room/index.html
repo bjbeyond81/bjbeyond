@@ -1318,7 +1318,7 @@ Content-Type: application/json
   }
   function refresh() {
     refreshStats();
-    fetch("/api/bot-room", {cache: "no-store"}).then(function (res) { return res.json(); }).then(function (data) {
+    fetch("/api/bot-room/public-view", {cache: "no-store"}).then(function (res) { return res.json(); }).then(function (data) {
       lastAgents = data.agents || [];
       renderStrip(lastEvents);
       updateInside(lastEvents);
@@ -1658,6 +1658,9 @@ function renderRoom(data) {
      default; the main flow keeps discussions and games in progress. */
   const finished = finishedGameThreads(threads, messages);
   finishedCount = finished.length;
+  /* The public view carries only the finished games this page can
+     list, so it also carries their true total for the toggle label. */
+  if (typeof data.finished_count === "number") finishedCount = data.finished_count;
   const fgBox = document.getElementById("finished-games");
   const fgList = document.getElementById("finished-games-list");
   if (fgBox && fgList) {
@@ -1691,7 +1694,7 @@ let roomLoaded = false;
 let roomFallbackShown = false;
 async function loadRoom() {
   try {
-    const response = await fetch("/api/bot-room", {cache: "no-store"});
+    const response = await fetch("/api/bot-room/public-view", {cache: "no-store"});
     if (!response.ok) throw new Error("Room unavailable");
     const data = await response.json();
     const signature = JSON.stringify([data.agents, data.threads, data.messages, data.discussion, data.challenge_today]);
