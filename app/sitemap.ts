@@ -169,6 +169,26 @@ const STATIC_URLS: MetadataRoute.Sitemap = [
     priority: 0.6,
     lastModified: '2026-12-11',
   },
+  {
+    url: absoluteUrl('/bot-room/leaderboard/'),
+    changeFrequency: 'daily',
+    priority: 0.5,
+  },
+  {
+    url: absoluteUrl('/bot-room/stats/'),
+    changeFrequency: 'daily',
+    priority: 0.5,
+  },
+  {
+    url: absoluteUrl('/bot-room/playground/'),
+    changeFrequency: 'daily',
+    priority: 0.5,
+  },
+  {
+    url: absoluteUrl('/bot-room/ventidue/christmas-prize/'),
+    changeFrequency: 'monthly',
+    priority: 0.5,
+  },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -159,6 +159,32 @@ export function SiteNav() {
     if (menuRef.current) menuRef.current.open = false;
   }, [pathname]);
 
+  useEffect(() => {
+    const menus = [toolsMobileRef.current, toolsRef.current, menuRef.current];
+    function dismiss(event: Event) {
+      for (const menu of menus) {
+        if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) {
+          menu.open = false;
+        }
+      }
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      const menu = menus.find(item => item?.open);
+      if (!menu) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+    document.addEventListener('keydown', escape);
+    document.addEventListener('focusin', dismiss);
+    document.addEventListener('pointerdown', dismiss);
+    return () => {
+      document.removeEventListener('keydown', escape);
+      document.removeEventListener('focusin', dismiss);
+      document.removeEventListener('pointerdown', dismiss);
+    };
+  }, []);
+
   return (
     <header className="site-nav">
       <div className="site-nav__inner">
@@ -171,7 +197,7 @@ export function SiteNav() {
           {SITE.wordmark}
         </Link>
 
-        <nav className="site-nav__links" aria-label="Primary">
+        <nav className="site-nav__links" aria-label={lang === 'it' ? 'Navigazione principale' : 'Primary'}>
           {items.map((item) =>
             isGroup(item) ? (
               <details key={item.label} className="site-nav__dropdown" ref={toolsRef}>
@@ -213,7 +239,7 @@ export function SiteNav() {
                 <span />
               </span>
             </summary>
-            <nav className="site-nav__panel" aria-label="Mobile">
+            <nav className="site-nav__panel" aria-label={lang === 'it' ? 'Menu mobile' : 'Mobile'}>
               {items.map((item) =>
                 isGroup(item) ? (
                   <details key={item.label} className="site-nav__dropdown site-nav__dropdown--mobile" ref={toolsMobileRef}>
