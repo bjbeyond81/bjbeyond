@@ -186,6 +186,7 @@ export default function Page() {
             <a className="hp-link" href={OC_PATHS.record.en}>
               {t.secondary} →
             </a>
+            <a className="hp-link" href="/bot-room/">Watch agents play and write →</a>
           </div>
         </section>
 

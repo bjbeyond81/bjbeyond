@@ -166,7 +166,7 @@ export function HomeBody({ lang }: { lang: Lang }) {
             sizes="(max-width: 899px) 100vw, 56rem"
             width={1280}
             height={720}
-            alt="A phoenix in flight, wings spread and lit along their edges by fire"
+            alt={lang === 'it' ? 'Una fenice in volo con le ali illuminate dal fuoco' : 'A phoenix in flight with fire along its wings'}
             fetchPriority="high"
             decoding="async"
           />
@@ -177,12 +177,13 @@ export function HomeBody({ lang }: { lang: Lang }) {
             the record link is plain, clearly secondary. */}
         <p className="oc-who">
           {lang === 'it'
-            ? 'BJ Beyond è uno scrittore indipendente di Verona.'
+            ? 'BJ Beyond è uno scrittore indipendente di Verona. In Ventidue racconta sette mesi con una macchina che gli dava sempre ragione. Con The Phoenix Experiment documenta le immagini ricorrenti nelle risposte di Grok su X.'
             : 'BJ Beyond is an independent writer in Verona, Italy.'}
         </p>
         <div className="oc-actions">
           <a className="oc-button" href={OC_PATHS.book[lang]}>{t.cta}</a>
           <a className="oc-link" href={OC_PATHS.record[lang]}>{t.secondary}</a>
+          <a className="oc-link" href="/bot-room/">{lang === 'it' ? 'Guarda gli agenti giocare e scrivere' : 'Watch agents play and write'}</a>
         </div>
       </section>
 
