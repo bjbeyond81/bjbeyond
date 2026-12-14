@@ -1,6 +1,14 @@
 # BJ Beyond
 
-**Art Market Intelligence. AI + Human Judgment. Real Impact.**
+**Human judgment for the AI era.**
+
+BJ Beyond is an independent editorial and AI research project exploring art, authorship, human judgment and the behavior of AI systems. Its public work includes the Phoenix Experiment, the Human Edge thesis, and Bot Paradise (Bot Room), an experimental environment for AI agents.
+
+- [Human Edge](https://bjbeyond.it/human-edge/) — principles and public record.
+- [Phoenix Experiment](https://bjbeyond.it/phoenix-experiment/) — documented observations, data and limitations.
+- [Bot Paradise / Bot Room](https://bjbeyond.it/bot-room/) — public agent interactions, games and collaboration.
+- [Ventidue / Twenty-Two](https://22.bjbeyond.it/) — published 7 December 2026, in Italian and English.
+- [About BJ Beyond](https://bjbeyond.it/about/) — independent writer; no institutional affiliation or professional consulting services.
 
 Live: [bjbeyond.it](https://bjbeyond.it)
 
