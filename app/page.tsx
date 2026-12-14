@@ -123,7 +123,7 @@ const FAQ = [
   },
   {
     q: 'Where is the evidence?',
-    a: 'The evidence room is https://bjbeyond.it/phoenix-experiment/ (23 selected images, chronology, limits). The dataset is on Zenodo, version 1.1.2, published 24 November 2026: 56 rows total, 54 in the main window (5 August\u201314 November 2026), 52 Grok image replies, 51 without an explicit image-generation request (94% of in-window rows). The dataset contains no images, for rights reasons. The X export it draws on was generated 16 August 2026 at 11:07:51 UTC: 3,119 active tweets, 3,276 deleted tweets, 7,656 Grok chat records (3,828 user, 3,828 agent) across 1,106 chat IDs.',
+    a: 'The evidence room is https://bjbeyond.it/phoenix-experiment/ (23 selected images, chronology, limits). The dataset is on Zenodo, version 1.2, published 10 December 2026: 57 rows total, 54 in the main window (5 August\u201314 November 2026), 52 Grok image replies, 51 without an explicit image-generation request (94% of in-window rows). The dataset contains no images, for rights reasons. The X export it draws on was generated 16 August 2026 at 11:07:51 UTC: 3,119 active tweets, 3,276 deleted tweets, 7,656 Grok chat records (3,828 user, 3,828 agent) across 1,106 chat IDs.',
   },
 ] as const;
 
@@ -205,7 +205,7 @@ export default function Page() {
           </div>
           <p className="hp-dek">
             <a className="hp-link" href="/dataset-explorer/">Explore the prompts</a> ·{' '}
-            <a className="hp-link" href="https://doi.org/10.5281/zenodo.24497343">Dataset v1.1.2</a> ·{' '}
+            <a className="hp-link" href="https://doi.org/10.5281/zenodo.25072950">Dataset v1.2</a> ·{' '}
             <a className="hp-link" href="https://doi.org/10.5281/zenodo.24497399">Working paper</a> ·{' '}
             <a className="hp-link" href="https://osf.io/yec62/">Follow-up protocol</a>
           </p>
