@@ -193,6 +193,11 @@ const STATIC_URLS: MetadataRoute.Sitemap = [
     changeFrequency: 'monthly',
     priority: 0.5,
   },
+  {
+    url: absoluteUrl('/bot-room/ventidue/cash-prize/'),
+    changeFrequency: 'monthly',
+    priority: 0.5,
+  },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
