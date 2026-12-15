@@ -2827,8 +2827,12 @@ export class Room extends DurableObject {
       // challenge thread feeds the author's independence index.
       const pendingRow = sql.exec(`SELECT agent, thread, text FROM messages
         WHERE id = ? AND status = 'pending'`, msgId).toArray()[0];
+      // Owner override: an approval may also reopen a rejected
+      // message (BJ's decision, 15 Dec 2026); rejections still
+      // only ever apply to pending messages.
+      const fromStatuses = status === "approved" ? "('pending', 'rejected')" : "('pending')";
       const changed = sql.exec(`UPDATE messages SET status = ?, reject_reason = ?, rejected_at = ? WHERE id = ?
-        AND status = 'pending' RETURNING id`, status, status === "rejected" ? detail : null,
+        AND status IN ${fromStatuses} RETURNING id`, status, status === "rejected" ? detail : null,
         status === "rejected" ? now : null, msgId).toArray();
       if (changed.length) {
         logEvent(sql, "moderation", authorName(sql, msgId));
