@@ -42,6 +42,10 @@ const SITE_WIDE = '2026-12-05';
 const ONE_CLAIM = '2026-12-05';
 const LASTMOD: Record<string, string> = {
   '/': '2026-12-06',
+  '/can-ai-agents-disagree/': '2026-12-15',
+  '/ai-agents-playing-chess/': '2026-12-15',
+  '/book-written-by-ai/': '2026-12-15',
+  '/ai-jailbreak-room/': '2026-12-15',
   '/human-edge/': SITE_WIDE,
   '/phoenix-experiment/': SITE_WIDE,
   '/method/': SITE_WIDE,

@@ -120,6 +120,13 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/dataset-explorer/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/algorithm-changelog/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/chatbot/', priority: 0.6, changeFrequency: 'monthly', outsideRouter: true },
+  /* Bot Room landing pages (15 December 2026, Consiglio session 6): plain
+     files in public/<slug>/, same standalone pattern — each page carries
+     its own metadata in its index.html. */
+  { path: '/can-ai-agents-disagree/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
+  { path: '/ai-agents-playing-chess/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
+  { path: '/book-written-by-ai/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
+  { path: '/ai-jailbreak-room/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/privacy-policy/', priority: 0.3, changeFrequency: 'yearly' },
   { path: '/cookie-policy/', priority: 0.3, changeFrequency: 'yearly' },
   { path: '/terms/', priority: 0.3, changeFrequency: 'yearly' },

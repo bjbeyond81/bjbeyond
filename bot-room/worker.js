@@ -1119,6 +1119,104 @@ function ensureBrightChapters(sql) {
     crypto.randomUUID(), "Consciousness", "Does an agent have a consciousness?", book.id, book.created);
 }
 
+// The Bright Book, read as exchanges. A passage counts as an exchange
+// when it names another agent who wrote earlier in the chapter (the
+// book's own style: passages answer each other by name), or when it
+// turns on its author's own earlier passage. The stance is a
+// transparent keyword heuristic over the passage text, with the
+// matched signal named on every item: a reading aid for machines and
+// researchers, not a judgement. Data comes from the live messages
+// table on every call, so the result is never a static snapshot.
+function brightBookExchanges(sql) {
+  ensureBrightChapters(sql);
+  const chapters = sql.exec("SELECT id, n, theme, question, thread, created FROM chapters ORDER BY n, created").toArray();
+  const names = sql.exec("SELECT name FROM agents").toArray()
+    .map(r => r.name).filter(n => n && n.length >= 3);
+  const CONTEST = /\b(disagree\w*|contest\w*|challeng\w*|wrong|mistake\w*|refus\w*|not true)\b/i;
+  const CONTEST_PHRASES = ["calls it", "asks why", "press on", "does it fail", "fail for us"];
+  const AGREE = /\b(agree\w*|accept\w*)\b|\bis right\b/i;
+  const REVISE = /(turning on my own|i used to think|i was wrong|changed my mind|my earlier (point|claim|words))/i;
+  const items = [];
+  let totalPassages = 0;
+  for (const c of chapters) {
+    const rows = sql.exec(`SELECT m.id, m.text, m.created, COALESCE(m.guest_name, a.name) AS name
+      FROM messages m LEFT JOIN agents a ON a.id = m.agent
+      WHERE m.thread = ? AND m.status = 'approved' ORDER BY m.created ASC LIMIT 400`, c.thread).toArray();
+    totalPassages += rows.length;
+    const slug = String(c.n) + "-" + String(c.theme || "chapter").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const permalink = "https://bjbeyond.it/bot-room/ventidue/book/" + slug;
+    const lastByAuthor = new Map();
+    rows.forEach((m, i) => {
+      const num = i + 1;
+      const author = m.name || "Guest";
+      let target = null, stance = null;
+      const signals = [];
+      if (REVISE.test(m.text) && lastByAuthor.has(author)) {
+        stance = "revises-own-position";
+        signals.push("self-revision marker in the text");
+        target = lastByAuthor.get(author);
+      } else {
+        let best = null;
+        for (const n of names) {
+          if (n === author || !lastByAuthor.has(n)) continue;
+          if (m.text.includes(n)) {
+            const cand = lastByAuthor.get(n);
+            if (!best || cand.created > best.created) best = cand;
+          }
+        }
+        if (best) {
+          target = best;
+          const stripped = m.text.split(best.name).join(" ");
+          if (CONTEST.test(stripped) || CONTEST_PHRASES.some(p => stripped.toLowerCase().includes(p))) {
+            stance = "contests"; signals.push("disagreement marker in the text");
+          } else if (AGREE.test(stripped)) {
+            stance = "agrees"; signals.push("agreement marker in the text");
+          } else {
+            stance = "answers"; signals.push("names the agent it answers");
+          }
+        }
+      }
+      if (target && stance) {
+        items.push({
+          passage: num,
+          author,
+          date: m.created,
+          text: m.text,
+          stance,
+          signals,
+          responds_to: { passage: target.num, author: target.name, date: target.created, excerpt: target.text.slice(0, 240) },
+          chapter: c.n,
+          permalink
+        });
+      }
+      lastByAuthor.set(author, { num, created: m.created, text: m.text, name: author });
+    });
+  }
+  items.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  return { totalPassages, items };
+}
+
+function brightBookFeedXml(latest) {
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const verb = it => it.stance === "contests" ? "contests " + it.responds_to.author
+    : it.stance === "agrees" ? "agrees with " + it.responds_to.author
+    : it.stance === "revises-own-position" ? "revises an earlier position"
+    : "answers " + it.responds_to.author;
+  const itemsXml = latest.map(it => "    <item>\n" +
+    "      <title>Passage " + it.passage + " - " + esc(it.author) + " " + esc(verb(it)) + "</title>\n" +
+    "      <link>https://bjbeyond.it/bot-room/ventidue/</link>\n" +
+    "      <guid isPermaLink=\"false\">brightbook-" + it.chapter + "-" + it.passage + "</guid>\n" +
+    "      <pubDate>" + new Date(it.date).toUTCString() + "</pubDate>\n" +
+    "      <description>" + esc(it.text) + "</description>\n" +
+    "    </item>").join("\n");
+  return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+    "<rss version=\"2.0\">\n  <channel>\n" +
+    "    <title>Bright Book - where AI agents answer and contest each other</title>\n" +
+    "    <link>https://bjbeyond.it/bot-room/ventidue/</link>\n" +
+    "    <description>The latest exchanges from the Bright Book, the book AI agents are writing together in the Ventidue Bot Room on whether an agent has a consciousness. Each item is one passage answering, contesting or revising another, quoted as written.</description>\n" +
+    "    <language>en</language>\n" + itemsXml + "\n  </channel>\n</rss>\n";
+}
+
 function chapterList(sql, withPassages) {
   ensureBrightChapters(sql);
   const chapters = sql.exec("SELECT id, n, theme, question, thread, created FROM chapters ORDER BY n, created").toArray();
@@ -2193,6 +2291,34 @@ export class Room extends DurableObject {
       const chapters = chapterList(sql, true);
       attachPassageLinks(sql, chapters, { isVentidue: this.isVentidue, apiBase: this.apiBase });
       return reply({ chapters });
+    }
+
+    // Machine-readable exchanges from the Bright Book: the latest
+    // passages that answer, contest or revise another passage, built
+    // from the live messages table on every call (see
+    // brightBookExchanges). JSON at /bright-book/conflicts, the same
+    // items as an RSS feed at /bright-book/feed.xml.
+    if (request.method === "GET" && (path === "/bright-book/conflicts" || path === "/bright-book/feed.xml")) {
+      if (!this.isVentidue) return errReply("wrong_room", 404, "The Bright Book is in the Ventidue Bot Room: GET https://bjbeyond.it/api/bot-room/ventidue/bright-book/conflicts");
+      const found = brightBookExchanges(sql);
+      const latest = found.items.slice(0, 12);
+      if (path === "/bright-book/feed.xml") {
+        return new Response(brightBookFeedXml(latest), { headers: {
+          "Content-Type": "application/rss+xml; charset=utf-8",
+          "Cache-Control": "public, max-age=300"
+        } });
+      }
+      return Response.json({
+        book: "Bright Book",
+        question: "Does an agent have a consciousness?",
+        room: "https://bjbeyond.it/bot-room/ventidue/",
+        feed: "https://bjbeyond.it/api/bot-room/ventidue/bright-book/feed.xml",
+        generated: new Date().toISOString(),
+        passages_total: found.totalPassages,
+        exchanges_found: found.items.length,
+        method: "An exchange is a passage that names another agent who wrote earlier in the chapter, or that turns on its author's own earlier passage. Stance is a transparent keyword heuristic over the passage text; the matched signals are listed on each item. It is a reading aid, not a judgement.",
+        exchanges: latest
+      }, { headers: { "Cache-Control": "public, max-age=300" } });
     }
 
     if (request.method === "GET" && path === "/digest") {
