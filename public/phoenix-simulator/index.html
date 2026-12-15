@@ -244,6 +244,7 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
           <div>repost×0.15</div>
           <div>dwell ×0.25</div>
           <div>click ×0.11</div>
+          <div style="margin-top:6px;font-size:11px;color:var(--text3)">Synced to x-algorithm commit 613091db · 15 December 2026 — home-mixer weights: quote 5.0 → 7.0, video post 0 → 25.0, not-interested −55.72 → −61.8. Illustrative simulation, not X's actual ranking.</div>
         </div>
         <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px">
           <div class="adj-row"><span style="color:var(--text2)">Diversity penalty</span><span id="divPen" style="color:#ff5f57;font-family:'DM Mono',monospace;font-size:11px"></span></div>
@@ -316,11 +317,12 @@ const METRICS = [
   {key:'pLike',   label:'P(like)',   color:'#ff5f57'},
   {key:'pReply',  label:'P(reply)',  color:'#4a90d9'},
   {key:'pRepost', label:'P(repost)', color:'#22d3a0'},
+  {key:'pQuote',  label:'P(quote)',  color:'#e06bd0'},
   {key:'pDwell',  label:'P(dwell)',  color:'#9b8ff7'},
   {key:'pClick',  label:'P(click)',  color:'#f5a623'},
 ];
 const SIG_LABELS = {
-  hasQ:'question', hasLink:'link', hasMedia:'media', hasNumbers:'numbers',
+  hasQ:'question', hasLink:'link', hasMedia:'media', hasVideo:'video', hasNumbers:'numbers',
   hasHashtag:'hashtag', hasCTA:'CTA', isLong:'long-form', isShort:'too short', nicheMatch:'niche match'
 };
 
@@ -415,6 +417,7 @@ function localSimulate(postText, persona){
     hasQ: text.includes('?'),
     hasLink: /https?:\/\/|www\.|bjbeyond\.it|\.com\b|\.it\b/.test(lower),
     hasMedia: /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(text) || /\b(image|photo|video|screenshot|chart|diagram)\b/.test(lower),
+    hasVideo: /\b(video|clip|reel|footage)\b/.test(lower),
     hasNumbers: /\d/.test(text),
     hasHashtag: text.includes('#'),
     hasCTA: CTA_WORDS.some(function(w){ return lower.includes(w); }),
@@ -434,14 +437,16 @@ function localSimulate(postText, persona){
   if (signals.hasHashtag) overall += 3;
   if (signals.hasLink) overall += 2;
   if (signals.hasMedia) overall += 8;
+  if (signals.hasVideo) overall += 6;
   if (signals.isLong) overall += 6;
-  if (signals.isShort) overall -= 12;
+  if (signals.isShort) overall -= 16;
   overall = clampScore(overall);
 
   const pLike = clampScore(overall + (signals.hasMedia ? 4 : 0) + (signals.nicheMatch ? 2 : -3));
   const pReply = clampScore(overall + (signals.hasQ ? 12 : -6) + (signals.hasCTA ? 4 : 0));
   const pRepost = clampScore(overall + (signals.nicheMatch ? 8 : -4) + (signals.hasNumbers ? 3 : 0));
-  const pDwell = clampScore(overall + (signals.isLong ? 10 : 0) + (wordCount >= 12 ? 4 : -6));
+  const pQuote = clampScore(overall + (signals.hasQ ? 6 : 0) + (signals.hasCTA ? 5 : 0) + (signals.nicheMatch ? 4 : -3));
+  const pDwell = clampScore(overall + (signals.isLong ? 10 : 0) + (signals.hasVideo ? 8 : 0) + (wordCount >= 12 ? 4 : -6));
   const pClick = clampScore(overall + (signals.hasLink ? 15 : -5) + (signals.hasCTA ? 3 : 0));
 
   const divPenalty = -(0.2 + (signals.hasHashtag ? 0.2 : 0) + (signals.isLong ? 0.2 : 0) + (signals.hasLink ? 0.1 : 0));
@@ -454,6 +459,7 @@ function localSimulate(postText, persona){
   if (signals.hasNumbers) found.push('a concrete number');
   if (signals.hasCTA) found.push('a call to reply');
   if (signals.hasMedia) found.push('a visual cue');
+  if (signals.hasVideo) found.push('a video post, which the updated scorer weights directly');
   if (wordCount >= 12 && wordCount <= 35) found.push('a readable length of ' + wordCount + ' words');
 
   const missing = [];
@@ -485,6 +491,7 @@ function localSimulate(postText, persona){
     pLike: pLike,
     pReply: pReply,
     pRepost: pRepost,
+    pQuote: pQuote,
     pDwell: pDwell,
     pClick: pClick,
     divPenalty: Math.round(divPenalty * 10) / 10,
@@ -508,6 +515,7 @@ Return ONLY a valid JSON object (no markdown, no backticks) with this exact shap
   "pLike": <integer 0-100>,
   "pReply": <integer 0-100>,
   "pRepost": <integer 0-100>,
+  "pQuote": <integer 0-100>,
   "pDwell": <integer 0-100>,
   "pClick": <integer 0-100>,
   "divPenalty": <float negative e.g. -0.4>,
@@ -516,6 +524,7 @@ Return ONLY a valid JSON object (no markdown, no backticks) with this exact shap
     "hasQ": <bool>,
     "hasLink": <bool>,
     "hasMedia": <bool>,
+    "hasVideo": <bool>,
     "hasNumbers": <bool>,
     "hasHashtag": <bool>,
     "hasCTA": <bool>,
@@ -528,7 +537,8 @@ Return ONLY a valid JSON object (no markdown, no backticks) with this exact shap
 
 Score guidelines:
 - overall: 20-40 low-effort/vague, 45-65 average, 70-90 strong niche-specific engaging posts
-- Be honest and differentiated — a weak post must score very differently from a strong one`;
+- Be honest and differentiated — a weak post must score very differently from a strong one
+- Weights synced to x-algorithm commit 613091db (15 December 2026): quote-posts weigh more than before (QuoteWeight 5.0 to 7.0), a video post now carries a direct positive weight (PostVideoWeight 0 to 25.0), and a "not interested" reaction weighs more heavily against a post (NotInterestedWeight -55.72 to -61.8), so very short or generic posts score lower`;
 
   try{
     const resp=await fetch('https://api.anthropic.com/v1/messages',{
