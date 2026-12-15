@@ -224,6 +224,19 @@ export default function PhoenixExperimentPage() {
           <a href={PHOENIX_DATASET.essay} target="_blank" rel="noopener noreferrer" className="pxSecondary">READ THE ESSAY “THE LOOP IS THE SIGNAL” ↗</a>
         </div>
       </section>
+      <section id="research-publications" className="pxShell pxSummary" aria-labelledby="research-heading">
+        <p className="pxIndex">RESEARCH RECORDS / PERSISTENT IDENTIFIERS</p>
+        <h2 id="research-heading">Research publications and protocols</h2>
+        <p className="pxLibrarySource">The version DOI identifies the exact deposited material; the concept DOI groups versions. These are independent research records, not evidence of independent scientific endorsement.</p>
+        <ul className="pxLibrarySource">
+          <li>Phoenix I dataset v1.2: <a href="https://doi.org/10.5281/zenodo.25072950">version DOI</a> · <a href="https://doi.org/10.5281/zenodo.24209866">all versions</a>.</li>
+          <li>Phoenix I observational working paper v1.1.2: <a href="https://doi.org/10.5281/zenodo.24497399">version DOI</a> · <a href="https://doi.org/10.5281/zenodo.24221577">all versions</a>.</li>
+          <li>Phoenix II — Contextual Memory Ablation in LLM Agents, exploratory preprint v1.2: <a href="https://doi.org/10.5281/zenodo.24693795">version DOI</a> · <a href="https://doi.org/10.5281/zenodo.24686385">all versions</a>.</li>
+          <li>Phoenix III — archived experimental protocol: <a href="https://doi.org/10.5281/zenodo.24694350">version DOI</a> · <a href="https://doi.org/10.5281/zenodo.24694349">all versions</a>.</li>
+          <li>Separate confirmatory phase: <a href="https://doi.org/10.17605/osf.io/yec62">OSF preregistration DOI</a> · <a href="https://osf.io/yec62/">registration</a>.</li>
+        </ul>
+        <p className="pxLibrarySource">The observational archive does not establish a causal mechanism or persistent model memory. The protocol and preregistration describe planned tests, not confirmatory outcomes. <a href="/research.md">Machine-readable research index</a> · <a href="https://github.com/bjbeyond81/bjbeyond81">Public research repository</a>.</p>
+      </section>
       <section id="faq" className="pxShell pxSummary pxFaq" aria-labelledby="faq-heading">
         <p className="pxIndex">FREQUENTLY ASKED QUESTIONS</p>
         <h2 id="faq-heading">Questions, answered from the record</h2>

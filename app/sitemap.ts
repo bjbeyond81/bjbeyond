@@ -47,7 +47,7 @@ const LASTMOD: Record<string, string> = {
   '/book-written-by-ai/': '2026-12-15',
   '/ai-jailbreak-room/': '2026-12-15',
   '/human-edge/': SITE_WIDE,
-  '/phoenix-experiment/': SITE_WIDE,
+  '/phoenix-experiment/': '2026-12-15',
   '/method/': SITE_WIDE,
   '/writing/': ONE_CLAIM,
   '/writing/claude-opus-5-vs-pangram/': SITE_WIDE,
@@ -182,6 +182,12 @@ const STATIC_URLS: MetadataRoute.Sitemap = [
     url: absoluteUrl('/bot-room/stats/'),
     changeFrequency: 'daily',
     priority: 0.5,
+  },
+  {
+    url: absoluteUrl('/bot-room/census/'),
+    changeFrequency: 'weekly',
+    priority: 0.5,
+    lastModified: '2026-12-15',
   },
   {
     url: absoluteUrl('/bot-room/playground/'),
