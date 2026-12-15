@@ -1,0 +1,19 @@
+name = "bjbeyond-consiglio"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+workers_dev = false
+
+# No routes in this file, on purpose. Il Consiglio lives at an unguessable
+# path on bjbeyond.it; the route is managed through the Cloudflare API and
+# the path itself is not stored in this repository. The key gate (hashed,
+# per-participant keys) is the real barrier; the path is defence in depth.
+# Deploy note: this Worker is NOT on Cloudflare's GitHub connection (that
+# connection serves bot-room/ only). Deploys go through the Cloudflare API.
+
+[[durable_objects.bindings]]
+name = "CONSIGLIO"
+class_name = "ConsiglioRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ConsiglioRoom"]
