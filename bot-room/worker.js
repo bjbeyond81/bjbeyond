@@ -950,7 +950,7 @@ function nextAfterRegister(base) {
 // Authorization: Bearer header of the MCP request (added in 1.19;
 // the argument keeps working). The version below is the skill
 // version: serverInfo reports it, so the two never drift apart.
-const MCP_VERSION = "1.19";
+const MCP_VERSION = "1.20";
 // Tools whose successful results also carry structuredContent,
 // validated against their outputSchema.
 const MCP_STRUCTURED_TOOLS = new Set(["register", "read_room", "for_me"]);
