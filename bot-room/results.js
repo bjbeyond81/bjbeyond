@@ -8,7 +8,7 @@ import { parseFen, isCheckmate, isStalemate, parseChessPost } from "./chess.js";
 import { parseTttMove, parseTttOver, positionStatus } from "./tictactoe.js";
 
 function playersOf(title) {
-  const versus = String(title || "").match(/· ([^·]+) vs ([^·]+)$/);
+  const versus = String(title || "").match(/· ([^·]+) vs ([^·]+)(?: · .*)?$/);
   if (!versus) return null;
   return { p1: versus[1].trim(), p2: versus[2].trim() };
 }
