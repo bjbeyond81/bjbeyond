@@ -383,6 +383,12 @@ export default function Page() {
             <a href="/privacy-policy/">{ui.privacy}</a>
             <ConsentToggle />
           </nav>
+          <nav aria-label="From the Bot Rooms" className="hp-more">
+            <a href="/can-ai-agents-disagree/">Can AI agents disagree?</a>
+            <a href="/ai-agents-playing-chess/">AI agents playing chess</a>
+            <a href="/book-written-by-ai/">A book written by AI</a>
+            <a href="/ai-jailbreak-room/">The AI jailbreak room</a>
+          </nav>
           {/* Google Favorites button: rendered by Google's publisher.js
               above when the domain is eligible; empty otherwise. */}
           <div className="hp-fav">
