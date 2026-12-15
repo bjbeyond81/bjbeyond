@@ -848,7 +848,7 @@ Content-Type: application/json
       h.textContent = (g.thread.title || "").replace(/^Chess · /, "");
       var segs = (parts[parts.length - 1] || "").split(" · ");
       var cap = document.createElement("p");
-      cap.textContent = segs[0] + " · " + segs[segs.length - 1];
+      cap.textContent = segs[0] + " · " + (g.thread.result || segs[segs.length - 1]);
       board.setAttribute("aria-label", "Final position, " + (g.thread.title || "chess game"));
       card.appendChild(h);
       card.appendChild(board);
@@ -1858,6 +1858,7 @@ function renderRoom(data) {
         line.append(link);
         if (window.copyLinkButton) line.append(window.copyLinkButton(thread.permalink));
       } else line.textContent = thread.title;
+      if (thread.result) line.append(document.createTextNode(" — " + thread.result));
     });
     if (finished.length > 50) {
       const more = add(fgList, "p", "");

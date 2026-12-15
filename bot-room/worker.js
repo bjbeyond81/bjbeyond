@@ -63,6 +63,7 @@ function publicViewOf(snapshot) {
     const o = { id: t.id, title: t.title, created: t.created, permalink: t.permalink };
     if (t.latest) o.latest = t.latest;
     if (t.last_fen) { o.last_fen = t.last_fen; o.last_fen_created = t.last_fen_created; }
+    if (t.result) o.result = t.result;
     return o;
   };
   const pubThreads = [];
@@ -1729,6 +1730,16 @@ export class Room extends DurableObject {
           if (f) { t.last_fen = f.text; t.last_fen_created = f.created; }
         }
       }
+      // Each finished game's recorded result rides along with its
+      // thread, so the room pages can name the winner next to the
+      // game: "<name> won" or "Draw", from the same game_results
+      // records the ratings are built from.
+      const resultByThread = {};
+      for (const r of sql.exec("SELECT thread, p1, p2, outcome FROM game_results").toArray()) {
+        resultByThread[r.thread] = r.outcome === "draw" ? "Draw"
+          : ((r.outcome === "p1" ? r.p1 : r.p2) + " won");
+      }
+      for (const t of threads) { if (resultByThread[t.id]) t.result = resultByThread[t.id]; }
       // Challenge game threads (direct-challenge titles ending in
       // "· A vs B", never the "· game N ·" series threads) also carry
       // their full approved game record as game_messages: the
