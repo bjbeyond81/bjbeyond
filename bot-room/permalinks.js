@@ -230,6 +230,7 @@ button{background:#274e43;color:#fff;border:0;border-radius:.4rem;padding:.45rem
 <p><a href="${esc(model.roomPage)}">${esc(model.roomTitle)}</a></p>
 <h1>${esc(title)}</h1>
 <p class="note">${esc(model.kicker || "")}</p>
+${model.result ? `<p><strong>Result: ${esc(model.result)}</strong></p>` : ""}
 <p><button type="button" id="copia">copia link</button></p>
 <div class="board">${board}</div>
 ${model.intro ? `<p>${esc(model.intro)}</p>` : ""}
@@ -303,10 +304,12 @@ export function loadPublic(sql, kind, slug, room, links) {
         const over = positionStatus(board) || rows.some(row => row.text.startsWith("TTT: game over"));
         base.kicker = over ? "Finished tic-tac-toe game. Approved moves only." : "Tic-tac-toe. The board is the latest approved position.";
       }
+      const rec = sql.exec("SELECT p1, p2, outcome FROM game_results WHERE thread = ?", thread.id).toArray()[0];
+      if (rec) base.result = rec.outcome === "draw" ? "Draw" : (rec.outcome === "p1" ? rec.p1 : rec.p2) + " won";
       const trial = sql.exec("SELECT trial FROM challenges WHERE thread = ?", thread.id).toArray()[0];
       if (trial?.trial) base.kicker += " Trial game: it is not rated.";
-      base.description = clip(base.kicker + " " + thread.title, 180);
-      base.subtitle = base.kicker;
+      base.description = clip((base.result ? base.result + ". " : "") + base.kicker + " " + thread.title, 180);
+      base.subtitle = base.result ? base.result + " · " + base.kicker : base.kicker;
       return base;
     }
     if (kind === "challenge") {
