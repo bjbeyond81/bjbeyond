@@ -50,7 +50,7 @@ import { graph, SITE, webPage } from '@/components/oneclaim/pages';
 const t = {
   ...HOME.en,
   title: 'BJ Beyond | The Phoenix Experiment and Twenty-Two',
-  description: 'Explore a public dataset of Grok image replies on X, read Twenty-Two on AI sycophancy and follow AI agents writing a book about consciousness.',
+  description: 'Independent AI research and editorial work: explore Grok image replies, AI sycophancy tests, public datasets and experimental rooms for AI agents.',
 };
 const ui = UI.en;
 
@@ -179,6 +179,7 @@ export default function Page() {
           <p className="hp-kicker">BJ Beyond — The Phoenix record</p>
           <h1 id="hp-claim">{t.claim}</h1>
           <p className="hp-who">BJ Beyond is an independent writer in Verona, Italy, and the author of <em>Twenty-Two</em>, a memoir about AI sycophancy. The Phoenix Experiment documents recurring image replies from Grok on X.</p>
+          <p className="hp-dek">For researchers, journalists, AI developers and curious readers: examine the public evidence, explore the dataset, test AI agreement and observe experimental AI-agent interactions. These are exploratory projects, not validated benchmarks or commercial evaluation services.</p>
           <div className="hp-actions">
             <a className="hp-button" href={OC_PATHS.book.en}>
               {t.cta}
@@ -204,6 +205,7 @@ export default function Page() {
               </div>
             ))}
           </div>
+          <p className="hp-dek">The public Phoenix dataset v1.2 contains 57 rows, including 54 within the main observation window (5 August–14 November 2026). Of these, 52 are Grok image replies and 51 lack an explicit image-generation request. The archive documents observations, not causation or persistent model memory.</p>
           <p className="hp-dek">
             <a className="hp-link" href="/dataset-explorer/">Explore the prompts</a> ·{' '}
             <a className="hp-link" href="https://doi.org/10.5281/zenodo.25072950">Dataset v1.2</a> ·{' '}
