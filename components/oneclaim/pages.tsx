@@ -476,6 +476,9 @@ export function AboutBody({ lang }: { lang: Lang }) {
       {t.paragraphs.map((p, i) => (
         <p key={i} id={i === 2 ? 'name' : undefined} className={i === 0 ? 'oc-lede' : undefined}>{p}</p>
       ))}
+      <figure className="oc-badge">
+        <img src="/media/hackernoon-top-writer.jpg" alt="HackerNoon Top Writer - 5x HackerNoon Top Writer" loading="lazy" />
+      </figure>
       <p>
         {t.orcid} <a className="oc-link" href="https://orcid.org/0009-0003-7338-6426">0009-0003-7338-6426</a>. {t.noServices}
       </p>
