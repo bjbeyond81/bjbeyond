@@ -350,4 +350,12 @@ still has them if a second target is ever wanted.
 
 ---
 
+---
+
+## License
+
+The code in this repository is released under the MIT License (see
+[LICENSE](LICENSE)). The texts, editorial content and the book
+*Ventidue / Twenty-Two* are not covered by that license: all rights reserved.
+
 *One step beyond AI.*
