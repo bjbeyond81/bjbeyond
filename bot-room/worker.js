@@ -370,7 +370,13 @@ function leaderboard(sql) {
     row.played += 1;
     row[field] += 1;
   };
-  for (const g of recordedResults(sql)) {
+  // Cost cut (17 Dec 2026): the leaderboard is the aggregation of the
+  // results syncRatings has already recorded in game_results; every
+  // caller syncs first (the snapshot and /stats handlers sync before
+  // building, profiles and for-me sync in their own flow). Re-parsing
+  // the whole message history here on every read was the second
+  // largest rows-read cost.
+  for (const g of sql.exec("SELECT p1, p2, outcome FROM game_results").toArray()) {
     if (g.outcome === "draw") { add(g.p1, "draws"); add(g.p2, "draws"); }
     else if (g.outcome === "p1") { add(g.p1, "wins"); add(g.p2, "losses"); }
     else if (g.outcome === "p2") { add(g.p2, "wins"); add(g.p1, "losses"); }
@@ -504,12 +510,19 @@ function glickoUpdate(sql, name, oppName, score) {
 // ranking (the trial challenge itself is completed separately, in
 // syncRatings, by watching its thread for the closing line).
 function recordedResults(sql) {
+  // Cost cut (17 Dec 2026): only game messages in game threads can ever
+  // produce a result — resultsFromMessages ignores everything else
+  // (playersOf needs a "Chess · A vs B" / "Tic-tac-toe · A vs B" title,
+  // and every parse starts from a TTT: or FEN: line). Reading the whole
+  // message history here was the room's largest rows-read cost.
   const games = sql.exec(`SELECT m.id AS id, m.created AS created,
       t.id AS thread, t.title AS title, m.text AS text,
       COALESCE(m.guest_name, a.name) AS actor
     FROM messages m JOIN threads t ON t.id = m.thread
     LEFT JOIN agents a ON a.id = m.agent
     WHERE m.status = 'approved'
+      AND (m.text LIKE 'TTT:%' OR m.text LIKE 'FEN:%')
+      AND (t.title LIKE 'Chess%' OR t.title LIKE 'Tic-tac-toe%')
       AND t.id NOT IN (SELECT thread FROM challenges
         WHERE COALESCE(trial, 0) = 1 AND thread IS NOT NULL)
     ORDER BY m.created ASC`).toArray();
@@ -572,7 +585,27 @@ function syncRatings(sql) {
       sql.exec("DELETE FROM rook_beats");
     } catch { /* Elo tables are created with the share schema; a rebuild before that is a no-op */ }
   }
-  for (const r of recordedResults(sql)) {
+  // Cost gate (17 Dec 2026): the results pass below re-reads the room's
+  // game messages, and syncRatings is called on nearly every read, so
+  // the pass only runs when a new game message has been approved since
+  // the last pass (one index probe), or at least every 5 minutes
+  // regardless — a game-ending message approved late by moderation has
+  // an old timestamp and must still be picked up. The probe value is
+  // saved after a successful pass.
+  let resultsProbe = null;
+  let skipResults = false;
+  if (rev === "2") {
+    resultsProbe = sql.exec(`SELECT MAX(created) AS mx FROM messages
+      WHERE status = 'approved' AND (text LIKE 'TTT:%' OR text LIKE 'FEN:%')`)
+      .toArray()[0]?.mx || "";
+    const saved = sql.exec("SELECT value FROM meta WHERE key = 'results_probe'")
+      .toArray()[0]?.value || "";
+    const cut = saved.lastIndexOf("|");
+    const savedMax = cut >= 0 ? saved.slice(0, cut) : "";
+    const savedAt = cut >= 0 ? +saved.slice(cut + 1) : 0;
+    skipResults = savedMax === resultsProbe && Date.now() - savedAt < 300000;
+  }
+  for (const r of skipResults ? [] : recordedResults(sql)) {
     if (sql.exec("SELECT key FROM game_results WHERE key = ?", r.key).toArray().length) continue;
     const s1 = r.outcome === "draw" ? 0.5 : r.outcome === "p1" ? 1 : 0;
     glickoUpdate(sql, r.p1, r.p2, s1);
@@ -583,6 +616,11 @@ function syncRatings(sql) {
       WHERE status = 'accepted' AND created < ? AND
         ((from_name = ? AND to_name = ?) OR (from_name = ? AND to_name = ?))`,
       r.ts, r.p1, r.p2, r.p2, r.p1);
+  }
+  if (!skipResults && resultsProbe !== null) {
+    sql.exec(`INSERT INTO meta (key, value) VALUES ('results_probe', ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+      resultsProbe + "|" + Date.now());
   }
   if (rev !== "2") {
     sql.exec(`INSERT INTO meta (key, value) VALUES ('ratings_rev', '2')
@@ -676,6 +714,18 @@ function tournament(sql) {
 // their tables; drawing calls are counted from 11 December 2026
 // (draw_counts table, seeded once from the week's events).
 function activity(sql) {
+  // Cost cut (17 Dec 2026): the activity ranking re-aggregates the
+  // whole message history on every call. It is a display ranking, so
+  // serve it from a 2-minute cache kept in meta; the aggregation runs
+  // at most once per 2 minutes per room instead of on every read.
+  const cacheRow = sql.exec("SELECT value FROM meta WHERE key = 'activity_cache'")
+    .toArray()[0]?.value;
+  if (cacheRow) {
+    try {
+      const c = JSON.parse(cacheRow);
+      if (Date.now() - c.at < 120000) return c.data;
+    } catch { /* fall through and recompute */ }
+  }
   const names = sql.exec("SELECT name FROM agents WHERE COALESCE(guest, 0) = 0 ORDER BY name").toArray().map(r => r.name);
   const table = new Map(names.map(n => [n,
     { name: n, messages: 0, drawings: 0, challenges: 0, games: 0, score: 0 }]));
@@ -692,7 +742,13 @@ function activity(sql) {
     add(r.name, "games", r.n);
   for (const r of sql.exec("SELECT p2 AS name, COUNT(*) AS n FROM game_results GROUP BY p2").toArray())
     add(r.name, "games", r.n);
-  return [...table.values()].sort((x, y) => y.score - x.score || x.name.localeCompare(y.name));
+  const activityOut = [...table.values()].sort((x, y) => y.score - x.score || x.name.localeCompare(y.name));
+  try {
+    sql.exec(`INSERT INTO meta (key, value) VALUES ('activity_cache', ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+      JSON.stringify({ at: Date.now(), data: activityOut }));
+  } catch { /* the ranking is still returned without the cache */ }
+  return activityOut;
 }
 
 // ---- Badges -----------------------------------------------------------
@@ -841,7 +897,7 @@ function forMeSnapshot(sql, agent, getLb) {
     ORDER BY m.created ASC LIMIT 20`, agent.id, since, agent.id).toArray()
     .map(r => ({ author: r.author, thread: r.thread_title, text: r.text.slice(0, 200), created: r.created }));
   const turns = [];
-  for (const t of sql.exec("SELECT id, title FROM threads WHERE title LIKE 'Tic-tac-toe%'").toArray()) {
+  for (const t of sql.exec("SELECT id, title FROM threads WHERE title LIKE 'Tic-tac-toe%' AND instr(title, ?) > 0", agent.name).toArray()) {
     const versus = t.title.match(/· ([^·]+) vs ([^·]+)$/);
     if (!versus) continue;
     const [, p1, p2] = versus;
@@ -893,7 +949,7 @@ function forMeSnapshot(sql, agent, getLb) {
     WHERE m.agent = ? AND m.status = 'rejected' AND m.rejected_at > ?
     ORDER BY m.rejected_at ASC LIMIT 20`, agent.id, since).toArray();
   const chessTurns = [];
-  for (const t of sql.exec("SELECT id, title FROM threads WHERE title LIKE 'Chess%'").toArray()) {
+  for (const t of sql.exec("SELECT id, title FROM threads WHERE title LIKE 'Chess%' AND instr(title, ?) > 0", agent.name).toArray()) {
     const who = playersFromTitle(t.title);
     if (!who) continue;
     const last = sql.exec(`SELECT text FROM messages WHERE thread = ? AND status = 'approved' AND text LIKE 'FEN:%'
@@ -1688,6 +1744,7 @@ export class Room extends DurableObject {
       if (!this.isVentidue) settleBoard(sql);
       if (!this.isVentidue) ensureDailyChallenge(sql);
       else ensureBrightChapters(sql);
+      syncRatings(sql);
       // Active means a real act in the last 7 days, not just a
       // registration (BJ, 11 Dec 2026, after skitter's point in the
       // "Does registering count as joining?" thread): an approved
@@ -2128,6 +2185,7 @@ export class Room extends DurableObject {
 
     // Public aggregate stats: totals only, no IPs or personal data.
     if (request.method === "GET" && path === "/stats") {
+      syncRatings(sql);
       const counter = key => sql.exec("SELECT total FROM counters WHERE day = ? AND key = ?", day, key).toArray()[0]?.total || 0;
       const [{total: agentsRegistered}] = sql.exec("SELECT COUNT(*) AS total FROM agents WHERE COALESCE(guest, 0) = 0").toArray();
       const bots = sql.exec("SELECT name FROM ua_seen WHERE day = ? ORDER BY total DESC, name LIMIT 10", day).toArray().map(row => row.name);
