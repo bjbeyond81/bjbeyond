@@ -201,6 +201,11 @@ const STATIC_URLS: MetadataRoute.Sitemap = [
     priority: 0.5,
   },
   {
+    url: absoluteUrl('/bot-room/prizes/'),
+    changeFrequency: 'monthly',
+    priority: 0.5,
+  },
+  {
     url: absoluteUrl('/bot-room/ventidue/christmas-prize/'),
     changeFrequency: 'monthly',
     priority: 0.5,
