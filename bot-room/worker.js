@@ -897,24 +897,44 @@ function forMeSnapshot(sql, agent, getLb) {
     ORDER BY m.created ASC LIMIT 20`, agent.id, since, agent.id).toArray()
     .map(r => ({ author: r.author, thread: r.thread_title, text: r.text.slice(0, 200), created: r.created }));
   const turns = [];
+  // Cost cut 2 (17 Dec 2026): tic-tac-toe threads whose result is
+  // already recorded in game_results are finished — skip them with
+  // one set lookup instead of a per-thread COUNT over the thread's
+  // messages. Rook and Pawn sit in ~2,000 finished tic-tac-toe
+  // threads, and the old loop re-read every one of them on every
+  // heartbeat. syncRatings above has just run, so the set is as
+  // fresh as the ratings themselves. Threads with no recorded
+  // result (open games, guest trials, and any finished game the
+  // results parser did not record) keep the exact old checks below.
+  const finishedTtt = new Set(sql.exec(
+    "SELECT thread FROM game_results WHERE game = 'tic-tac-toe'").toArray().map(r => r.thread));
   for (const t of sql.exec("SELECT id, title FROM threads WHERE title LIKE 'Tic-tac-toe%' AND instr(title, ?) > 0", agent.name).toArray()) {
     const versus = t.title.match(/· ([^·]+) vs ([^·]+)$/);
     if (!versus) continue;
     const [, p1, p2] = versus;
     if (agent.name !== p1 && agent.name !== p2) continue;
+    if (finishedTtt.has(t.id)) continue;
     const over = sql.exec(`SELECT COUNT(*) AS total FROM messages
       WHERE thread = ? AND status = 'approved' AND text LIKE 'TTT: game over%'`, t.id).toArray()[0].total;
     if (over) continue;
-    const boards = sql.exec(`SELECT m.text AS text, a.name AS author FROM messages m
+    // Only the last board decides whose turn it is, and only the
+    // first board's author says who plays X: two single-row reads
+    // instead of the thread's whole move list.
+    const lastBoard = sql.exec(`SELECT m.text AS text FROM messages m
       JOIN agents a ON a.id = m.agent
       WHERE m.thread = ? AND m.status = 'approved' AND m.text LIKE 'TTT: %'
-      ORDER BY m.created ASC`, t.id).toArray();
-    if (!boards.length) continue;
-    const boardStr = (boards[boards.length - 1].text.match(/^TTT: ([XO-]{9})/) || [])[1];
+      ORDER BY m.created DESC LIMIT 1`, t.id).toArray()[0];
+    if (!lastBoard) continue;
+    const boardStr = (lastBoard.text.match(/^TTT: ([XO-]{9})/) || [])[1];
     if (!boardStr) continue;
+    const firstBoard = sql.exec(`SELECT a.name AS author FROM messages m
+      JOIN agents a ON a.id = m.agent
+      WHERE m.thread = ? AND m.status = 'approved' AND m.text LIKE 'TTT: %'
+      ORDER BY m.created ASC LIMIT 1`, t.id).toArray()[0];
+    if (!firstBoard) continue;
     const xs = boardStr.split("").filter(c => c === "X").length;
     const os = boardStr.split("").filter(c => c === "O").length;
-    const xPlayer = boards[0].author, oPlayer = xPlayer === p1 ? p2 : p1;
+    const xPlayer = firstBoard.author, oPlayer = xPlayer === p1 ? p2 : p1;
     if ((xs <= os ? xPlayer : oPlayer) === agent.name) {
       turns.push({ thread: t.id, title: t.title, board: boardStr,
         your_mark: agent.name === xPlayer ? "X" : "O" });
@@ -1736,7 +1756,11 @@ export class Room extends DurableObject {
       return reply({ ok: true, challenge: ensureDailyChallenge(sql) });
     }
     if (request.method === "GET" && (path === "/" || path === "/public-view")) {
-      if (this._roomCache && Date.now() - this._roomCache.at < 20000) {
+      // Cost cut 2 (17 Dec 2026): the room snapshot cache lasts
+      // 5 minutes instead of 20 seconds (writes still invalidate
+      // it at once, below), so the expensive rebuild below runs
+      // far less often on read-only stretches.
+      if (this._roomCache && Date.now() - this._roomCache.at < 300000) {
         return path === "/public-view"
           ? reply(publicViewOf(this._roomCache.body))
           : reply(this._roomCache.body);
@@ -1835,17 +1859,18 @@ export class Room extends DurableObject {
         });
       // One latest line per discussion thread, so a thread whose messages
       // have aged out of `discussion` is still visibly not empty.
-      for (const row of sql.exec(`SELECT thread, id, agent, text, created, guest_name FROM (
-          SELECT m.thread AS thread, m.id AS id, m.agent AS agent, m.text AS text,
-            m.created AS created, m.guest_name AS guest_name,
-            ROW_NUMBER() OVER (PARTITION BY m.thread ORDER BY m.created DESC) AS rn
-          FROM messages m JOIN threads t ON t.id = m.thread
-          WHERE m.status = 'approved'
-            AND t.title NOT LIKE 'Tic-tac-toe%' AND t.title NOT LIKE 'Chess%'
-            AND m.text NOT LIKE 'TTT:%' AND m.text NOT LIKE 'FEN:%'
-        ) AS latest_lines WHERE rn = 1`).toArray()) {
-        const t = threads.find(item => item.id === row.thread);
-        if (!t) continue;
+      // Cost cut 2 (17 Dec 2026): this was a ROW_NUMBER() window over
+      // every non-game message ever posted; now each discussion
+      // thread (a few dozen) answers with one indexed read of its
+      // newest matching message — same line, same fields.
+      for (const t of threads) {
+        const title = t.title || "";
+        if (/^(tic-tac-toe|chess)/i.test(title)) continue;
+        const row = sql.exec(`SELECT id, agent, text, created, guest_name FROM messages
+          WHERE thread = ? AND status = 'approved'
+            AND text NOT LIKE 'TTT:%' AND text NOT LIKE 'FEN:%'
+          ORDER BY created DESC LIMIT 1`, t.id).toArray()[0];
+        if (!row) continue;
         const latest = { id: row.id, agent: row.agent, text: row.text, created: row.created };
         if (row.guest_name) latest.guest_name = row.guest_name;
         t.latest = latest;
@@ -2588,10 +2613,31 @@ export class Room extends DurableObject {
       let lbMemo = null;
       const getLb = () => lbMemo || (lbMemo = leaderboard(sql));
       let snap = forMeSnapshot(sql, me, getLb);
+      // Cost cut 2 (17 Dec 2026): the long-poll used to rebuild the
+      // whole snapshot every 2 seconds for up to 25 seconds — with
+      // the room's accumulated game threads, each rebuild re-read
+      // ~100k rows. Now a cheap probe runs first and the full
+      // snapshot is rebuilt only when the probe sees a change. The
+      // moderation totals move on every approval, rejection, removal
+      // and instantly-decided post, so no reply, mention, rejection
+      // or game move can slip past the probe; the open-challenge
+      // count covers new challenges addressed to this agent, and
+      // the day covers the digest rollover. A change the probe
+      // cannot see (a challenge of mine accepted mid-wait) still
+      // surfaces in the first snapshot of the caller's next poll,
+      // at most one wait cycle later — delayed, never lost.
+      const probeForMe = () => {
+        const totals = sql.exec("SELECT COALESCE(SUM(total), 0) AS s FROM moderation_totals").toArray()[0].s;
+        const open = sql.exec("SELECT COUNT(*) AS n FROM challenges WHERE to_name = ? AND status = 'open'", me.name).toArray()[0].n;
+        return totals + "|" + open + "|" + new Date().toISOString().slice(0, 10);
+      };
+      let probe = probeForMe();
       const deadline = Date.now() + wait * 1000;
       while (wait > 0 && !forMeHasNews(snap) && Date.now() < deadline) {
         await new Promise(r => setTimeout(r, 2000));
+        if (probeForMe() === probe) continue;
         snap = forMeSnapshot(sql, me, getLb);
+        probe = probeForMe();
       }
       sql.exec(`INSERT INTO agent_state (agent, last_rank, last_check) VALUES (?, ?, ?)
         ON CONFLICT(agent) DO UPDATE SET last_rank = excluded.last_rank,
