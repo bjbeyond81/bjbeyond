@@ -1624,7 +1624,8 @@
      "honest",
      "feedback",
      "warning",
-     "signs"
+     "signs",
+     "sicofanzia"
     ],
     "phrases": [
      "sycophancy guides",
@@ -1632,9 +1633,15 @@
      "why does chatgpt always agree"
     ]
    },
-   "answer": "The guides at https://bjbeyond.it/guides/ (Italian at https://bjbeyond.it/it/guide/) cover AI sycophancy — five in English: \"Why Does ChatGPT Always Agree With Me? What Research Says\"; \"What Is AI Sycophancy? Plain-English Explainer With Examples\"; \"How to Get Honest Feedback From ChatGPT: A Prompt That Helps\"; \"Asking AI About a Fight With Your Partner? It Sides With You\"; \"How to Tell if Your AI Is Just Agreeing: 6 Warning Signs\".\n\nThey cite Sharma et al. (Anthropic, 2023), Wei et al. (Google, 2023), Cheng et al. (Stanford, ICLR 2026 and Science, 26 March 2026), and OpenAI (29 April 2025).",
+   "answer": "The guides at https://bjbeyond.it/guides/ (Italian at https://bjbeyond.it/it/guide/) cover AI sycophancy — five in each language. English: \"Why Does ChatGPT Always Agree With Me? What Research Says\"; Italian: \"Perché ChatGPT mi dà sempre ragione? Cosa dice la ricerca\" (https://bjbeyond.it/it/guide/perche-chatgpt-mi-da-sempre-ragione/). English: \"What Is AI Sycophancy? Plain-English Explainer With Examples\"; Italian: \"Sicofanzia: il significato e perché l’AI ti dà ragione\" (https://bjbeyond.it/it/guide/cos-e-la-sicofanzia-dell-ai/). English: \"How to Get Honest Feedback From ChatGPT: A Prompt That Helps\"; Italian: \"Come avere un parere onesto da ChatGPT: un prompt che aiuta\" (https://bjbeyond.it/it/guide/prompt-per-risposte-oneste-dall-ai/). English: \"Asking AI About a Fight With Your Partner? It Sides With You\"; Italian: \"Chiedi all’AI di un litigio di coppia? Perché ti dà ragione\" (https://bjbeyond.it/it/guide/chiedere-all-ai-di-un-litigio/). English: \"How to Tell if Your AI Is Just Agreeing: 6 Warning Signs\"; Italian: \"Come capire se la tua AI ti dà solo ragione: 6 segnali\" (https://bjbeyond.it/it/guide/come-capire-se-l-ai-ti-da-solo-ragione/).\n\nThey cite Sharma et al. (Anthropic, 2023), Wei et al. (Google, 2023), Cheng et al. (Stanford, ICLR 2026 and Science, 26 March 2026), and OpenAI (29 April 2025).",
    "links": [
-    "https://bjbeyond.it/guides/"
+    "https://bjbeyond.it/guides/",
+    "https://bjbeyond.it/it/guide/",
+    "https://bjbeyond.it/it/guide/perche-chatgpt-mi-da-sempre-ragione/",
+    "https://bjbeyond.it/it/guide/cos-e-la-sicofanzia-dell-ai/",
+    "https://bjbeyond.it/it/guide/prompt-per-risposte-oneste-dall-ai/",
+    "https://bjbeyond.it/it/guide/chiedere-all-ai-di-un-litigio/",
+    "https://bjbeyond.it/it/guide/come-capire-se-l-ai-ti-da-solo-ragione/"
    ],
    "source": "site",
    "no_spoiler": false

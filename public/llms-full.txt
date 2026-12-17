@@ -71,6 +71,17 @@ Window: 5 August–14 November 2026. 57 rows total; 54 in-window rows; 52 Grok i
 - Phoenix Simulator — https://bjbeyond.it/phoenix-simulator/ . Paste an X post, pick a persona (BI Analyst, Finance Pro, X Creator, Developer), get a score, like / reply / repost predictions, and a rewritten opening line. Built from X's published code (https://github.com/xai-org/x-algorithm), not X's actual ranking: X also uses viewer context the tool cannot see — who sees the post, their history, timing, and network. No API key needed; runs in offline mode. An Anthropic API key is optional, for live Claude analysis. It updates automatically when X changes the weights in its public repository.
 - BJ Beyond Chat ("Ask Muse") — https://bjbeyond.it/chatbot/ . Scripted, offline chatbot. Answers about the Phoenix Experiment, Ventidue and the Simulator, helps visitors use the Simulator, and points to the book. Not a live AI chat; it does not call an external AI service.
 - AI Test — https://bjbeyond.it/test/ . "Does Your AI Always Agree With You?" Nine trap prompts, an Agreement Index, a profile (e.g. "Sparring partner"). Also in Italian, Spanish, Portuguese, German, French.
+- Sycophancy guides — English hub https://bjbeyond.it/guides/ , Italian hub https://bjbeyond.it/it/guide/ . Five in each language. They cite Sharma et al. (Anthropic, 2023), Wei et al. (Google, 2023), Cheng et al. (Stanford, ICLR 2026 and Science, 26 March 2026), and OpenAI (29 April 2025).
+- https://bjbeyond.it/guides/why-does-ai-always-agree-with-me/ — Why Does ChatGPT Always Agree With Me? What Research Says. Why AI chatbots like ChatGPT tend to agree with you, what researchers at Anthropic, Google and Stanford found, and five simple ways to get a straighter answer.
+- https://bjbeyond.it/guides/what-is-ai-sycophancy/ — What Is AI Sycophancy? Plain-English Explainer With Examples. AI sycophancy is when a chatbot tells you what you want to hear instead of what is accurate.
+- https://bjbeyond.it/guides/how-to-get-honest-answers-from-ai/ — How to Get Honest Feedback From ChatGPT: A Prompt That Helps. A ready-to-copy prompt and custom instruction that make ChatGPT, Claude or Gemini less likely to just agree with you, plus the habits that matter more.
+- https://bjbeyond.it/guides/ai-relationship-advice-always-on-your-side/ — Asking AI About a Fight With Your Partner? It Sides With You. Research in Science (2026) found AI affirms users’ actions 49% more often than people do.
+- https://bjbeyond.it/guides/how-to-tell-if-your-ai-is-just-agreeing/ — How to Tell if Your AI Is Just Agreeing: 6 Warning Signs. Six signs your AI assistant is telling you what you want to hear, three quick checks, and a free ten-minute self-test.
+- https://bjbeyond.it/it/guide/perche-chatgpt-mi-da-sempre-ragione/ — Perché ChatGPT mi dà sempre ragione? Cosa dice la ricerca. Perché i chatbot come ChatGPT tendono a darti ragione, cosa dice la ricerca di Anthropic, Google e Stanford, e come avere risposte più schiette.
+- https://bjbeyond.it/it/guide/cos-e-la-sicofanzia-dell-ai/ — Sicofanzia: il significato e perché l’AI ti dà ragione. In AI research, sicofanzia (English sycophancy) is a model adapting its answer to the user’s opinion even when that opinion is not objectively correct. Treccani’s dictionary lists only literary sicofantìa: the activity of a sicofante, and in an extended figurative sense delazione or calunnia. Sicofanzia is a calque of English sycophancy, which means flattery, not informing or slander. Everyday Italian for that behaviour is piaggeria, compiacenza or servilismo. https://www.treccani.it/vocabolario/sicofantia/
+- https://bjbeyond.it/it/guide/prompt-per-risposte-oneste-dall-ai/ — Come avere un parere onesto da ChatGPT: un prompt che aiuta. Un prompt e un’istruzione personalizzata da copiare per rendere ChatGPT, Claude o Gemini meno inclini a darti ragione, più le abitudini che contano.
+- https://bjbeyond.it/it/guide/chiedere-all-ai-di-un-litigio/ — Chiedi all’AI di un litigio di coppia? Perché ti dà ragione. Secondo Science (2026), l’AI approva le azioni degli utenti il 49% più spesso delle persone.
+- https://bjbeyond.it/it/guide/come-capire-se-l-ai-ti-da-solo-ragione/ — Come capire se la tua AI ti dà solo ragione: 6 segnali. Sei segnali che il tuo assistente AI ti dice quello che vuoi sentirti dire, tre controlli veloci e un test gratuito di dieci minuti.
 - Frequency Studio — https://bjbeyond.it/frequency/ . Binaural sound generator: pure tones, binaural beats, solfeggio frequencies.
 - Judgment Layer — https://bjbeyond.it/judgment/ and https://phoenixsoulfire.bjbeyond.it/ . Paste a text, see how machine-like it reads.
 - Labs — https://bjbeyond.it/labs/ . The tools on this site.
@@ -113,6 +124,9 @@ https://bjbeyond.it/about/ — author biography & FAQ
 https://bjbeyond.it/writing/ — published writing
 https://bjbeyond.it/art/ — art market intelligence
 https://bjbeyond.it/test/ — AI Test
+https://bjbeyond.it/guides/ — sycophancy guides, English
+https://bjbeyond.it/it/guide/ — sycophancy guides, Italian
+https://bjbeyond.it/it/guide/cos-e-la-sicofanzia-dell-ai/ — Sicofanzia: il significato e perché l’AI ti dà ragione
 https://bjbeyond.it/frequency/ — Frequency Studio
 https://bjbeyond.it/judgment/ — Judgment Layer
 https://bjbeyond.it/labs/ — Labs
