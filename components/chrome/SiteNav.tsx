@@ -65,6 +65,7 @@ const NAV_EN: readonly NavItem[] = [
   { label: 'Bot Room', href: '/bot-room/', plain: true },
   { label: 'Ventidue Bot Room', href: '/bot-room/ventidue/', plain: true },
   { label: 'Companion', href: '/companion/', plain: true },
+  { label: 'Prizes', href: '/bot-room/prizes/', plain: true },
 ];
 
 const NAV_IT: readonly NavItem[] = [
@@ -88,6 +89,7 @@ const NAV_IT: readonly NavItem[] = [
   { label: 'Bot Room', href: '/bot-room/', plain: true },
   { label: 'Ventidue Bot Room', href: '/bot-room/ventidue/', plain: true },
   { label: 'Companion', href: '/companion/', plain: true },
+  { label: 'Prizes', href: '/bot-room/prizes/', plain: true },
 ];
 
 /** Counterpart of the current page in the other language, where one exists. */
