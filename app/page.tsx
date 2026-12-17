@@ -67,8 +67,9 @@ const NUMBERS = [
 /**
  * Tools. Only the Phoenix Simulator carries a description, because that is
  * the only description the brief verifies; the rest are name + link so
- * nothing is invented. All six routes were confirmed to exist in the repo
- * (each has an `app/<route>/page.tsx` on main).
+ * nothing is invented. All seven routes were confirmed to exist (the six
+ * `app/<route>/page.tsx` routes on main, plus /companion/, served by the
+ * companion Worker; BJ asked for the Companion link on 17 December 2026).
  */
 const TOOLS = [
   {
@@ -76,6 +77,7 @@ const TOOLS = [
     href: '/phoenix-simulator/',
     note: 'Built from X’s published code, not X’s actual ranking. No API key needed.',
   },
+  { name: 'Companion', href: '/companion/', note: 'Raise an AI companion from an egg.' },
   { name: 'Frequency Studio', href: '/frequency/', note: null },
   { name: 'AI Test', href: '/test/', note: 'The trap-prompt test.' },
   { name: 'Timeline', href: '/timeline/', note: null },
