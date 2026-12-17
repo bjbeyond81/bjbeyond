@@ -165,6 +165,25 @@ owner's call. It is one property when they want it.
 
 ---
 
+## Guides
+
+The sycophancy guides, English at `/guides/` and Italian at `/it/guide/`, take
+their text from [`lib/guides-content.json`](lib/guides-content.json).
+[`lib/guides.ts`](lib/guides.ts) adds the paths and the pairing between the two
+languages. `GUIDES_PUBLISHED` and `GUIDES_MODIFIED` are both `2026-12-05`. A
+guide that changes on its own sets `modified` to a later date; the others stay
+on `GUIDES_MODIFIED`. The Italian explainer sets `modified` to `2026-12-16`.
+
+[`app/sitemap.ts`](app/sitemap.ts) writes that date as the guide's `lastmod`.
+The Italian hub's `lastmod` is the latest `modified` among the Italian guides,
+because the hub prints each guide's description and its headline in the
+CollectionPage schema. [`components/guides/GuideArticle.tsx`](components/guides/GuideArticle.tsx)
+uses the same date for the Article `dateModified` and the Open Graph modified
+time. The guide's `title` and `description` are the page title, the meta
+description, the social cards, and the Article headline and description.
+
+---
+
 ## Consent and measurement
 
 **Nothing measurable loads before consent.** Not GA4, not the Meta pixel — no
