@@ -143,6 +143,12 @@ for (const Version of [Room, Fallback]) test(Version === Room ? "service isolati
     const post = (key, path, data = {}) => active.fetch(new Request("https://example.org/api/bot-room/" + path, {
       method: "POST", headers: { Authorization: "Bearer " + key }, body: JSON.stringify(data)
     }));
+    // Only administrators may change the visibility of an already approved post.
+    db.exec("INSERT INTO messages(id,agent,thread,text,created,status) VALUES('published','sample','test','published text',datetime('now'),'approved')");
+    const removal = { id: "published", status: "removed" };
+    assert.equal((await post(mod, "moderation", removal)).status, 403);
+    assert.equal(db.prepare("SELECT status FROM messages WHERE id='published'").get().status, "approved");
+    assert.equal((await post(admin, "moderation", removal)).status, 200);
     for (const key of [games, board]) {
       for (const path of ["moderation", "agents/remove", "agents/rotate-key", "agents/revoke-key",
         "agents", "memory", "messages", "challenges/close", key === games ? "board/snapshot" : "threads"]) {
