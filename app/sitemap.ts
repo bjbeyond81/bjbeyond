@@ -132,7 +132,13 @@ const HUB_ALTERNATES = { languages: { en: absoluteUrl(GUIDE_HUB.en), it: absolut
 ALTERNATES[GUIDE_HUB.en] = HUB_ALTERNATES;
 ALTERNATES[GUIDE_HUB.it] = HUB_ALTERNATES;
 LASTMOD[GUIDE_HUB.en] = GUIDES_MODIFIED;
-LASTMOD[GUIDE_HUB.it] = GUIDES_MODIFIED;
+/* The Italian hub prints each guide's description and its headline in
+   the CollectionPage schema, so a guide that sets `modified` changes
+   that hub's HTML too. The English hub does not. */
+LASTMOD[GUIDE_HUB.it] = GUIDES.it.reduce(
+  (latest, g) => ((g.modified ?? GUIDES_MODIFIED) > latest ? (g.modified ?? GUIDES_MODIFIED) : latest),
+  GUIDES_MODIFIED,
+);
 for (const lang of ['en', 'it'] as const) {
   for (const g of GUIDES[lang]) {
     const { 'x-default': _xd, ...languages } = guideAlternates(g.id);
@@ -140,7 +146,7 @@ for (const lang of ['en', 'it'] as const) {
     ALTERNATES[guidePath(lang, g.slug)] = {
       languages: Object.fromEntries(Object.entries(languages).map(([k, v]) => [k, absoluteUrl(v)])),
     };
-    LASTMOD[guidePath(lang, g.slug)] = GUIDES_MODIFIED;
+    LASTMOD[guidePath(lang, g.slug)] = g.modified ?? GUIDES_MODIFIED;
   }
 }
 

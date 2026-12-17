@@ -19,6 +19,10 @@
   "openai": {
    "label": "OpenAI, “Sycophancy in GPT-4o: what happened and what we’re doing about it” (29 April 2025)",
    "href": "https://openai.com/index/sycophancy-in-gpt-4o/"
+  },
+  "treccani": {
+   "label": "Treccani, vocabolario online, “sicofantìa”",
+   "href": "https://www.treccani.it/vocabolario/sicofantia/"
   }
  },
  "prompt": {
@@ -501,8 +505,9 @@
    "id": "what-is",
    "slug": "cos-e-la-sicofanzia-dell-ai",
    "label": "Cos’è la sicofanzia dell’AI?",
-   "title": "Cos’è la sicofanzia dell’AI? Spiegazione semplice con esempi",
-   "description": "La sicofanzia dell’AI è quando un chatbot ti dice quello che vuoi sentirti dire invece di ciò che è corretto. Una spiegazione semplice, con esempi reali.",
+   "title": "Sicofanzia: il significato e perché l’AI ti dà ragione",
+   "description": "La sicofanzia dell’intelligenza artificiale è un assistente che ti dà ragione anche quando sbagli. Significato della parola, esempi e come si riconosce.",
+   "modified": "2026-12-16",
    "h1": [
     "Cos’è la sicofanzia",
     "dell’AI?"
@@ -520,7 +525,8 @@
     {
      "h": "Una definizione in una frase",
      "p": [
-      "Nella ricerca sull’AI, la sicofanzia (in inglese sycophancy) è quando un modello adatta la risposta per seguire l’opinione dell’utente anche quando quell’opinione non è oggettivamente corretta. È quasi la formulazione usata dai ricercatori di Google in uno degli articoli di riferimento [wei]. In parole quotidiane: l’assistente si comporta da yes-man."
+      "Nella ricerca sull’AI, la sicofanzia (in inglese sycophancy) è quando un modello adatta la risposta per seguire l’opinione dell’utente anche quando quell’opinione non è oggettivamente corretta. È quasi la formulazione usata dai ricercatori di Google in uno degli articoli di riferimento [wei]. In parole quotidiane: l’assistente si comporta da yes-man.",
+      "Nota sulla parola. Il vocabolario Treccani registra solo sicofantìa, come voce letteraria: l’attività del sicofante e, in senso esteso e figurato, delazione o calunnia [treccani]. Sicofanzia non è quella voce: è un calco dall’inglese sycophancy, che indica l’adulazione, non la delazione. Per lo stesso comportamento, in italiano quotidiano si dice piaggeria, compiacenza o servilismo. Nella stessa famiglia si scrivono anche sicofantia e gli aggettivi sicofantico e sicofantica. In questa guida, sicofanzia AI è quel comportamento del modello: l’adulazione nel senso inglese, non la delazione del vocabolario."
      ]
     },
     {
@@ -571,6 +577,10 @@
      "a": "Le aziende dicono di lavorarci, e nel 2025 OpenAI ha ritirato pubblicamente un aggiornamento per questo motivo. Studi indipendenti fino al 2026 l’hanno però ancora trovata in molti modelli, quindi conviene controllare il proprio assistente."
     },
     {
+     "q": "La parola sicofanzia esiste in italiano?",
+     "a": "Nel vocabolario Treccani no. La voce registrata è sicofantìa, letteraria: l’attività del sicofante, quindi delazione o calunnia. Sicofanzia è un calco dall’inglese sycophancy, che significa adulazione; in italiano quotidiano si dice piaggeria, compiacenza o servilismo. Sicofantia e gli aggettivi sicofantico e sicofantica sono varianti della stessa famiglia. Qui, sicofanzia AI è quel comportamento del modello: l’adulazione nel senso inglese, non la delazione del vocabolario."
+    },
+    {
      "q": "Da dove viene la parola?",
      "a": "Sicofante, in italiano, è un adulatore o delatore; l’inglese sycophant indica l’adulatore. I ricercatori di AI hanno adottato il termine per questo comportamento in articoli di Anthropic, Google e altri intorno al 2022–2023."
     }
@@ -580,7 +590,8 @@
     "sharma",
     "elephant",
     "openai",
-    "science"
+    "science",
+    "treccani"
    ]
   },
   {

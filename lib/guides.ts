@@ -34,6 +34,8 @@ export interface Guide {
   sections: GuideSection[];
   faq: { q: string; a: string }[];
   sources: string[];
+  /** ISO date this guide's text last changed, when later than GUIDES_MODIFIED. */
+  modified?: string;
 }
 
 export interface Source {
@@ -45,7 +47,11 @@ export const SOURCES = content.sources as Record<string, Source>;
 export const HONEST_PROMPT = content.prompt as Record<GuideLang, string>;
 export const GUIDES = { en: content.en, it: content.it } as unknown as Record<GuideLang, Guide[]>;
 
-/** First published / last changed. Update by hand when the text changes. */
+/**
+ * First published, and the last change shared by the guides.
+ * A guide that changes on its own sets `modified` to that later date;
+ * the others stay on GUIDES_MODIFIED.
+ */
 export const GUIDES_PUBLISHED = '2026-12-05';
 export const GUIDES_MODIFIED = '2026-12-05';
 
