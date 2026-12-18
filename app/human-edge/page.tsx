@@ -6,6 +6,7 @@ import { ArrowLink } from '@/components/primitives/ArrowLink';
 import { MEDIA } from '@/lib/media';
 import { WRITING } from '@/lib/content';
 import { metadataFor } from '@/lib/routes';
+import { siteSchema, WEBSITE_ID } from '@/lib/schema';
 
 export const metadata: Metadata = metadataFor('/human-edge/');
 
@@ -41,6 +42,26 @@ const cluster = WRITING.articles
   .filter((a) => (CLUSTER_SLUGS as readonly string[]).includes(a.slug))
   .sort((a, b) => b.published.localeCompare(a.published));
 
+/* The generic graph plus this page's own WebPage node, so the page carries
+   a freshness signal (GEO audit, 18 Dec 2026). */
+const SCHEMA = {
+  ...siteSchema(),
+  '@graph': [
+    ...siteSchema()['@graph'],
+    {
+      '@type': 'WebPage',
+      '@id': 'https://bjbeyond.it/human-edge/#webpage',
+      url: 'https://bjbeyond.it/human-edge/',
+      name: 'Human Edge — Human Judgment for the AI Era',
+      description:
+        'The BJ Beyond thesis: AI can generate and data can measure, but human judgment decides what matters. Principles, public record and essays on AI and authorship.',
+      inLanguage: 'en',
+      isPartOf: { '@id': WEBSITE_ID },
+      dateModified: '2026-12-18',
+    },
+  ],
+};
+
 export default function HumanEdgePage() {
   return (
     <PageShell
@@ -48,6 +69,7 @@ export default function HumanEdgePage() {
       title={['HUMAN EDGE:', 'JUDGMENT IN THE AI ERA']}
       standfirst="AI can generate. Data can measure. Human judgment decides what matters."
       media={MEDIA.method[1]}
+      schema={SCHEMA}
     >
       <section className="u-gutter pb-[var(--spacing-section)]">
         <Reveal>
@@ -134,6 +156,9 @@ export default function HumanEdgePage() {
             })}
           </div>
         </section>
+        <p className="mt-10 text-meta text-mist-300">
+          Last updated: <time dateTime="2026-12-18">18 December 2026</time>
+        </p>
       </section>
     </PageShell>
   );

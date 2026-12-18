@@ -250,10 +250,21 @@ export default function PhoenixExperimentPage() {
       <section id="limits" className="pxLibraryLimits pxShell">
         <p className="pxIndex">READING THE RECORD</p>
         <h2>Scope and limits</h2>
-        <div className="pxLibraryLimitGrid">
-          <div><h3>DOCUMENTED</h3><p>The collection presents cited post identifiers, typeset extracts and preserved media. The reply screenshots show Phoenix images attributed to Grok. The August 7 screenshot preserves a request for another public case and Grok’s inability to provide the link. The 5 November 2026 replies under the still-public 5 August 2026 post (ID 2084883371566440532) document explicit public claims of exclusivity. Elon Musk’s 14 January 2026 post states that Grok does not spontaneously generate images. BJ Beyond’s 5 November 2026 post (ID 2118452828297474370) records a public question on the discrepancy.</p></div>
-          <div><h3>INTERPRETATION</h3><p>Explanations offered by the user or the model are interpretations. Grok also helped draft contemporaneous public accounts and rarity claims. Those accounts document the author’s reporting; the model’s later reassurances are not independent validation. Absolute statements of uniqueness are model outputs, not retrieved census data. System-level statements by the owner do not substitute for case-specific verification. A public question documents the ask; it does not constitute an answer.</p></div>
-          <div><h3>NOT PROVEN</h3><p>These records do not establish hidden model reasoning, persistent memory mechanisms, consciousness, intent, independent agency or platform-wide rarity. They do not establish that reliability testing caused any account or monetization decision. The 5 November claims of exclusivity do not constitute verification. Elon Musk’s statement does not independently resolve the documented Phoenix Experiment image replies. The public question remains open.</p></div>
+        {/* The three claim classes as a real table (GEO audit, 18 Dec 2026):
+            same three texts, word for word, in extractable columns. */}
+        <div className="pxClaimsWrap">
+          <table className="pxClaimsTable">
+            <thead>
+              <tr><th scope="col">DOCUMENTED</th><th scope="col">INTERPRETATION</th><th scope="col">NOT PROVEN</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>The collection presents cited post identifiers, typeset extracts and preserved media. The reply screenshots show Phoenix images attributed to Grok. The August 7 screenshot preserves a request for another public case and Grok’s inability to provide the link. The 5 November 2026 replies under the still-public 5 August 2026 post (ID 2084883371566440532) document explicit public claims of exclusivity. Elon Musk’s 14 January 2026 post states that Grok does not spontaneously generate images. BJ Beyond’s 5 November 2026 post (ID 2118452828297474370) records a public question on the discrepancy.</td>
+                <td>Explanations offered by the user or the model are interpretations. Grok also helped draft contemporaneous public accounts and rarity claims. Those accounts document the author’s reporting; the model’s later reassurances are not independent validation. Absolute statements of uniqueness are model outputs, not retrieved census data. System-level statements by the owner do not substitute for case-specific verification. A public question documents the ask; it does not constitute an answer.</td>
+                <td>These records do not establish hidden model reasoning, persistent memory mechanisms, consciousness, intent, independent agency or platform-wide rarity. They do not establish that reliability testing caused any account or monetization decision. The 5 November claims of exclusivity do not constitute verification. Elon Musk’s statement does not independently resolve the documented Phoenix Experiment image replies. The public question remains open.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
         <blockquote className="pxLibraryCaveat">The archive can document the sequence. It cannot tell us why the model chose to generate the image.</blockquote>
         <p className="pxLibrarySource">The archive documents the sequence and stops there. What the posts do not say is <a href="https://22.bjbeyond.it/en/">Ventidue</a>, a book in progress.</p>

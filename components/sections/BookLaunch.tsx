@@ -77,8 +77,13 @@ export function BookSignupLine() {
 /**
  * Book + PodcastSeries nodes, built only from facts published on
  * 22.bjbeyond.it (title, subtitle, author, launch date, languages, Goodreads,
- * Spotify and Amazon Music). No ISBN, price or retailer offer: the book's
- * press page says those will be added once confirmed.
+ * Spotify and Amazon Music). ISBNs and editions are the ones the book's
+ * press page lists (verified live 18 Dec 2026). Offers point ONLY to the
+ * stores that actually carry each edition: the ebooks are sold through
+ * StreetLib stores (Feltrinelli, Kobo, StreetLib Store), the print editions
+ * on Amazon.it. There is NO Amazon Kindle offer, deliberately: no Kindle
+ * edition exists — verified in the author's KDP bookshelf on 18 Dec 2026,
+ * where both titles show only “+ Create Kindle eBook”.
  */
 export function book22SchemaNodes(personId: string) {
   return [
@@ -94,6 +99,56 @@ export function book22SchemaNodes(personId: string) {
       url: BOOK_22.url,
       image: 'https://22.bjbeyond.it/social-card.png',
       sameAs: [BOOK_22.goodreads],
+      workExample: [
+        {
+          '@type': 'Book',
+          isbn: '9791224763505',
+          bookFormat: 'https://schema.org/EBook',
+          inLanguage: 'it',
+          offers: [
+            { '@type': 'Offer', url: 'https://www.lafeltrinelli.it/ventidue-ebook-bj-beyond/e/9791224763505', priceCurrency: 'EUR', price: '4.99', availability: 'https://schema.org/InStock' },
+            { '@type': 'Offer', url: 'https://www.kobo.com/it/it/ebook/ventidue-1', priceCurrency: 'EUR', price: '4.99', availability: 'https://schema.org/InStock' },
+            { '@type': 'Offer', url: 'https://store.streetlib.com/informatica/ventidue-sette-mesi-con-una-macchina-che-mi-dava-sempre-ragione-1027658/', priceCurrency: 'EUR', price: '4.99', availability: 'https://schema.org/InStock' },
+          ],
+        },
+        {
+          '@type': 'Book',
+          isbn: '9791224763512',
+          bookFormat: 'https://schema.org/EBook',
+          inLanguage: 'en',
+          offers: [
+            { '@type': 'Offer', url: 'https://www.kobo.com/us/en/ebook/twenty-two-7', priceCurrency: 'USD', price: '5.99', availability: 'https://schema.org/InStock' },
+          ],
+        },
+        {
+          '@type': 'Book',
+          isbn: '9798149478842',
+          bookFormat: 'https://schema.org/Paperback',
+          inLanguage: 'it',
+          offers: [{ '@type': 'Offer', url: 'https://www.amazon.it/dp/B0HV2Q4DDQ', availability: 'https://schema.org/InStock' }],
+        },
+        {
+          '@type': 'Book',
+          isbn: '9798149497966',
+          bookFormat: 'https://schema.org/Hardcover',
+          inLanguage: 'it',
+          offers: [{ '@type': 'Offer', url: 'https://www.amazon.it/dp/B0HV2TFS2S', availability: 'https://schema.org/InStock' }],
+        },
+        {
+          '@type': 'Book',
+          isbn: '9798149706570',
+          bookFormat: 'https://schema.org/Paperback',
+          inLanguage: 'en',
+          offers: [{ '@type': 'Offer', url: 'https://www.amazon.it/dp/B0HV4LXQNW', availability: 'https://schema.org/InStock' }],
+        },
+        {
+          '@type': 'Book',
+          isbn: '9798149723997',
+          bookFormat: 'https://schema.org/Hardcover',
+          inLanguage: 'en',
+          offers: [{ '@type': 'Offer', url: 'https://www.amazon.it/dp/B0HV4GTHMD', availability: 'https://schema.org/InStock' }],
+        },
+      ],
     },
     {
       '@type': 'PodcastSeries',

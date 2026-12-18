@@ -311,6 +311,56 @@ export const ABOUT = {
     orcid: 'My ORCID is',
     noServices: 'I offer no consulting or professional services.',
     contact: 'Editorial enquiries',
+    /* Question-style sections (GEO audit, 18 Dec 2026): the same facts as
+       `paragraphs` and the home FAQ, given the H2 structure the page lacked.
+       Nothing here is a new claim. */
+    sections: [
+      {
+        h: 'Who is BJ Beyond?',
+        p: [
+          'BJ Beyond is an independent writer in Verona, Italy. He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer.',
+          'I am not a university academic and have no institutional affiliation.',
+        ],
+      },
+      {
+        h: 'What does the name mean?',
+        p: [
+          'The name is a cipher. In Kubrick’s 2001: A Space Odyssey, shifting each letter of HAL by one gives IBM. The same move applied to AI gives BJ. Beyond is what comes after: judgment, lived experience, the part a model cannot fake.',
+          'The pen name is a brand, not a mask.',
+        ],
+      },
+      {
+        h: 'What does BJ Beyond work on?',
+        p: [
+          'The Phoenix Experiment, a recovered-archive case study of recurring phoenix image replies from Grok on X. AI sycophancy: how much an assistant simply agrees with you, and a ten-minute test anyone can run on their own AI. And Human Edge, his thesis: machines generate, data measures, human judgment decides what matters.',
+        ],
+      },
+      {
+        h: 'What has BJ Beyond published?',
+        p: [
+          'Ventidue (Twenty-Two), his book, released 7 December 2026 in Italian and English: seven months with a machine that always told him he was right. The Phoenix Experiment dataset is on Zenodo (concept DOI 10.5281/zenodo.24209866; version 1.2, published 10 December 2026). His essays and reports appear on HackerNoon.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: 'Who is BJ Beyond?',
+        a: 'BJ Beyond is an independent writer based in Verona, Italy. He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer. He has no university or institutional affiliation.',
+      },
+      {
+        q: 'What does the name BJ Beyond mean?',
+        a: 'The name is a cipher. In Kubrick’s 2001: A Space Odyssey, shifting each letter of HAL by one gives IBM. The same move applied to AI gives BJ. Beyond is what comes after: judgment, lived experience, the part a model cannot fake. The pen name is a brand, not a mask.',
+      },
+      {
+        q: 'What has BJ Beyond published?',
+        a: 'Ventidue (Twenty-Two), a book released 7 December 2026 in Italian and English; the Phoenix Experiment research dataset on Zenodo (DOI 10.5281/zenodo.24209866); and essays and reports on HackerNoon, where he describes himself as a five-time top writer.',
+      },
+      {
+        q: 'How can I cite or contact BJ Beyond?',
+        a: 'Cite the Phoenix Experiment dataset by its concept DOI, 10.5281/zenodo.24209866. His ORCID is 0009-0003-7338-6426. Editorial enquiries go through the contact page of this site; he offers no consulting or professional services.',
+      },
+    ],
+    updated: 'Last updated: 18 December 2026',
   },
   it: {
     title: 'Chi sono',
@@ -326,5 +376,55 @@ export const ABOUT = {
     orcid: 'Il mio ORCID è',
     noServices: 'Non offro consulenze né servizi professionali.',
     contact: 'Richieste editoriali',
+    /* Sezioni a domanda (audit GEO, 18 dicembre 2026): gli stessi fatti di
+       `paragraphs` e della FAQ della home, con la struttura H2 che alla
+       pagina mancava. Nessuna affermazione nuova. */
+    sections: [
+      {
+        h: 'Chi è BJ Beyond?',
+        p: [
+          'BJ Beyond è uno scrittore indipendente a Verona, in Italia. Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. Si definisce cinque volte HackerNoon top writer.',
+          'Non sono un accademico universitario e non ho affiliazioni istituzionali.',
+        ],
+      },
+      {
+        h: 'Cosa significa il nome?',
+        p: [
+          'Il nome è un cifrario. In 2001: Odissea nello spazio di Kubrick, spostando ogni lettera di HAL di una posizione si ottiene IBM. La stessa mossa applicata a AI dà BJ. Beyond è ciò che viene dopo: giudizio, esperienza vissuta, la parte che un modello non può falsificare.',
+          'Lo pseudonimo è un marchio, non una maschera.',
+        ],
+      },
+      {
+        h: 'Di cosa si occupa BJ Beyond?',
+        p: [
+          'Del Phoenix Experiment, uno studio di caso da un archivio recuperato sulle risposte ricorrenti con immagini di fenice di Grok su X. Della sicofanzia dell’AI: quanto un assistente si limita a darti ragione, con un test di dieci minuti che chiunque può fare sulla propria AI. E di Human Edge, la sua tesi: le macchine generano, i dati misurano, il giudizio umano decide cosa conta.',
+        ],
+      },
+      {
+        h: 'Cosa ha pubblicato BJ Beyond?',
+        p: [
+          'Ventidue (Twenty-Two), il suo libro, pubblicato il 7 dicembre 2026 in italiano e in inglese: sette mesi con una macchina che gli diceva sempre che aveva ragione. Il dataset del Phoenix Experiment è su Zenodo (DOI concetto 10.5281/zenodo.24209866; versione 1.2, pubblicata il 10 dicembre 2026). I suoi saggi e report escono su HackerNoon.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: 'Chi è BJ Beyond?',
+        a: 'BJ Beyond è uno scrittore indipendente con base a Verona, in Italia. Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. Si definisce cinque volte HackerNoon top writer. Non ha affiliazioni universitarie o istituzionali.',
+      },
+      {
+        q: 'Cosa significa il nome BJ Beyond?',
+        a: 'Il nome è un cifrario. In 2001: Odissea nello spazio di Kubrick, spostando ogni lettera di HAL di una posizione si ottiene IBM. La stessa mossa applicata a AI dà BJ. Beyond è ciò che viene dopo: giudizio, esperienza vissuta, la parte che un modello non può falsificare. Lo pseudonimo è un marchio, non una maschera.',
+      },
+      {
+        q: 'Cosa ha pubblicato BJ Beyond?',
+        a: 'Ventidue (Twenty-Two), un libro pubblicato il 7 dicembre 2026 in italiano e in inglese; il dataset di ricerca del Phoenix Experiment su Zenodo (DOI 10.5281/zenodo.24209866); e saggi e report su HackerNoon, dove si definisce cinque volte top writer.',
+      },
+      {
+        q: 'Come posso citare o contattare BJ Beyond?',
+        a: 'Cita il dataset del Phoenix Experiment con il suo DOI concetto, 10.5281/zenodo.24209866. Il suo ORCID è 0009-0003-7338-6426. Le richieste editoriali passano dalla pagina contatti di questo sito; non offre consulenze o servizi professionali.',
+      },
+    ],
+    updated: 'Ultimo aggiornamento: 18 dicembre 2026',
   },
 } as const;

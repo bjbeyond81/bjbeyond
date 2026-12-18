@@ -236,6 +236,32 @@ export function GuideArticle({ lang, guide: g }: { lang: GuideLang; guide: Guide
                   ))}
                 </ul>
               ) : null}
+              {s.table ? (
+                <div className="mt-6 overflow-x-auto">
+                  <table className="w-full border-collapse border-y border-rule text-left">
+                    <thead>
+                      <tr className="border-b border-rule">
+                        {s.table.head.map((h) => (
+                          <th key={h} scope="col" className="py-2 pr-4 text-meta font-normal text-mist-300">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {s.table.rows.map((row, ri) => (
+                        <tr key={ri} className="border-b border-rule align-top last:border-b-0">
+                          {row.map((cell, ci) =>
+                            ci === 0 ? (
+                              <th key={ci} scope="row" className="py-3 pr-4 text-body font-normal text-paper">{inline(cell, lang, cites)}</th>
+                            ) : (
+                              <td key={ci} className="py-3 pr-4 text-body font-light text-mist-200">{inline(cell, lang, cites)}</td>
+                            ),
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : null}
             </section>
           ))}
 

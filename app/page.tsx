@@ -44,8 +44,9 @@ import { RESULTS_PATH, TEST_PATH } from '@/lib/agreement-test';
 import { GUIDE_HUB } from '@/lib/guides';
 import { SiteSchema } from '@/components/chrome/SiteSchema';
 import { ConsentToggle } from '@/components/chrome/Consent';
-import { BOOK_22 } from '@/components/sections/BookLaunch';
+import { BOOK_22, book22SchemaNodes } from '@/components/sections/BookLaunch';
 import { graph, SITE, webPage, HackerNoonBadge } from '@/components/oneclaim/pages';
+import { PERSON_ID } from '@/lib/schema';
 
 const t = {
   ...HOME.en,
@@ -150,7 +151,9 @@ export default function Page() {
         data={graph(
           webPage('WebPage', OC_PATHS.home.en, t.title, t.description, 'en', {
             about: { '@id': `${SITE}/phoenix/#record` },
+            dateModified: '2026-12-18',
           }),
+          ...book22SchemaNodes(PERSON_ID),
         )}
       />
       <script

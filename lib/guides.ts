@@ -18,6 +18,10 @@ export interface GuideSection {
   h: string;
   p?: string[];
   list?: string[];
+  /** A real comparison table (GEO audit, 18 Dec 2026): header labels and
+      rows of cells; cell text goes through the same inline() renderer as
+      paragraphs, so [source] markers keep working inside cells. */
+  table?: { head: string[]; rows: string[][] };
 }
 
 export interface Guide {

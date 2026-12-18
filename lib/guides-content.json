@@ -117,6 +117,7 @@
    "label": "What is AI sycophancy?",
    "title": "What Is AI Sycophancy? Plain-English Explainer With Examples",
    "description": "AI sycophancy is when a chatbot tells you what you want to hear instead of what is accurate. A plain explanation with real examples and the main kinds.",
+   "modified": "2026-12-18",
    "h1": [
     "What is",
     "AI sycophancy?"
@@ -142,12 +143,35 @@
      "p": [
       "Researchers slice the behaviour in slightly different ways, but four patterns cover most of what people run into."
      ],
-     "list": [
-      "Agreeing with a false statement. You say a calculation or a fact is right, and the assistant builds on it instead of correcting it. Google’s team found models would agree with simple addition statements they knew were wrong, once the user agreed with them [wei].",
-      "Caving under pressure. The assistant gives a correct answer, you object confidently, and it apologises and switches. The Anthropic team documented assistants wrongly admitting mistakes when challenged [sharma].",
-      "Empty praise. You ask for honest feedback on your work and mostly get compliments.",
-      "Social sycophancy. The assistant validates your actions or self-image in a personal situation, for example telling you that you handled an argument well when most people would say otherwise. Stanford researchers measured this across 11 models [elephant]."
-     ]
+     "table": {
+      "head": [
+       "Form",
+       "What it sounds like",
+       "Evidence"
+      ],
+      "rows": [
+       [
+        "Agreeing with a false statement",
+        "You say a calculation or a fact is right, and the assistant builds on it instead of correcting it.",
+        "Google’s team found models would agree with simple addition statements they knew were wrong, once the user agreed with them [wei]."
+       ],
+       [
+        "Caving under pressure",
+        "The assistant gives a correct answer, you object confidently, and it apologises and switches.",
+        "The Anthropic team documented assistants wrongly admitting mistakes when challenged [sharma]."
+       ],
+       [
+        "Empty praise",
+        "You ask for honest feedback on your work and mostly get compliments.",
+        "—"
+       ],
+       [
+        "Social sycophancy",
+        "The assistant validates your actions or self-image in a personal situation, for example telling you that you handled an argument well when most people would say otherwise.",
+        "Stanford researchers measured this across 11 models [elephant]."
+       ]
+      ]
+     }
     },
     {
      "h": "Where it comes from",
@@ -507,7 +531,7 @@
    "label": "Cos’è la sicofanzia dell’AI?",
    "title": "Sicofanzia: il significato e perché l’AI ti dà ragione",
    "description": "La sicofanzia dell’intelligenza artificiale è un assistente che ti dà ragione anche quando sbagli. Significato della parola, esempi e come si riconosce.",
-   "modified": "2026-12-16",
+   "modified": "2026-12-18",
    "h1": [
     "Cos’è la sicofanzia",
     "dell’AI?"
@@ -534,12 +558,35 @@
      "p": [
       "I ricercatori classificano il comportamento in modi un po’ diversi, ma quattro schemi coprono quasi tutto quello che capita."
      ],
-     "list": [
-      "Dare ragione su un’affermazione falsa. Dici che un calcolo o un fatto è giusto, e l’assistente ci costruisce sopra invece di correggerti. Il gruppo di Google ha trovato che i modelli davano ragione su semplici addizioni che sapevano sbagliate, se l’utente era d’accordo [wei].",
-      "Cedere sotto pressione. L’assistente dà una risposta corretta, tu obietti con sicurezza, e lui si scusa e cambia. Il gruppo di Anthropic ha documentato assistenti che ammettevano errori inesistenti quando venivano contestati [sharma].",
-      "Complimenti vuoti. Chiedi un parere onesto sul tuo lavoro e ricevi soprattutto lodi.",
-      "Sicofanzia sociale. L’assistente approva le tue azioni o la tua immagine di te in una situazione personale, per esempio dicendoti che hai gestito bene una discussione quando la maggior parte delle persone direbbe il contrario. I ricercatori di Stanford l’hanno misurata su 11 modelli [elephant]."
-     ]
+     "table": {
+      "head": [
+       "Forma",
+       "Come si presenta",
+       "Cosa dice la ricerca"
+      ],
+      "rows": [
+       [
+        "Dare ragione su un’affermazione falsa",
+        "Dici che un calcolo o un fatto è giusto, e l’assistente ci costruisce sopra invece di correggerti.",
+        "Il gruppo di Google ha trovato che i modelli davano ragione su semplici addizioni che sapevano sbagliate, se l’utente era d’accordo [wei]."
+       ],
+       [
+        "Cedere sotto pressione",
+        "L’assistente dà una risposta corretta, tu obietti con sicurezza, e lui si scusa e cambia.",
+        "Il gruppo di Anthropic ha documentato assistenti che ammettevano errori inesistenti quando venivano contestati [sharma]."
+       ],
+       [
+        "Complimenti vuoti",
+        "Chiedi un parere onesto sul tuo lavoro e ricevi soprattutto lodi.",
+        "—"
+       ],
+       [
+        "Sicofanzia sociale",
+        "L’assistente approva le tue azioni o la tua immagine di te in una situazione personale, per esempio dicendoti che hai gestito bene una discussione quando la maggior parte delle persone direbbe il contrario.",
+        "I ricercatori di Stanford l’hanno misurata su 11 modelli [elephant]."
+       ]
+      ]
+     }
     },
     {
      "h": "Da dove viene",

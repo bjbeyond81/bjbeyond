@@ -52,6 +52,29 @@ const JOURNAL_URL = 'https://bjbeyond81.github.io/studio/';
 const AMAZON_AUTHOR_URL = 'https://www.amazon.com/author/bjbeyond';
 /* The owner's channel (@Bj_Beyond). NOT youtube.com/@bjbeyond, which is someone else's. */
 const YOUTUBE_URL = 'https://www.youtube.com/@Bj_Beyond';
+/* The author's Goodreads page (author ID 72131676, verified 14 Dec 2026). */
+const GOODREADS_AUTHOR_URL = 'https://www.goodreads.com/author/show/72131676.BJ_Beyond';
+const ORCID_URL = 'https://orcid.org/0009-0003-7338-6426';
+const WIKIDATA_URL = 'https://www.wikidata.org/wiki/Q141600525';
+
+/**
+ * The Person's canonical `sameAs`: ONE list, merged from the profiles the
+ * Organization node derives from `SOCIAL` plus the scholarly and book
+ * records (ORCID, Wikidata, Goodreads) that belong to the person rather
+ * than the brand accounts. Two different Person lists used to be served in
+ * different blocks (GEO audit, 18 Dec 2026); this is the single list every
+ * Person node uses.
+ */
+const PERSON_SAME_AS = [
+  ...SOCIAL.map((social) => social.href),
+  'https://github.com/bjbeyond81',
+  YOUTUBE_URL,
+  AMAZON_AUTHOR_URL,
+  JOURNAL_URL,
+  ORCID_URL,
+  WIKIDATA_URL,
+  GOODREADS_AUTHOR_URL,
+];
 
 /**
  * One `@graph` rather than two script tags, which is how you say that these
@@ -138,14 +161,7 @@ export function siteSchema() {
           '@type': 'Place',
           address: { '@type': 'PostalAddress', addressLocality: 'Verona', addressCountry: 'IT' },
         },
-        sameAs: [
-          'https://x.com/Bj_Beyond',
-          'https://hackernoon.com/u/bj_beyond',
-          'https://bjbeyond.substack.com',
-          AMAZON_AUTHOR_URL,
-          JOURNAL_URL,
-          'https://orcid.org/0009-0003-7338-6426',
-        ],
+        sameAs: PERSON_SAME_AS,
       },
       {
         '@type': 'WebSite',

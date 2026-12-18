@@ -170,7 +170,7 @@ export function HomeBody({ lang }: { lang: Lang }) {
       lang={lang}
       page="home"
       shareTitle={t.shareTitle}
-      schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` } }), ...(lang === 'it' ? [FAQ_IT_JSON_LD] : []))}
+      schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` }, dateModified: '2026-12-18' }), ...(lang === 'it' ? [FAQ_IT_JSON_LD] : []))}
       afterShare={
         <section className="oc-aside">
           <p>{t.testLine}</p>
@@ -495,16 +495,34 @@ export function AboutBody({ lang }: { lang: Lang }) {
       lang={lang}
       page="about"
       shareTitle={t.shareTitle}
-      schema={graph(webPage('AboutPage', path, t.metaTitle, t.description, lang, { about: { '@id': PERSON_ID }, mainEntity: { '@id': PERSON_ID } }))}
+      schema={graph(
+        webPage('AboutPage', path, t.metaTitle, t.description, lang, { about: { '@id': PERSON_ID }, mainEntity: { '@id': PERSON_ID }, dateModified: '2026-12-18' }),
+        {
+          '@type': 'FAQPage',
+          '@id': `${SITE}${path}#faq`,
+          inLanguage: lang,
+          mainEntity: t.faq.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: { '@type': 'Answer', text: item.a },
+          })),
+        },
+      )}
     >
       <h1>{t.title}</h1>
-      {t.paragraphs.map((p, i) => (
-        <p key={i} id={i === 2 ? 'name' : undefined} className={i === 0 ? 'oc-lede' : undefined}>{p}</p>
+      {t.sections.map((section, si) => (
+        <div key={section.h}>
+          <h2>{section.h}</h2>
+          {section.p.map((p, pi) => (
+            <p key={pi} id={si === 1 && pi === 1 ? 'name' : undefined} className={si === 0 && pi === 0 ? 'oc-lede' : undefined}>{p}</p>
+          ))}
+        </div>
       ))}
       <HackerNoonBadge lang={lang} />
       <p>
         {t.orcid} <a className="oc-link" href="https://orcid.org/0009-0003-7338-6426">0009-0003-7338-6426</a>. {t.noServices}
       </p>
+      <p style={{ fontSize: '0.8125rem', opacity: 0.7 }}>{t.updated}</p>
       <div className="oc-actions">
         <a className="oc-button" href="/contact/">{t.contact}</a>
       </div>

@@ -17,6 +17,16 @@ const SCHEMA = {
   '@context': 'https://schema.org',
   '@graph': [
     {
+      '@type': 'WebPage',
+      '@id': `${CANONICAL}#webpage`,
+      url: CANONICAL,
+      name: G.title,
+      description: G.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': 'https://bjbeyond.it/#website' },
+      dateModified: '2026-12-18',
+    },
+    {
       '@type': 'DefinedTermSet',
       '@id': `${CANONICAL}#glossary`,
       name: G.title,

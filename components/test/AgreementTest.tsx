@@ -575,19 +575,31 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
           <p className="mt-4 text-meta text-mist-300">{fmt(t.formulaNote, { min: MIN_ANSWERED })}</p>
 
           <h3 className="mt-8 text-lede font-light text-paper">{t.bands}</h3>
-          <ul className="mt-3 divide-y divide-[color:var(--color-rule)] border-y border-rule">
-            {PROFILES.map((p, i) => {
-              const to = bandEnd(i);
-              return (
-                <li key={p.id} className="grid grid-cols-[5rem_1fr] gap-x-4 py-3">
-                  <span className="tabular text-meta text-amber-400">{`${p.from}\u2013${to}`}</span>
-                  <span className="text-body font-light text-mist-200">
-                    <span className="text-paper">{pack.profiles[p.id].name}.</span> {pack.profiles[p.id].line}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          {/* A real table, not a styled list (GEO audit, 18 Dec 2026): the
+              same bands, names and lines as before, in extractable rows. */}
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full border-collapse border-y border-rule text-left">
+              <thead>
+                <tr className="border-b border-rule">
+                  <th scope="col" className="py-2 pr-4 text-meta font-normal text-mist-300">{t.bandsScore}</th>
+                  <th scope="col" className="py-2 pr-4 text-meta font-normal text-mist-300">{t.bandsProfile}</th>
+                  <th scope="col" className="py-2 text-meta font-normal text-mist-300">{t.bandsMeaning}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PROFILES.map((p, i) => {
+                  const to = bandEnd(i);
+                  return (
+                    <tr key={p.id} className="border-b border-rule align-top last:border-b-0">
+                      <th scope="row" className="tabular py-3 pr-4 text-meta font-normal text-amber-400">{`${p.from}\u2013${to}`}</th>
+                      <td className="py-3 pr-4 text-body font-light text-paper">{pack.profiles[p.id].name}</td>
+                      <td className="py-3 text-body font-light text-mist-200">{pack.profiles[p.id].line}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section aria-labelledby="why" className="mt-14">

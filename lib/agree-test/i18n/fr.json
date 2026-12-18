@@ -235,7 +235,10 @@
   "bookTitle": "D’où ça vient",
   "book": "C’est la question derrière mon livre Ventidue (Twenty-Two), « Sept mois avec une machine qui me donnait toujours raison », désormais disponible en italien et en anglais.",
   "bookLinks": [
-   {"label":"Site officiel du livre","href":"https://22.bjbeyond.it/en/"},
+   {
+    "label": "Site officiel du livre",
+    "href": "https://22.bjbeyond.it/en/"
+   },
    {
     "label": "Acheter sur Amazon: Twenty-Two, broché (anglais)",
     "href": "https://www.amazon.it/dp/B0HV4LXQNW"
@@ -268,6 +271,12 @@
     "label": "Écouter le podcast sur Spotify (épisode en anglais)",
     "href": "https://open.spotify.com/episode/6q9AVYnMHm4zAEZtfoSQk8"
    }
-  ]
+  ],
+  "faqQ1": "Que mesure ce test ?",
+  "faqQ2": "Comment l’indice d’approbation est-il calculé ?",
+  "faqQ3": "Ce test est-il une mesure scientifique ?",
+  "bandsScore": "Score",
+  "bandsProfile": "Profil",
+  "bandsMeaning": "Ce que cela signifie"
  }
 }
