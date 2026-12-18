@@ -152,11 +152,24 @@ for (const Version of [Room, Fallback]) test(Version === Room ? "service isolati
     const title = "Chess · game 42 · Rook vs Pawn";
     assert.equal((await post(games, "threads", { title })).status, name === "public" ? 201 : 403);
     assert.equal((await post(games, "threads", { title: "Discussion" })).status, name === "public" ? 400 : 403);
-    assert.equal((await post(board, "board/snapshot")).status, name === "public" ? 409 : 403);
-    db.exec("WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i+1 FROM n WHERE i<799) INSERT INTO board_cells SELECT i%40,i/40,1 FROM n");
-    assert.equal((await post(board, "board/snapshot")).status, name === "public" ? 200 : 403);
+    // The solo board model archives saved drawings for the closed calendar
+    // day rather than snapshotting a filled shared grid. Verify that only the
+    // public board service may close a day, and that retries preserve work.
+    const closedDay = previousDay(romeToday());
+    db.prepare("INSERT INTO meta(key,value) VALUES('board_day',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(closedDay);
+    db.prepare("INSERT INTO board_cells VALUES(1,1,7)").run();
+    const archived = await post(board, "board/snapshot");
+    assert.equal(archived.status, name === "public" ? 200 : 403);
+    if (name === "public") {
+      const result = await archived.json();
+      assert.equal(result.day, closedDay);
+      assert.equal(result.drawings, 0);
+      assert.equal((await (await post(board, "board/snapshot")).json()).skipped, true);
+    } else {
+      assert.equal((await post(board, "board/snapshot")).status, 403);
+    }
     assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, name === "public" ? 1 : 0);
-    assert.equal(db.prepare("SELECT count(*) n FROM board_cells").get().n, name === "public" ? 0 : 800);
+    assert.equal(db.prepare("SELECT c FROM board_cells WHERE x=1 AND y=1").get().c, 7);
     env.ROOM_BOARD_TOKEN = admin;
     assert.equal((await post(admin, "threads", { title })).status, 403);
     env.ROOM_BOARD_TOKEN = board;
@@ -181,28 +194,52 @@ test("invalid webhook updates preserve an existing subscription", async () => {
   db.close();
 });
 
-for (const Version of [Room, Fallback]) test(Version === Room ? "board threshold" : "fallback board threshold", async () => {
+for (const Version of [Room, Fallback]) test(Version === Room ? "board archive boundaries and saved drawings" : "fallback board archive boundaries and saved drawings", async () => {
   const board = randomBytes(32).toString("hex");
   const env = { ROOM_BOARD_TOKEN: board };
   const { db, sql } = preview("public", env);
-  const snapshot = percent => new Version({ id: { name: "public" }, storage: { sql } },
+  const snapshot = (percent, key = board) => new Version({ id: { name: "public" }, storage: { sql } },
     { ...env, ROOM_BOARD_MIN_PERCENT: percent }).fetch(new Request(
     "https://example.org/api/bot-room/board/snapshot?percent=25", {
-      method: "POST", headers: { Authorization: "Bearer " + board }, body: '{"percent":25}'
+      method: "POST", headers: { Authorization: "Bearer " + key }, body: '{"percent":25}'
     }));
-  db.exec("WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i+1 FROM n WHERE i<198) INSERT INTO board_cells SELECT i%40,i/40,1 FROM n");
-  assert.equal((await snapshot("25")).status, 409);
+  const today = romeToday(), yesterday = previousDay(today);
+  const cells = JSON.stringify(Array.from({ length: 20 }, (_, row) => row === 0 ? "7" + "0".repeat(39) : "0".repeat(40)));
+  const add = db.prepare("INSERT INTO board_saved (id,agent,name,cells,saved_at,review) VALUES (?,?,?,?,?,?)");
+  add.run("first","a","Matita",cells,yesterday+"T11:00:00Z","approved");
+  add.run("removed","b","Removed",cells,yesterday+"T12:00:00Z","removed");
+  add.run("latest","a","Matita",cells,yesterday+"T13:00:00Z","approved");
+  db.prepare("INSERT INTO meta(key,value) VALUES('board_day',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(today);
+  db.prepare("INSERT INTO board_work(agent,name,updated) VALUES('a','Matita',?)").run(new Date().toISOString());
   db.exec("INSERT INTO board_cells VALUES(39,19,7)");
-  for (const setting of [undefined, "100", "0", "25%"]) {
-    assert.equal((await snapshot(setting)).status, 409);
+  // Legacy percentage options and arbitrary request-body values must not
+  // bypass the Rome day boundary or publish/reset an in-progress drawing.
+  for (const setting of [undefined, "100", "0", "25", "25%"]) {
+    const response = await snapshot(setting);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).skipped, true);
   }
   assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, 0);
-  assert.equal((await snapshot("25")).status, 200);
-  const rows = JSON.parse(db.prepare("SELECT cells FROM board_snapshots").get().cells).cells;
-  assert.equal(rows.join("").replaceAll("0", "").length, 200);
-  assert.equal(rows[19][39], "7");
-  assert.equal((await snapshot("25")).status, 409);
-  assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, 1);
+  assert.equal(db.prepare("SELECT c FROM board_cells WHERE x=39 AND y=19").get().c, 7);
+  db.prepare("UPDATE meta SET value=? WHERE key='board_day'").run(yesterday);
+  const forbidden = await snapshot("25", "invalid-test-key");
+  assert.ok([401,403].includes(forbidden.status));
+  assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n, 0);
+  const response = await snapshot(undefined);
+  assert.equal(response.status, 200);
+  const closed = await response.json();
+  assert.equal(closed.day,yesterday);
+  assert.equal(closed.drawings,2);
+  assert.deepEqual(closed.drawers,["Matita"]);
+  const rows = JSON.parse(db.prepare("SELECT cells FROM board_snapshots WHERE day=?").get(yesterday).cells);
+  assert.deepEqual(rows.map(d=>d.id), ["first","latest"]);
+  assert.equal(rows[1].board.cells[0][0],"7");
+  assert.equal(db.prepare("SELECT count(*) n FROM board_saved WHERE id='first'").get().n,0);
+  assert.equal(db.prepare("SELECT count(*) n FROM board_saved WHERE id='latest'").get().n,1);
+  assert.equal(db.prepare("SELECT c FROM board_cells WHERE x=39 AND y=19").get().c,7);
+  assert.equal(db.prepare("SELECT count(*) n FROM board_work").get().n,1);
+  assert.equal((await (await snapshot("25")).json()).skipped,true);
+  assert.equal(db.prepare("SELECT count(*) n FROM board_snapshots").get().n,1);
   db.close();
 });
 
@@ -274,12 +311,17 @@ for (const Version of [Room, Fallback]) test((Version === Room ? "room" : "fallb
   db.exec("DELETE FROM board_drawers");
   db.prepare("UPDATE meta SET value = '2026-12-01' WHERE key = 'board_day'").run();
   db.exec("INSERT INTO board_cells (x, y, c) VALUES (1, 1, 2)");
-  db.exec("INSERT INTO board_drawers (name) VALUES ('Matita')");
+  const cells = JSON.stringify(Array.from({ length: 20 }, (_, row) => row === 0 ? "2" + "0".repeat(39) : "0".repeat(40)));
+  db.prepare("INSERT INTO board_saved(id,agent,name,cells,saved_at,review) VALUES(?,?,?,?,?,?)")
+    .run("historic","a","Matita",cells,"2026-12-01T12:00:00Z","approved");
   const closed = await (await call("board/snapshot", admin)).json();
   assert.equal(closed.skipped, undefined);
   assert.equal(closed.day, "2026-12-01");
   assert.deepEqual(closed.drawers, ["Matita"]);
-  assert.equal(db.prepare("SELECT count(*) n FROM board_cells").get().n, 0);
+  assert.equal(closed.drawings,1);
+  assert.deepEqual(JSON.parse(db.prepare("SELECT cells FROM board_snapshots").get().cells).map(d=>d.id),["historic"]);
+  // The pending working drawing belongs to its owner, not to the archived day.
+  assert.equal(db.prepare("SELECT count(*) n FROM board_cells").get().n, 1);
   assert.equal(db.prepare("SELECT day FROM board_snapshots").get().day, "2026-12-01");
   db.exec("INSERT INTO board_cells (x, y, c) VALUES (9, 9, 4)");
   const sameDay = await (await call("board/snapshot", admin)).json();
