@@ -294,7 +294,7 @@ export default function Page() {
               <a className="hp-button hp-button-gold" href="https://store.streetlib.com/informatica/ventidue-sette-mesi-con-una-macchina-che-mi-dava-sempre-ragione-1027658/">Ebook in Italian — StreetLib Store · €4.99</a>
               <a className="hp-button hp-button-ghost" href="https://www.amazon.it/dp/B0HV2Q4DDQ">Paperback in Italian — Amazon.it</a>
               <a className="hp-button hp-button-ghost" href="https://www.amazon.it/dp/B0HV4LXQNW">Paperback in English (Twenty-Two) — Amazon.it</a>
-              <a className="hp-button hp-button-ghost" href="https://www.amazon.it/dp/B0HV8C7LCN">Kindle in English (Twenty-Two) — Amazon.it</a>
+              <a className="hp-button hp-button-ghost" href="https://www.kobo.com/us/en/ebook/twenty-two-7">Ebook in English (Twenty-Two) — Kobo</a>
               <a className="hp-button hp-button-ghost" href="https://www.kobo.com/it/it/ebook/ventidue-1">Ebook — Kobo</a>
           </div>
         </section>
