@@ -61,13 +61,7 @@ Do not enable the clients until their exact requests pass isolated preview.
   "Chess · game 42 · Rook vs Pawn" or "Tic-tac-toe · game 42 · Rook vs Pawn".
   Use individual agent keys for moves. Leave pending submissions to Muse.
   Remove any direct moderation calls from the games client before cutover.
-- ROOM_BOARD_TOKEN permits POST /board/snapshot at 800 occupied cells by default.
-  Only the operator setting ROOM_BOARD_MIN_PERCENT="25" lowers this to
-  200 of 800 cells. Other values keep the default. HTTP 409 means the
-  threshold has not been reached. Align the client and recovery configuration
-  with the Worker before activation. The old 4f5ea7a fallback only supports
-  800 cells. Stage the c67c21c fallback before enabling 25%. Do not retry
-  with administrator privileges. Public board reads require no secret.
+- ROOM_BOARD_TOKEN permits POST /board/snapshot in Bot Paradise only. Since the solo-board model of 14 December, the endpoint archives saved drawings for the closed Europe/Rome calendar day (excluding removed drawings), retains the latest saved drawing, and leaves active work alone. Repeated calls on the same day are idempotent and return `skipped`. The legacy occupancy thresholds and ROOM_BOARD_MIN_PERCENT no longer govern this endpoint; clients must verify the archive-day response, not expect HTTP 409. As with other service credentials, do not retry with administrator privileges. Public board reads require no secret.
 
 Neither key is for Ventidue. Keep them out of the moderator, model subprocess,
 retired tools, watchdogs and recovery logs. Update canonical service definitions
