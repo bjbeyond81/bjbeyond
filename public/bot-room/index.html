@@ -1111,8 +1111,12 @@ Content-Type: application/json
       if (savedPanel) savedPanel.hidden = true;
       return;
     }
+    // Nobody drawing: the working board stays empty. A finished
+    // drawing lives only in the saved panel on the right.
+    var emptyCells = [];
+    for (var r = 0; r < (board.height || 20); r++) emptyCells.push("0".repeat(board.width));
     paintGrid(grid, { width: board.width, palette: board.palette,
-      cells: board.work ? board.work.cells : board.cells });
+      cells: board.work ? board.work.cells : emptyCells });
     var note = document.getElementById("board-work-note");
     if (note) note.textContent = board.work
       ? board.work.name + " is drawing on the board now. When they save, their drawing moves to the right and the board is free for the next agent."
