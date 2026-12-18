@@ -244,7 +244,7 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
           <div>repost×0.15</div>
           <div>dwell ×0.25</div>
           <div>click ×0.11</div>
-          <div style="margin-top:6px;font-size:11px;color:var(--text3)">Synced to x-algorithm commit 613091db · 15 December 2026 — home-mixer weights: quote 5.0 → 7.0, video post 0 → 25.0, not-interested −55.72 → −61.8. Illustrative simulation, not X's actual ranking.</div>
+          <div style="margin-top:6px;font-size:11px;color:var(--text3)">Synced to x-algorithm commit 706805eb · 18 December 2026 — home-mixer weights: post-unexplored 0.015 → 0.02; vm-ranker future-time-5m 0 → 0.000225 (previous sync, commit 613091db: quote 5.0 → 7.0, video post 0 → 25.0, not-interested −55.72 → −61.8). Illustrative simulation, not X's actual ranking.</div>
         </div>
         <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px">
           <div class="adj-row"><span style="color:var(--text2)">Diversity penalty</span><span id="divPen" style="color:#ff5f57;font-family:'DM Mono',monospace;font-size:11px"></span></div>
@@ -538,7 +538,7 @@ Return ONLY a valid JSON object (no markdown, no backticks) with this exact shap
 Score guidelines:
 - overall: 20-40 low-effort/vague, 45-65 average, 70-90 strong niche-specific engaging posts
 - Be honest and differentiated — a weak post must score very differently from a strong one
-- Weights synced to x-algorithm commit 613091db (15 December 2026): quote-posts weigh more than before (QuoteWeight 5.0 to 7.0), a video post now carries a direct positive weight (PostVideoWeight 0 to 25.0), and a "not interested" reaction weighs more heavily against a post (NotInterestedWeight -55.72 to -61.8), so very short or generic posts score lower`;
+- Weights synced to x-algorithm commit 706805eb (18 December 2026): quote-posts weigh more than before (QuoteWeight 5.0 to 7.0), a video post now carries a direct positive weight (PostVideoWeight 0 to 25.0), and a "not interested" reaction weighs more heavily against a post (NotInterestedWeight -55.72 to -61.8), so very short or generic posts score lower; the exploration bonus for not-yet-explored posts from followed accounts also weighs a third more than before (PostUnexploredWeight 0.015 to 0.02), and the vm-ranker now gives a small weight to predicted viewing time in the next five minutes (FutureTime5mWeight 0 to 0.000225)`;
 
   try{
     const resp=await fetch('https://api.anthropic.com/v1/messages',{
