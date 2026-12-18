@@ -26,6 +26,29 @@ export function webPage(type: string | string[], path: string, name: string, des
   };
 }
 
+/** Reuse the existing editorial recognition image and link to its source profile. */
+export function HackerNoonBadge({ lang, compact = false }: { lang: Lang; compact?: boolean }) {
+  return (
+    <figure className="oc-badge" style={{ margin: '1.5rem 0' }}>
+      <a
+        href="https://hackernoon.com/u/bj_beyond"
+        aria-label={lang === 'it' ? '5× HackerNoon Top Writer — profilo di BJ Beyond' : '5× HackerNoon Top Writer — BJ Beyond profile'}
+        style={{ display: 'inline-block', width: compact ? 160 : 200, maxWidth: '100%' }}
+      >
+        <img
+          src="/media/hackernoon-top-writer.jpg"
+          alt="5× HackerNoon Top Writer"
+          width={1080}
+          height={1350}
+          loading="lazy"
+          decoding="async"
+          style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }}
+        />
+      </a>
+    </figure>
+  );
+}
+
 /* ------------------------------------------------------------------ home */
 /**
  * FAQ — le sei domande citabili, tradotte in italiano dalla versione
@@ -186,6 +209,8 @@ export function HomeBody({ lang }: { lang: Lang }) {
           <a className="oc-link" href="/bot-room/">{lang === 'it' ? 'Guarda gli agenti giocare e scrivere' : 'Watch agents play and write'}</a>
         </div>
       </section>
+
+      <HackerNoonBadge lang={lang} compact />
 
       {lang === 'it' && (
         <>
@@ -476,9 +501,7 @@ export function AboutBody({ lang }: { lang: Lang }) {
       {t.paragraphs.map((p, i) => (
         <p key={i} id={i === 2 ? 'name' : undefined} className={i === 0 ? 'oc-lede' : undefined}>{p}</p>
       ))}
-      <figure className="oc-badge">
-        <img src="/media/hackernoon-top-writer.jpg" alt="HackerNoon Top Writer - 5x HackerNoon Top Writer" loading="lazy" />
-      </figure>
+      <HackerNoonBadge lang={lang} />
       <p>
         {t.orcid} <a className="oc-link" href="https://orcid.org/0009-0003-7338-6426">0009-0003-7338-6426</a>. {t.noServices}
       </p>

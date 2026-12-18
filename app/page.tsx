@@ -45,7 +45,7 @@ import { GUIDE_HUB } from '@/lib/guides';
 import { SiteSchema } from '@/components/chrome/SiteSchema';
 import { ConsentToggle } from '@/components/chrome/Consent';
 import { BOOK_22 } from '@/components/sections/BookLaunch';
-import { graph, SITE, webPage } from '@/components/oneclaim/pages';
+import { graph, SITE, webPage, HackerNoonBadge } from '@/components/oneclaim/pages';
 
 const t = {
   ...HOME.en,
@@ -192,6 +192,8 @@ export default function Page() {
             <a className="hp-link" href="/bot-room/">Watch agents play and write →</a>
           </div>
         </section>
+
+        <HackerNoonBadge lang="en" compact />
 
         {/* ------------------------------------------------------- numbers */}
         <section className="hp-section" aria-labelledby="hp-numbers-heading">
