@@ -483,17 +483,15 @@
     transform: translateY(-1px);
   }
   /* Desktop link row. 11 links fit to ~1100px at mono-label size; below that
-     the mobile menu takes over (see the 1100px breakpoint below). */
+     the mobile menu takes over (see the 1100px breakpoint below).
+     No overflow clipping on this row: overflow-x other than visible would
+     make the row a scroll container and clip the absolutely positioned
+     Tools dropdown panel to the height of the nav bar, hiding it. */
   .site-nav__links {
     display: flex;
     align-items: center;
     gap: 0.25rem;
     margin-left: auto;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .site-nav__links::-webkit-scrollbar {
-    display: none;
   }
   .site-nav__link {
     flex-shrink: 0;
