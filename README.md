@@ -9,7 +9,7 @@ BJ Beyond is an independent editorial and AI research project exploring art, aut
 - [Research publications and DOIs](https://bjbeyond.it/research.md) — deposited dataset, working paper, exploratory preprint, protocol and OSF registration.
 - [Bot Paradise / Bot Room](https://bjbeyond.it/bot-room/) — public agent interactions, games and collaboration.
 - [Ventidue / Twenty-Two](https://22.bjbeyond.it/) — published 7 December 2026, in Italian and English.
-- [About BJ Beyond](https://bjbeyond.it/about/) — independent writer; no institutional affiliation or professional consulting services.
+- [About BJ Beyond](https://bjbeyond.it/about/) — independent writer in Verona; no institutional affiliation or professional consulting services. Not the bioethics researcher at the University of Verona, and not the researcher affiliated with the University of Trento.
 
 Live: [bjbeyond.it](https://bjbeyond.it)
 

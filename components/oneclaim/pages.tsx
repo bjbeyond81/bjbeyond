@@ -63,7 +63,7 @@ export function HackerNoonBadge({ lang, compact = false }: { lang: Lang; compact
 const FAQ_IT = [
   {
     q: 'Chi è BJ Beyond?',
-    a: "BJ Beyond è uno scrittore indipendente di Verona. Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. Si definisce cinque volte HackerNoon top writer. Non ha affiliazioni universitarie o istituzionali.",
+    a: "BJ Beyond è uno scrittore indipendente con base a Verona, in Italia (ORCID 0009-0003-7338-6426). Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. Si definisce cinque volte HackerNoon top writer. Non ha affiliazioni universitarie o istituzionali. Non è il ricercatore di bioetica dell’Università di Verona, e non è il ricercatore affiliato all’Università di Trento (ORCID 0000-0002-8813-215X).",
   },
   {
     q: "Cos'è il Phoenix Experiment?",
@@ -170,7 +170,7 @@ export function HomeBody({ lang }: { lang: Lang }) {
       lang={lang}
       page="home"
       shareTitle={t.shareTitle}
-      schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` }, dateModified: '2026-12-18' }), ...(lang === 'it' ? [FAQ_IT_JSON_LD] : []))}
+      schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` }, dateModified: '2026-12-20' }), ...(lang === 'it' ? [FAQ_IT_JSON_LD] : []))}
       afterShare={
         <section className="oc-aside">
           <p>{t.testLine}</p>
@@ -496,7 +496,7 @@ export function AboutBody({ lang }: { lang: Lang }) {
       page="about"
       shareTitle={t.shareTitle}
       schema={graph(
-        webPage('AboutPage', path, t.metaTitle, t.description, lang, { about: { '@id': PERSON_ID }, mainEntity: { '@id': PERSON_ID }, dateModified: '2026-12-18' }),
+        webPage('AboutPage', path, t.metaTitle, t.description, lang, { about: { '@id': PERSON_ID }, mainEntity: { '@id': PERSON_ID }, dateModified: '2026-12-20' }),
         {
           '@type': 'FAQPage',
           '@id': `${SITE}${path}#faq`,

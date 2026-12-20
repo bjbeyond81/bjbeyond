@@ -106,7 +106,7 @@ const FAQ = [
   },
   {
     q: 'Who is BJ Beyond?',
-    a: 'BJ Beyond is an independent writer based in Verona, Italy. He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer. He has no university or institutional affiliation.',
+    a: 'BJ Beyond is an independent writer based in Verona, Italy (ORCID 0009-0003-7338-6426). He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer. He has no university or institutional affiliation. He is not the bioethics researcher at the University of Verona, and he is not the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X).',
   },
   {
     q: 'What is the Phoenix Experiment?',
@@ -151,7 +151,7 @@ export default function Page() {
         data={graph(
           webPage('WebPage', OC_PATHS.home.en, t.title, t.description, 'en', {
             about: { '@id': `${SITE}/phoenix/#record` },
-            dateModified: '2026-12-18',
+            dateModified: '2026-12-20',
           }),
           ...book22SchemaNodes(PERSON_ID),
         )}

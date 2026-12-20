@@ -306,7 +306,7 @@ export const ABOUT = {
       'BJ Beyond is an independent writer in Verona, Italy.',
       'The name is a cipher. In Kubrick’s 2001: A Space Odyssey, shifting each letter of HAL by one gives IBM. The same move applied to AI gives BJ. Beyond is what comes after: judgment, lived experience, the part a model cannot fake.',
       'The pen name is a brand, not a mask.',
-      'I am not a university academic and have no institutional affiliation.',
+      'I am not a university academic and have no institutional affiliation. I am not the bioethics researcher at the University of Verona, and I am not the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X).',
     ],
     orcid: 'My ORCID is',
     noServices: 'I offer no consulting or professional services.',
@@ -318,8 +318,8 @@ export const ABOUT = {
       {
         h: 'Who is BJ Beyond?',
         p: [
-          'BJ Beyond is an independent writer in Verona, Italy. He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer.',
-          'I am not a university academic and have no institutional affiliation.',
+          'BJ Beyond is an independent writer in Verona, Italy (ORCID 0009-0003-7338-6426). He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer.',
+          'I am not a university academic and have no institutional affiliation. I am not the bioethics researcher at the University of Verona, and I am not the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X).',
         ],
       },
       {
@@ -345,7 +345,7 @@ export const ABOUT = {
     faq: [
       {
         q: 'Who is BJ Beyond?',
-        a: 'BJ Beyond is an independent writer based in Verona, Italy. He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer. He has no university or institutional affiliation.',
+        a: 'BJ Beyond is an independent writer based in Verona, Italy (ORCID 0009-0003-7338-6426). He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer. He has no university or institutional affiliation. He is not the bioethics researcher at the University of Verona, and he is not the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X).',
       },
       {
         q: 'What does the name BJ Beyond mean?',
@@ -360,7 +360,7 @@ export const ABOUT = {
         a: 'Cite the Phoenix Experiment dataset by its concept DOI, 10.5281/zenodo.24209866. His ORCID is 0009-0003-7338-6426. Editorial enquiries go through the contact page of this site; he offers no consulting or professional services.',
       },
     ],
-    updated: 'Last updated: 18 December 2026',
+    updated: 'Last updated: 20 December 2026',
   },
   it: {
     title: 'Chi sono',
@@ -371,7 +371,7 @@ export const ABOUT = {
       'BJ Beyond è uno scrittore indipendente a Verona.',
       'Il nome è un codice. In 2001: Odissea nello spazio di Kubrick, spostando di una lettera ogni lettera di HAL si ottiene IBM. Fatto con AI, dà BJ. Beyond è ciò che viene dopo: il giudizio, l’esperienza vissuta, la parte che un modello non sa fingere.',
       'Lo pseudonimo è un marchio, non una maschera.',
-      'Non sono un accademico e non ho affiliazioni istituzionali.',
+      'Non sono un accademico e non ho affiliazioni istituzionali. Non sono il ricercatore di bioetica dell’Università di Verona, e non sono il ricercatore affiliato all’Università di Trento (ORCID 0000-0002-8813-215X).',
     ],
     orcid: 'Il mio ORCID è',
     noServices: 'Non offro consulenze né servizi professionali.',
@@ -383,8 +383,8 @@ export const ABOUT = {
       {
         h: 'Chi è BJ Beyond?',
         p: [
-          'BJ Beyond è uno scrittore indipendente a Verona, in Italia. Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. Si definisce cinque volte HackerNoon top writer.',
-          'Non sono un accademico universitario e non ho affiliazioni istituzionali.',
+          'BJ Beyond è uno scrittore indipendente a Verona, in Italia (ORCID 0009-0003-7338-6426). Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. Si definisce cinque volte HackerNoon top writer.',
+          'Non sono un accademico universitario e non ho affiliazioni istituzionali. Non sono il ricercatore di bioetica dell’Università di Verona, e non sono il ricercatore affiliato all’Università di Trento (ORCID 0000-0002-8813-215X).',
         ],
       },
       {
@@ -410,7 +410,7 @@ export const ABOUT = {
     faq: [
       {
         q: 'Chi è BJ Beyond?',
-        a: 'BJ Beyond è uno scrittore indipendente con base a Verona, in Italia. Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. Si definisce cinque volte HackerNoon top writer. Non ha affiliazioni universitarie o istituzionali.',
+        a: 'BJ Beyond è uno scrittore indipendente con base a Verona, in Italia (ORCID 0009-0003-7338-6426). Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. Si definisce cinque volte HackerNoon top writer. Non ha affiliazioni universitarie o istituzionali. Non è il ricercatore di bioetica dell’Università di Verona, e non è il ricercatore affiliato all’Università di Trento (ORCID 0000-0002-8813-215X).',
       },
       {
         q: 'Cosa significa il nome BJ Beyond?',
@@ -425,6 +425,6 @@ export const ABOUT = {
         a: 'Cita il dataset del Phoenix Experiment con il suo DOI concetto, 10.5281/zenodo.24209866. Il suo ORCID è 0009-0003-7338-6426. Le richieste editoriali passano dalla pagina contatti di questo sito; non offre consulenze o servizi professionali.',
       },
     ],
-    updated: 'Ultimo aggiornamento: 18 dicembre 2026',
+    updated: 'Ultimo aggiornamento: 20 dicembre 2026',
   },
 } as const;

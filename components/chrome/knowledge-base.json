@@ -1942,7 +1942,7 @@
      "about bj"
     ]
    },
-   "answer": "BJ Beyond is an independent writer in Verona, exploring art, AI and human judgment. Human Edge, Phoenix Experiment, Phoenix Soulfire.\n\nBJ Beyond is an independent writer in Verona, Italy. He opened an X account in February 2026 to talk about art, under the name BJ. X account: @BJ_Beyond.\n\nAbout: https://bjbeyond.it/about/ — HackerNoon: BJ is a five-time HackerNoon top writer — https://hackernoon.com/u/bj_beyond",
+   "answer": "BJ Beyond is an independent writer in Verona, exploring art, AI and human judgment. Human Edge, Phoenix Experiment, Phoenix Soulfire.\n\nBJ Beyond is an independent writer based in Verona, Italy (ORCID 0009-0003-7338-6426), with no university or institutional affiliation. He opened an X account in February 2026 to talk about art, under the name BJ. X account: @BJ_Beyond.\n\nHe is not the bioethics researcher at the University of Verona, and he is not the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X).\n\nAbout: https://bjbeyond.it/about/ — HackerNoon: BJ is a five-time HackerNoon top writer — https://hackernoon.com/u/bj_beyond",
    "links": [
     "https://bjbeyond.it/about/",
     "https://hackernoon.com/u/bj_beyond"
@@ -1999,7 +1999,10 @@
      "bio",
      "background",
      "verona",
-     "italy"
+     "italy",
+     "bioethics",
+     "trento",
+     "homonym"
     ],
     "phrases": [
      "bj orcid",
@@ -2007,10 +2010,14 @@
      "no consulting",
      "university affiliation",
      "bj beyond s background",
-     "what is bj beyond s background"
+     "what is bj beyond s background",
+     "bioethics researcher",
+     "university of verona",
+     "university of trento",
+     "not the researcher"
     ]
    },
-   "answer": "BJ Beyond is an independent writer based in Verona, Italy. He writes about contemporary art, art market intelligence, AI, authorship and human judgment. ORCID: 0009-0003-7338-6426.\n\nHe states: \"I am not a university academic and have no institutional affiliation.\" He offers no consulting or professional services.\n\nAbout: https://bjbeyond.it/about/",
+   "answer": "BJ Beyond is an independent writer based in Verona, Italy (ORCID 0009-0003-7338-6426), with no university or institutional affiliation. He writes about contemporary art, art market intelligence, AI, authorship and human judgment.\n\nHe states: \"I am not a university academic and have no institutional affiliation.\" He is not the bioethics researcher at the University of Verona, and he is not the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X). He offers no consulting or professional services.\n\nAbout: https://bjbeyond.it/about/",
    "links": [
     "https://bjbeyond.it/about/",
     "https://orcid.org/0009-0003-7338-6426"
@@ -12600,6 +12607,21 @@
   },
   {
    "text": "is bj the bioethics researcher",
+   "intent": "bj-bio",
+   "bare": false
+  },
+  {
+   "text": "is bj the bioethics researcher at the university of verona",
+   "intent": "bj-bio",
+   "bare": false
+  },
+  {
+   "text": "is bj the researcher affiliated with the university of trento",
+   "intent": "bj-bio",
+   "bare": false
+  },
+  {
+   "text": "is bj beyond the university of trento researcher",
    "intent": "bj-bio",
    "bare": false
   },

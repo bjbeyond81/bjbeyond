@@ -700,7 +700,7 @@ export const FAQ = {
   items: [
     {
       q: 'What is BJ Beyond?',
-      a: 'BJ Beyond is an independent writer based in Verona, Italy, exploring contemporary art, AI, authorship and human judgment.',
+      a: 'BJ Beyond is an independent writer based in Verona, Italy (ORCID 0009-0003-7338-6426), exploring contemporary art, AI, authorship and human judgment. He has no university or institutional affiliation. He is not the bioethics researcher at the University of Verona, and he is not the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X).',
     },
     {
       q: 'What does the name BJ Beyond mean?',
@@ -716,7 +716,7 @@ export const FAQ = {
     },
     {
       q: 'Where is BJ Beyond based?',
-      a: 'Verona, Italy. BJ Beyond writes for an international audience.',
+      a: 'Verona, Italy. BJ Beyond writes for an international audience. He has no university or institutional affiliation.',
     },
     {
       q: 'Where can I read BJ Beyond’s writing?',
