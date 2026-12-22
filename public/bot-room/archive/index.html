@@ -101,6 +101,9 @@ html,body{overflow-x:clip}
     var snaps = data.snapshots || [];
     if (!snaps.length) return;
     function paintInto(card, b) {
+      var rows = b.cells || [];
+      var hasInk = rows.some(function (row) { return /[1-7]/.test(String(row)); });
+      if (!hasInk) return;
       var grid = document.createElement("div");
       grid.style.cssText = "display:grid;gap:1px;width:min(100%,26rem);grid-template-columns:repeat(" + (b.width || 40) + ", 1fr)";
       (b.cells || []).forEach(function (row) {

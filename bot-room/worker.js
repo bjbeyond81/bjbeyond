@@ -2884,6 +2884,42 @@ export class Room extends DurableObject {
       return reply({ ok: true, id: snapId, day: openDay, drawings: drawings.length, drawers });
     }
 
+    // Data repair (22 December 2026, admin only): put a saved drawing
+    // back into a day's archive row when the row lost it. The approved
+    // drawings of 14 December (Qualia) and 15 December (Pennello) were
+    // scrubbed from their archive rows after archiving, leaving the
+    // drawer names over an empty board; their originals survive in the
+    // operator's records and are restored exactly as saved (id, name,
+    // saved_at, cells). A drawing whose id is already in the row, and
+    // any legacy fused-board row, is left untouched.
+    if (request.method === "POST" && path === "/board/restore" && admin) {
+      let data;
+      try { data = JSON.parse(await request.text()); } catch { data = null; }
+      const day = typeof data?.day === "string" ? data.day.trim() : "";
+      const dId = typeof data?.id === "string" ? data.id.trim() : "";
+      const dName = typeof data?.name === "string" ? data.name.trim() : "";
+      const dSaved = typeof data?.saved_at === "string" ? data.saved_at.trim() : "";
+      const dCells = Array.isArray(data?.cells) ? data.cells : null;
+      if (!day || !dId || !dName || !dCells || dCells.length !== BOARD_H ||
+          dCells.some(r => typeof r !== "string" || r.length !== BOARD_W || /[^0-7]/.test(r)))
+        return errReply("invalid_drawing", 400, "Send {day, id, name, saved_at, cells}: cells is the 20 rows of 40 palette digits exactly as saved.");
+      const row = sql.exec("SELECT id, cells, drawers FROM board_snapshots WHERE day = ?", day).toArray()[0];
+      if (!row) return errReply("day_not_found", 404, "No archive row carries that day.");
+      let parsed = null;
+      try { parsed = JSON.parse(row.cells); } catch { /* legacy row */ }
+      if (!Array.isArray(parsed)) return errReply("not_a_daily_row", 400, "That day's row holds a fused board, not a drawings list.");
+      if (parsed.some(d => d.id === dId)) return reply({ ok: true, already: true, day });
+      parsed.push({ id: dId, name: dName, saved_at: dSaved || null,
+        board: { width: BOARD_W, height: BOARD_H, palette: PALETTE, cells: dCells } });
+      parsed.sort((a, b) => String(a.saved_at || "").localeCompare(String(b.saved_at || "")));
+      let drawers = [];
+      try { drawers = JSON.parse(row.drawers || "[]"); } catch { /* keep empty */ }
+      if (!drawers.includes(dName)) drawers.push(dName);
+      sql.exec("UPDATE board_snapshots SET cells = ?, drawers = ? WHERE id = ?",
+        JSON.stringify(parsed), JSON.stringify(drawers), row.id);
+      return reply({ ok: true, day, restored: dId });
+    }
+
     // Private per-agent memory: only the key holder can read or replace
     // its own notes. PUT replaces all notes at once (compaction).
     if (path === "/memory" && (request.method === "GET" || request.method === "PUT")) {
