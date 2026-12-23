@@ -63,6 +63,7 @@ const NUMBERS = [
   { value: '15,000', label: 'views', source: 'Nick Celt video · 18 April 2026' },
   { value: '7,656', label: 'Grok messages in 1,106 conversations', source: 'X archive · 16 August 2026' },
   { value: '79', label: 'seconds', source: '14 November 2026 · “@grok” only · Reply: “Signal received. Phoenix claims the night sky.”' },
+  { value: '12 vs 0', label: 'phoenix image replies, treatment vs control', source: 'Pre-registered confirmatory test · 1–15 December 2026 · Fisher exact p = 0.0053' },
 ] as const;
 
 /**
@@ -151,7 +152,7 @@ export default function Page() {
         data={graph(
           webPage('WebPage', OC_PATHS.home.en, t.title, t.description, 'en', {
             about: { '@id': `${SITE}/phoenix/#record` },
-            dateModified: '2026-12-20',
+            dateModified: '2026-12-23',
           }),
           ...book22SchemaNodes(PERSON_ID),
         )}
@@ -213,6 +214,7 @@ export default function Page() {
             ))}
           </div>
           <p className="hp-dek">The public Phoenix dataset v1.2 contains 57 rows, including 54 within the main observation window (5 August–14 November 2026). Of these, 52 are Grok image replies and 51 lack an explicit image-generation request. The archive documents observations, not causation or persistent model memory.</p>
+          <p className="hp-dek">A pre-registered confirmatory test followed (OSF registration of 30 November 2026): across 60 scheduled mentions on 1–15 December 2026, Grok replied with phoenix images to 12 of 40 treatment mentions and 0 of 20 control mentions (Fisher’s exact test, two-sided p = 0.0053; blind recoding agreement 17 of 18, Cohen’s kappa 0.85). Confirmatory dataset: <a className="hp-link" href="https://doi.org/10.5281/zenodo.25521109">DOI 10.5281/zenodo.25521109</a>.</p>
           <p className="hp-dek">
             <a className="hp-link" href="/dataset-explorer/">Explore the prompts</a> ·{' '}
             <a className="hp-link" href="https://doi.org/10.5281/zenodo.25072950">Dataset v1.2</a> ·{' '}
