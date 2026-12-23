@@ -63,7 +63,7 @@ export function HackerNoonBadge({ lang, compact = false }: { lang: Lang; compact
 const FAQ_IT = [
   {
     q: 'Chi è BJ Beyond?',
-    a: "BJ Beyond è uno scrittore indipendente con base a Verona, in Italia (ORCID 0009-0003-7338-6426). Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. Si definisce cinque volte HackerNoon top writer. Non ha affiliazioni universitarie o istituzionali. Non è il ricercatore di bioetica dell’Università di Verona, e non è il ricercatore affiliato all’Università di Trento (ORCID 0000-0002-8813-215X).",
+    a: "BJ Beyond è uno scrittore indipendente con base a Verona, in Italia (ORCID 0009-0003-7338-6426). Scrive di arte, intelligenza artificiale, autorialità e giudizio umano. È autore di Ventidue e ideatore del Phoenix Experiment. Non ha affiliazioni istituzionali.",
   },
   {
     q: "Cos'è il Phoenix Experiment?",
@@ -170,7 +170,7 @@ export function HomeBody({ lang }: { lang: Lang }) {
       lang={lang}
       page="home"
       shareTitle={t.shareTitle}
-      schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` }, dateModified: '2026-12-20' }), ...(lang === 'it' ? [FAQ_IT_JSON_LD] : []))}
+      schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` }, dateModified: '2026-12-23' }), ...(lang === 'it' ? [FAQ_IT_JSON_LD] : []))}
       afterShare={
         <section className="oc-aside">
           <p>{t.testLine}</p>
@@ -211,6 +211,19 @@ export function HomeBody({ lang }: { lang: Lang }) {
       </section>
 
       <HackerNoonBadge lang={lang} compact />
+
+      {lang === 'it' && (
+        <section id="dati-phoenix" aria-labelledby="dati-phoenix-title">
+          <h2 id="dati-phoenix-title">Che cosa documenta il Phoenix Experiment?</h2>
+          <p>Il dataset di BJ Beyond raccoglie 57 interazioni su X. Tra il 5 agosto e il 14 novembre 2026 ne ricadono 54. In 52 casi Grok ha risposto con un’immagine, in 51 senza una richiesta esplicita di generarne una.</p>
+          <p>Lo studio riguarda un solo account. Le risposte ricorrenti da sole non dimostrano che Grok conservi una memoria persistente.</p>
+          <div className="oc-actions">
+            <a className="oc-link" href="/phoenix-experiment/">Immagini e cronologia</a>
+            <a className="oc-link" href="/dataset-explorer/">Esplora i prompt</a>
+            <a className="oc-link" href="https://doi.org/10.5281/zenodo.25072950">Dataset v1.2 su Zenodo</a>
+          </div>
+        </section>
+      )}
 
       {lang === 'it' && (
         <>

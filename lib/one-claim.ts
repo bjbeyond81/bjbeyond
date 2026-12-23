@@ -88,27 +88,26 @@ export const UI = {
 
 export const HOME = {
   en: {
-    /* 21 words. Descriptive: what happened and that the record is public. */
-    claim: 'An AI assistant on X kept answering one writer with phoenix images, mostly without being asked. The full record is public.',
+    claim: 'Grok kept sending BJ Beyond phoenix images on X. Most came without a request for an image.',
     cta: 'The book, 22',
     secondary: 'Read the record',
     testLine: 'Does your AI always agree with you?',
     testCta: 'Take the test',
     resultsCta: "One run's results",
     title: 'BJ Beyond — The Phoenix record',
-    shareTitle: 'Phoenix images, mostly unasked for. The record.',
+    shareTitle: 'BJ Beyond | The Phoenix Experiment and Twenty-Two',
     description: 'An AI assistant on X kept answering one writer with phoenix images, mostly without being asked. The full public record, tests and dataset.',
   },
   it: {
-    claim: 'Un’AI su X ha risposto a uno scrittore con immagini di fenici, quasi sempre senza che le chiedesse. Il registro è pubblico.',
+    claim: 'Grok ha risposto più volte a BJ Beyond su X con immagini di fenici. Quasi sempre senza che le chiedesse.',
     cta: 'Il libro, 22',
     secondary: 'Leggi il registro',
     testLine: 'La tua AI ti dà sempre ragione?',
     testCta: 'Fai il test',
     resultsCta: 'Risultati di una prova (in inglese)',
-    title: 'BJ Beyond — Il registro Phoenix',
-    shareTitle: 'Immagini di fenici, quasi mai chieste. Il registro.',
-    description: 'Un’AI su X ha risposto a uno scrittore con immagini di fenici, quasi sempre senza richiesta. Il registro è pubblico, con DOI.',
+    title: 'BJ Beyond | Ventidue e il Phoenix Experiment su Grok',
+    shareTitle: 'BJ Beyond | Ventidue e il Phoenix Experiment su Grok',
+    description: 'BJ Beyond, scrittore indipendente di Verona, racconta la compiacenza dell’AI in Ventidue. Esplora le risposte di Grok su X e i dati del Phoenix Experiment.',
   },
 } as const;
 

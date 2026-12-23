@@ -51,7 +51,7 @@ import { PERSON_ID } from '@/lib/schema';
 const t = {
   ...HOME.en,
   title: 'BJ Beyond | The Phoenix Experiment and Twenty-Two',
-  description: 'Independent AI research and editorial work: explore Grok image replies, AI sycophancy tests, public datasets and experimental rooms for AI agents.',
+  description: 'Explore the Grok image replies behind the Phoenix Experiment, check the public dataset and discover Twenty-Two, BJ Beyond’s memoir about AI sycophancy.',
 };
 const ui = UI.en;
 
@@ -107,7 +107,7 @@ const FAQ = [
   },
   {
     q: 'Who is BJ Beyond?',
-    a: 'BJ Beyond is an independent writer based in Verona, Italy (ORCID 0009-0003-7338-6426). He writes about art, AI, authorship and human judgment. He describes himself as a five-time HackerNoon top writer. He has no university or institutional affiliation. He is not the bioethics researcher at the University of Verona, and he is not the researcher affiliated with the University of Trento (ORCID 0000-0002-8813-215X).',
+    a: 'BJ Beyond is an independent writer based in Verona, Italy (ORCID 0009-0003-7338-6426). He writes about art, AI, authorship and human judgment. He is the author of Twenty-Two and the creator of the Phoenix Experiment. He has no institutional affiliation.',
   },
   {
     q: 'What is the Phoenix Experiment?',
@@ -201,7 +201,7 @@ export default function Page() {
 
         {/* ------------------------------------------------------- numbers */}
         <section className="hp-section" aria-labelledby="hp-numbers-heading">
-          <h2 id="hp-numbers-heading">The record, in numbers</h2>
+          <h2 id="hp-numbers-heading">The Phoenix Experiment in numbers</h2>
           <div className="hp-numbers">
             {NUMBERS.map((n) => (
               <div className="hp-number" key={`${n.value}-${n.label}`}>
@@ -246,7 +246,7 @@ export default function Page() {
         <section className="hp-section hp-book" aria-labelledby="hp-book-heading">
           <div className="hp-book-copy">
             <p className="hp-eyebrow hp-eyebrow-gold">The book</p>
-            <h2 id="hp-book-heading">Ventidue</h2>
+            <h2 id="hp-book-heading">Twenty-Two (Ventidue)</h2>
             <p className="hp-book-sub">Seven months with a machine that always took my side.</p>
             <p className="hp-book-line">A story about art, artificial intelligence and the need to be seen.</p>
             <dl className="hp-book-facts">
