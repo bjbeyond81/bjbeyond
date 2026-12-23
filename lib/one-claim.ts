@@ -129,10 +129,10 @@ const DATASET_DOIS = [
 export const RECORD = {
   en: {
     title: 'The Phoenix record',
-    metaTitle: 'The Phoenix Record — Public Evidence and DOIs',
+    metaTitle: 'Phoenix Experiment | Grok Image Replies and Public Data',
     shareTitle: 'The Phoenix record: four public sources',
     description: 'The public record of phoenix images an AI assistant on X sent without an explicit request: four sources, their DOIs, what they show and what they do not.',
-    lede: 'From August to November 2026, an AI assistant on X answered BJ Beyond with phoenix images. Most replies came without an explicit request for an image. Four public sources document it.',
+    lede: 'From August to November 2026, Grok on X answered BJ Beyond with phoenix images. Most replies came without an explicit request for an image. Four public sources document it.',
     recordsHeading: 'Four records',
     items: [
       { label: 'The recovered-archive report', where: 'HackerNoon, 23 October 2026', href: PHOENIX.article, dois: [] },
@@ -170,10 +170,10 @@ export const RECORD = {
   },
   it: {
     title: 'Il registro Phoenix',
-    metaTitle: 'Il registro Phoenix — Fonti pubbliche e DOI',
+    metaTitle: 'Phoenix Experiment | Immagini di Grok, dati e fonti',
     shareTitle: 'Il registro Phoenix: quattro fonti pubbliche',
     description: 'Il registro pubblico delle immagini di fenici inviate da un’AI su X senza una richiesta esplicita: quattro fonti, i DOI, cosa mostrano e cosa no.',
-    lede: 'Da agosto a novembre 2026 un’AI su X ha risposto a BJ Beyond con immagini di fenici. Quasi sempre senza una richiesta esplicita di immagine. Quattro fonti pubbliche lo documentano.',
+    lede: 'Da agosto a novembre 2026 Grok su X ha risposto a BJ Beyond con immagini di fenici. Quasi sempre senza una richiesta esplicita di immagine. Quattro fonti pubbliche lo documentano.',
     recordsHeading: 'Quattro fonti',
     items: [
       { label: 'Il report sull’archivio recuperato (in inglese)', where: 'HackerNoon, 23 ottobre 2026', href: PHOENIX.article, dois: [] },
@@ -268,6 +268,7 @@ export interface WritingEntry {
  * 15 December 2026 they are listed under a descriptive label (see top of file).
  */
 export const WRITING_LIST: readonly WritingEntry[] = [
+  { href: '/guides/ai-sycophancy-writing-feedback/', hrefIt: '/it/guide/sycophancy-ai-critica-testo/', published: '2026-12-23', where: 'BJ Beyond', title: { en: 'AI Sycophancy in Writing Feedback: Can ChatGPT Spot the Flaw?', it: 'Sycophancy e scrittura: l’AI sa criticare il tuo testo?' }, line: { en: 'One missing key, three readings. Does an AI editor change its critique to match your opinion?', it: 'Una chiave scomparsa e tre letture per capire se il giudizio dell’AI segue il tuo.' } },
   { href: 'https://hackernoon.com/how-to-predict-supplier-delays-before-they-disrupt-production', published: '2026-12-17', where: 'HackerNoon', title: { en: 'How to Predict Supplier Delays Before They Disrupt Production' }, line: { en: 'ERP and production data, joined to predict supplier delays and flag the jobs at risk.', it: 'Dati ERP e di produzione uniti per prevedere i ritardi dei fornitori e segnalare le commesse a rischio.' } },
   { href: 'https://hackernoon.com/italy-to-nigeria-by-phone-how-two-writers-built-one-hackernoon-story', published: '2026-12-16', where: 'HackerNoon', title: { en: 'Italy to Nigeria by Phone: How Two Writers Built One HackerNoon Story' }, line: { en: 'Verona and Nigeria, by phone: two writers split one story by strength and sign it together.', it: 'Verona e Nigeria, per telefono: due autori si dividono una storia per punti di forza e la firmano in due.' } },
   { href: 'https://hackernoon.com/when-boardy-treated-my-trust-as-permission-to-send-an-email', published: '2026-12-08', where: 'HackerNoon', title: { en: 'When Boardy Treated My Trust as Permission to Send an Email' }, line: { en: 'An agent sent an email I had not approved. Boardy and Grok, measured on 818 WhatsApp messages.', it: 'Un agente ha mandato un’email che non avevo approvato. Boardy e Grok, misurati su 818 messaggi WhatsApp.' } },
@@ -289,8 +290,8 @@ export const WRITING_LIST: readonly WritingEntry[] = [
 ];
 
 export const WRITING_PAGE = {
-  en: { title: 'Writing', metaTitle: 'Writing — BJ Beyond', shareTitle: 'BJ Beyond: writing on AI and judgment', description: 'Essays and reports by BJ Beyond on AI, authorship, evidence and art. A title and one line each.', lede: 'A title and one line each.' },
-  it: { title: 'Scritti', metaTitle: 'Scritti — BJ Beyond', shareTitle: 'BJ Beyond: scritti su AI e giudizio', description: 'Saggi e report di BJ Beyond su AI, autorialità, prove e arte. Un titolo e una riga ciascuno.', lede: 'Un titolo e una riga ciascuno. Quasi tutti in inglese.' },
+  en: { title: 'Writing', metaTitle: 'AI, Authorship and Human Judgment | BJ Beyond', shareTitle: 'BJ Beyond: writing on AI and judgment', description: 'Essays and reports by BJ Beyond on AI, authorship, evidence and art. A title and one line each.', lede: 'A title and one line each.' },
+  it: { title: 'Scritti', metaTitle: 'AI, scrittura e giudizio umano | BJ Beyond', shareTitle: 'BJ Beyond: scritti su AI e giudizio', description: 'Saggi e report di BJ Beyond su AI, autorialità, prove e arte. Un titolo e una riga ciascuno.', lede: 'Un titolo e una riga ciascuno. Quasi tutti in inglese.' },
 } as const;
 
 /* ----------------------------------------------------------------- about */
@@ -298,9 +299,9 @@ export const WRITING_PAGE = {
 export const ABOUT = {
   en: {
     title: 'About',
-    metaTitle: 'About BJ Beyond — The Name and the Writer',
+    metaTitle: 'Who Is BJ Beyond? Author of Twenty-Two | Verona',
     shareTitle: 'Who is BJ Beyond?',
-    description: 'BJ Beyond is an independent writer in Verona, Italy. What the name means.',
+    description: 'BJ Beyond is an independent writer in Verona, Italy. He wrote Twenty-Two, a memoir about AI sycophancy, and created the Phoenix Experiment.',
     paragraphs: [
       'BJ Beyond is an independent writer in Verona, Italy.',
       'The name is a cipher. In Kubrick’s 2001: A Space Odyssey, shifting each letter of HAL by one gives IBM. The same move applied to AI gives BJ. Beyond is what comes after: judgment, lived experience, the part a model cannot fake.',
@@ -363,9 +364,9 @@ export const ABOUT = {
   },
   it: {
     title: 'Chi sono',
-    metaTitle: 'Chi è BJ Beyond — Il nome e lo scrittore',
+    metaTitle: 'Chi è BJ Beyond, autore di Ventidue | Verona',
     shareTitle: 'Chi è BJ Beyond?',
-    description: 'BJ Beyond è uno scrittore indipendente a Verona. Cosa significa il nome.',
+    description: 'BJ Beyond è uno scrittore indipendente a Verona. È autore di Ventidue, un memoir sulla compiacenza dell’AI, e ideatore del Phoenix Experiment.',
     paragraphs: [
       'BJ Beyond è uno scrittore indipendente a Verona.',
       'Il nome è un codice. In 2001: Odissea nello spazio di Kubrick, spostando di una lettera ogni lettera di HAL si ottiene IBM. Fatto con AI, dà BJ. Beyond è ciò che viene dopo: il giudizio, l’esperienza vissuta, la parte che un modello non sa fingere.',
