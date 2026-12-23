@@ -472,7 +472,7 @@ export function WritingBody({ lang }: { lang: Lang }) {
             itemListElement: WRITING_LIST.map((w, i) => ({
               '@type': 'ListItem',
               position: i + 1,
-              item: { '@type': 'Article', headline: w.title.en, url: abs(w.href), datePublished: w.published, author: { '@id': PERSON_ID } },
+              item: { '@type': 'Article', headline: lang === 'it' ? w.title.it ?? w.title.en : w.title.en, url: abs(lang === 'it' ? w.hrefIt ?? w.href : w.href), datePublished: w.published, author: { '@id': PERSON_ID } },
             })),
           },
         }),
@@ -509,7 +509,7 @@ export function AboutBody({ lang }: { lang: Lang }) {
       page="about"
       shareTitle={t.shareTitle}
       schema={graph(
-        webPage('AboutPage', path, t.metaTitle, t.description, lang, { about: { '@id': PERSON_ID }, mainEntity: { '@id': PERSON_ID }, dateModified: '2026-12-20' }),
+        webPage('AboutPage', path, t.metaTitle, t.description, lang, { about: { '@id': PERSON_ID }, mainEntity: { '@id': PERSON_ID }, dateModified: '2026-12-23' }),
         {
           '@type': 'FAQPage',
           '@id': `${SITE}${path}#faq`,
