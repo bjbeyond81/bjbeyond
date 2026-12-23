@@ -40,6 +40,7 @@ export interface Guide {
   sources: string[];
   /** ISO date this guide's text last changed, when later than GUIDES_MODIFIED. */
   modified?: string;
+  published?: string;
 }
 
 export interface Source {
