@@ -122,7 +122,7 @@ export function guideMetadata(lang: GuideLang, g: Guide): Metadata {
       description: g.description,
       siteName: SITE.name,
       locale: lang === 'it' ? 'it_IT' : 'en_US',
-      publishedTime: GUIDES_PUBLISHED,
+      publishedTime: g.published ?? GUIDES_PUBLISHED,
       modifiedTime: g.modified ?? GUIDES_MODIFIED,
       images: [og],
     },
@@ -144,7 +144,7 @@ function schema(lang: GuideLang, g: Guide) {
         mainEntityOfPage: url,
         headline: g.title,
         description: g.description,
-        datePublished: GUIDES_PUBLISHED,
+        datePublished: g.published ?? GUIDES_PUBLISHED,
         dateModified: g.modified ?? GUIDES_MODIFIED,
         inLanguage: lang,
         author: { '@type': 'Person', name: 'BJ Beyond', url: 'https://bjbeyond.it/about/' },
@@ -202,7 +202,7 @@ export function GuideArticle({ lang, guide: g }: { lang: GuideLang; guide: Guide
     >
       <article className="u-gutter pb-[var(--spacing-section)]">
         <p className="u-label text-mist-400">
-          {t.by} <a href="/about/" className="hover:text-paper">BJ Beyond</a> · <time dateTime={GUIDES_PUBLISHED}>{t.published}</time> ·{' '}
+          {t.by} <a href={lang === 'it' ? '/it/about/' : '/about/'} className="hover:text-paper">BJ Beyond</a> · <time dateTime={g.published ?? GUIDES_PUBLISHED}>{g.published ? new Intl.DateTimeFormat(lang === 'it' ? 'it-IT' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(g.published)) : t.published}</time> ·{' '}
           <a href={guidePath(other, otherGuide.slug)} hrefLang={other} lang={other} className="hover:text-paper">{t.other}</a>
         </p>
 
