@@ -49,7 +49,7 @@ const LASTMOD: Record<string, string> = {
   '/human-edge/': SITE_WIDE,
   '/phoenix-experiment/': '2026-12-15',
   '/method/': SITE_WIDE,
-  '/writing/': ONE_CLAIM,
+  '/writing/': '2026-12-23',
   '/writing/claude-opus-5-vs-pangram/': SITE_WIDE,
   '/writing/what-an-ai-detector-can-prove-and-what-it-cant/': SITE_WIDE,
   '/writing/can-ai-detectors-be-fooled-by-claude/': SITE_WIDE,
@@ -57,7 +57,7 @@ const LASTMOD: Record<string, string> = {
   '/writing/quantum-fusion/': SITE_WIDE,
   '/writing/kounellis-italics/': SITE_WIDE,
   '/glossary/': SITE_WIDE,
-  '/about/': ONE_CLAIM,
+  '/about/': '2026-12-23',
   '/art/': SITE_WIDE,
   '/art/use-your-illusion/': SITE_WIDE,
   '/art/a-promise-that-lasted-seven-years/': SITE_WIDE,
@@ -74,14 +74,14 @@ const LASTMOD: Record<string, string> = {
   '/dataset-explorer/': '2026-12-10',
   '/algorithm-changelog/': '2026-12-10',
   '/chatbot/': '2026-12-08',
-  '/phoenix/': ONE_CLAIM,
+  '/phoenix/': '2026-12-23',
   '/tool/': ONE_CLAIM,
   '/it/': '2026-12-06',
-  '/it/phoenix/': ONE_CLAIM,
+  '/it/phoenix/': '2026-12-23',
   '/it/tool/': ONE_CLAIM,
   '/it/22/': ONE_CLAIM,
-  '/it/writing/': ONE_CLAIM,
-  '/it/about/': ONE_CLAIM,
+  '/it/writing/': '2026-12-23',
+  '/it/about/': '2026-12-23',
   '/frequency/': SITE_WIDE,
   '/judgment/': SITE_WIDE,
   '/test/': '2026-12-06',
@@ -131,7 +131,7 @@ for (const [en, it] of [['/', '/it/'], ['/phoenix/', '/it/phoenix/'], ['/tool/',
 const HUB_ALTERNATES = { languages: { en: absoluteUrl(GUIDE_HUB.en), it: absoluteUrl(GUIDE_HUB.it) } };
 ALTERNATES[GUIDE_HUB.en] = HUB_ALTERNATES;
 ALTERNATES[GUIDE_HUB.it] = HUB_ALTERNATES;
-LASTMOD[GUIDE_HUB.en] = GUIDES_MODIFIED;
+LASTMOD[GUIDE_HUB.en] = '2026-12-23';
 /* The Italian hub prints each guide's description and its headline in
    the CollectionPage schema, so a guide that sets `modified` changes
    that hub's HTML too. The English hub does not. */
