@@ -67,7 +67,6 @@ export default function QuantumFusionPage() {
           <p className="mt-5 text-meta text-mist-400">Also known as: Quantum Fusion, MECH Pencil, Emmy.</p>
           <div className="mt-6 flex flex-wrap gap-6">
             <ArrowLink href="https://emmypencil.one/" external>emmypencil.one</ArrowLink>
-            <ArrowLink href="https://gugurobotics.com.ng/" external>Gugu Robotics</ArrowLink>
           </div>
           <div className="mt-6">
             <ArrowLink href={PROFILE} external>View the profile on HackerNoon</ArrowLink>
