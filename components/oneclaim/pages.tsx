@@ -288,6 +288,8 @@ export function HomeBody({ lang }: { lang: Lang }) {
                 </a>
               </div>
             </div>
+            <picture style={{ display: "contents" }}>
+              <source type="image/webp" srcSet="/media/book/22-Copertina-EN-416.webp 416w, /media/book/22-Copertina-EN-640.webp 640w, /media/book/22-Copertina-EN-832.webp 832w, /media/book/22-Copertina-EN-1024.webp 1024w" sizes="(max-width: 48rem) 70vw, 22rem" />
             <img
               src="https://22.bjbeyond.it/22-Copertina-EN.png"
               alt="Copertina di Ventidue di BJ Beyond"
@@ -296,6 +298,7 @@ export function HomeBody({ lang }: { lang: Lang }) {
               loading="lazy"
               decoding="async"
             />
+            </picture>
           </section>
         </>
       )}
@@ -411,6 +414,8 @@ export function BookBody({ lang }: { lang: Lang }) {
               <a className="oc-link" href="#about-the-book">Read the synopsis</a>
             </div>
           </div>
+          <picture style={{ display: "contents" }}>
+            <source type="image/webp" srcSet="/media/book/22-Copertina-EN-416.webp 416w, /media/book/22-Copertina-EN-640.webp 640w, /media/book/22-Copertina-EN-832.webp 832w, /media/book/22-Copertina-EN-1024.webp 1024w" sizes="(max-width: 30rem) 60vw, 15rem" />
           <img
             src="https://22.bjbeyond.it/22-Copertina-EN.png"
             alt="Cover of Twenty-Two by BJ Beyond"
@@ -419,6 +424,7 @@ export function BookBody({ lang }: { lang: Lang }) {
             decoding="async"
             style={{ display: 'block', width: 'min(100%, 15rem)', height: 'auto', marginInline: 'auto' }}
           />
+          </picture>
         </section>
 
         <section id="about-the-book" className="oc-aside" aria-labelledby="about-the-book-heading">

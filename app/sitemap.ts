@@ -220,6 +220,13 @@ const STATIC_URLS: MetadataRoute.Sitemap = [
     changeFrequency: 'monthly',
     priority: 0.5,
   },
+  /* Companion: public page linked from the site navigation, served by its own
+     Worker (repo bjbeyond-companion), added 24 Dec 2026. */
+  {
+    url: absoluteUrl('/companion/'),
+    changeFrequency: 'weekly',
+    priority: 0.6,
+  },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

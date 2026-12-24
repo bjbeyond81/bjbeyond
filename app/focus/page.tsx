@@ -5,12 +5,33 @@ import { ArrowLink } from '@/components/primitives/ArrowLink';
 import { WORK } from '@/lib/content';
 import { MEDIA } from '@/lib/media';
 import { metadataFor } from '@/lib/routes';
+import { siteSchema, WEBSITE_ID } from '@/lib/schema';
+import { routeFor } from '@/lib/routes';
 
 export const metadata: Metadata = metadataFor('/focus/');
+
+/* Page-level JSON-LD: the site graph plus this page's own CollectionPage node (site audit, 24 Dec 2026). */
+const ROUTE = routeFor('/focus/');
+const SCHEMA = {
+  ...siteSchema(),
+  '@graph': [
+    ...siteSchema()['@graph'],
+    {
+      '@type': 'CollectionPage',
+      '@id': `https://bjbeyond.it/focus/#webpage`,
+      url: `https://bjbeyond.it/focus/`,
+      name: ROUTE.title,
+      description: ROUTE.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': WEBSITE_ID },
+    },
+  ],
+};
 
 export default function FocusPage() {
   return (
     <PageShell
+      schema={SCHEMA}
       index={WORK.index}
       eyebrow={WORK.label.join(' ')}
       title={['FOCUS:', 'ART, DATA & AI RESEARCH']}

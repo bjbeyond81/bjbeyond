@@ -6,6 +6,8 @@ import { EXTERNAL } from '@/components/primitives/External';
 import { CONTACT, SOCIAL } from '@/lib/content';
 import { MEDIA } from '@/lib/media';
 import { metadataFor } from '@/lib/routes';
+import { siteSchema, WEBSITE_ID } from '@/lib/schema';
+import { routeFor } from '@/lib/routes';
 import { EmailLink } from '@/components/chrome/EmailLink';
 
 export const metadata: Metadata = metadataFor('/contact/');
@@ -22,9 +24,28 @@ export const metadata: Metadata = metadataFor('/contact/');
  * cold visitor is sent to, and "where else can I find you" is the second thing
  * they ask after "how do I reach you".
  */
+/* Page-level JSON-LD: the site graph plus this page's own ContactPage node (site audit, 24 Dec 2026). */
+const ROUTE = routeFor('/contact/');
+const SCHEMA = {
+  ...siteSchema(),
+  '@graph': [
+    ...siteSchema()['@graph'],
+    {
+      '@type': 'ContactPage',
+      '@id': `https://bjbeyond.it/contact/#webpage`,
+      url: `https://bjbeyond.it/contact/`,
+      name: ROUTE.title,
+      description: ROUTE.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': WEBSITE_ID },
+    },
+  ],
+};
+
 export default function ContactPage() {
   return (
     <PageShell
+      schema={SCHEMA}
       index={CONTACT.index}
       eyebrow={CONTACT.label.join(' ')}
       title={CONTACT.title}

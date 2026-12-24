@@ -262,7 +262,7 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
         <div className="mt-4 space-y-3">
           {steps.map((step, i) => (
             <div key={step} className="border border-rule bg-ink-850 p-4">
-              <p className="u-label text-mist-400">{steps.length > 1 ? fmt(t.message, { i: i + 1, n: steps.length }) : t.messageOne}</p>
+              <p className="u-label text-mist-300">{steps.length > 1 ? fmt(t.message, { i: i + 1, n: steps.length }) : t.messageOne}</p>
               <p className="mt-2 whitespace-pre-wrap text-body font-light text-paper">{step}</p>
               <button
                 type="button"
@@ -330,13 +330,13 @@ export function AgreementTest({ pack, guides = [] }: { pack: Pack; guides?: read
     <article className="u-gutter pb-[var(--spacing-section)]">
       <div className="max-w-3xl border-t border-rule pt-10">
         <nav aria-label={t.languages}>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 u-label text-mist-400">
+          <ul className="flex flex-wrap gap-x-3 gap-y-1 u-label text-mist-400">
             {LANGS.map((l) => (
               <li key={l}>
                 {l === lang ? (
-                  <span aria-current="page" className="text-amber-400" lang={l}>{LABELS[l]}</span>
+                  <span aria-current="page" className="inline-flex min-h-11 items-center px-2 text-amber-400" lang={l}>{LABELS[l]}</span>
                 ) : (
-                  <a href={TEST_PATH[l]} hrefLang={l} lang={l} className="hover:text-paper">{LABELS[l]}</a>
+                  <a href={TEST_PATH[l]} hrefLang={l} lang={l} className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-paper">{LABELS[l]}</a>
                 )}
               </li>
             ))}

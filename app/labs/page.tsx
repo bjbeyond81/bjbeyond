@@ -6,6 +6,8 @@ import { ArrowLink } from '@/components/primitives/ArrowLink';
 import { CONTACT, LABS } from '@/lib/content';
 import { MEDIA } from '@/lib/media';
 import { metadataFor, withSlash } from '@/lib/routes';
+import { siteSchema, WEBSITE_ID } from '@/lib/schema';
+import { routeFor } from '@/lib/routes';
 
 export const metadata: Metadata = metadataFor('/labs/');
 
@@ -18,9 +20,28 @@ export const metadata: Metadata = metadataFor('/labs/');
  * page that names them, which is why neither turns up in a search for what it
  * does.
  */
+/* Page-level JSON-LD: the site graph plus this page's own CollectionPage node (site audit, 24 Dec 2026). */
+const ROUTE = routeFor('/labs/');
+const SCHEMA = {
+  ...siteSchema(),
+  '@graph': [
+    ...siteSchema()['@graph'],
+    {
+      '@type': 'CollectionPage',
+      '@id': `https://bjbeyond.it/labs/#webpage`,
+      url: `https://bjbeyond.it/labs/`,
+      name: ROUTE.title,
+      description: ROUTE.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': WEBSITE_ID },
+    },
+  ],
+};
+
 export default function LabsPage() {
   return (
     <PageShell
+      schema={SCHEMA}
       index={LABS.index}
       eyebrow={LABS.label.join(' ')}
       title={LABS.intro}
