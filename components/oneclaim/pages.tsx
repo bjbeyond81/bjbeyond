@@ -288,7 +288,7 @@ export function HomeBody({ lang }: { lang: Lang }) {
                 </a>
               </div>
             </div>
-            <picture style={{ display: "contents" }}>
+            <picture style={{ display: "block", minWidth: 0 }}>
               <source type="image/webp" srcSet="/media/book/22-Copertina-EN-416.webp 416w, /media/book/22-Copertina-EN-640.webp 640w, /media/book/22-Copertina-EN-832.webp 832w, /media/book/22-Copertina-EN-1024.webp 1024w" sizes="(max-width: 48rem) 70vw, 22rem" />
             <img
               src="https://22.bjbeyond.it/22-Copertina-EN.png"
@@ -414,7 +414,7 @@ export function BookBody({ lang }: { lang: Lang }) {
               <a className="oc-link" href="#about-the-book">Read the synopsis</a>
             </div>
           </div>
-          <picture style={{ display: "contents" }}>
+          <picture style={{ display: "block", minWidth: 0 }}>
             <source type="image/webp" srcSet="/media/book/22-Copertina-EN-416.webp 416w, /media/book/22-Copertina-EN-640.webp 640w, /media/book/22-Copertina-EN-832.webp 832w, /media/book/22-Copertina-EN-1024.webp 1024w" sizes="(max-width: 30rem) 60vw, 15rem" />
           <img
             src="https://22.bjbeyond.it/22-Copertina-EN.png"
