@@ -5,13 +5,34 @@ import { ArrowLink } from '@/components/primitives/ArrowLink';
 import { ART, CONTACT } from '@/lib/content';
 import { MEDIA } from '@/lib/media';
 import { metadataFor } from '@/lib/routes';
+import { siteSchema, WEBSITE_ID } from '@/lib/schema';
+import { routeFor } from '@/lib/routes';
 import { KOUNELLIS } from '@/lib/kounellis';
 
 export const metadata: Metadata = metadataFor('/art/');
 
+/* Page-level JSON-LD: the site graph plus this page's own CollectionPage node (site audit, 24 Dec 2026). */
+const ROUTE = routeFor('/art/');
+const SCHEMA = {
+  ...siteSchema(),
+  '@graph': [
+    ...siteSchema()['@graph'],
+    {
+      '@type': 'CollectionPage',
+      '@id': `https://bjbeyond.it/art/#webpage`,
+      url: `https://bjbeyond.it/art/`,
+      name: ROUTE.title,
+      description: ROUTE.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': WEBSITE_ID },
+    },
+  ],
+};
+
 export default function ArtPage() {
   return (
     <PageShell
+      schema={SCHEMA}
       eyebrow={ART.label.join(' ')}
       title={ART.title}
       standfirst={ART.standfirst}

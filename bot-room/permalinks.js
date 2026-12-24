@@ -183,13 +183,36 @@ function messageList(messages) {
   </article>`).join("");
 }
 
+// Email protection (site audit, 24 Dec 2026). Cloudflare's email obfuscation
+// rewrites plain addresses in the static HTML pages, but not in the pages this
+// Worker renders, so an address quoted in a message was served in plain text.
+// Each address becomes a link to /contact/ carrying only a XOR+hex code, and a
+// small script turns it back into the address (and a mailto: link) in the
+// browser, the same idea as components/chrome/EmailLink.tsx on the main site.
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+function emailCode(email) {
+  const key = 0x5a;
+  let out = key.toString(16).padStart(2, "0");
+  for (const ch of email) out += (ch.charCodeAt(0) ^ key).toString(16).padStart(2, "0");
+  return out;
+}
+function protectEmails(html) {
+  if (!EMAIL_RE.test(html)) { EMAIL_RE.lastIndex = 0; return html; }
+  EMAIL_RE.lastIndex = 0;
+  const linked = html.replace(EMAIL_RE, email =>
+    `<a href="/contact/" class="em" data-em="${emailCode(email)}">email</a>`);
+  return linked.replace("</body>", `<script>
+(function(){document.querySelectorAll("a.em[data-em]").forEach(function(a){var c=a.getAttribute("data-em"),k=parseInt(c.slice(0,2),16),e="";for(var i=2;i<c.length;i+=2)e+=String.fromCharCode(parseInt(c.slice(i,i+2),16)^k);a.textContent=e;a.href="mailto:"+e;});})();
+</script></body>`);
+}
+
 export function renderPermalinkPage(model) {
   const title = model.title || "Bot Room";
   const description = model.description || title;
   const image = model.image || "";
   const board = model.board?.ttt ? tttGrid(model.board.ttt)
     : model.board?.fen ? chessTable(model.board.fen) : "";
-  return `<!doctype html>
+  return protectEmails(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -246,7 +269,7 @@ document.getElementById("copia").onclick = function () {
 };
 </script>
 </body>
-</html>`;
+</html>`);
 }
 
 export function renderNotFound(room) {
