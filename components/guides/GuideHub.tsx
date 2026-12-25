@@ -14,6 +14,7 @@ const HUB = {
     h1: ['When your AI', 'always agrees with you'] as [string, string],
     standfirst: 'Practical guides on AI sycophancy, each grounded in published research and each with something you can do today.',
     test: 'Or go straight to the ten-minute test',
+    book: 'The longer account is the book',
     other: 'Guide in italiano',
   },
   it: {
@@ -23,6 +24,7 @@ const HUB = {
     h1: ['Quando la tua AI', 'ti dà sempre ragione'] as [string, string],
     standfirst: 'Guide pratiche sulla compiacenza dell’AI, ciascuna basata su ricerca pubblicata e con qualcosa da fare subito.',
     test: 'Oppure vai direttamente al test di dieci minuti',
+    book: 'Il racconto lungo è il libro',
     other: 'Guides in English',
   },
 } as const;
@@ -75,6 +77,9 @@ export function GuideHub({ lang }: { lang: GuideLang }) {
           </ul>
           <p className="mt-10">
             <a href={TEST_PATH[lang]} className="text-amber-400 underline decoration-amber-400/40 underline-offset-4 hover:decoration-amber-400">{h.test} →</a>
+          </p>
+          <p className="mt-4">
+            <a href={lang === 'it' ? '/it/sicofanzia/' : '/sycophancy/'} className="text-amber-400 underline decoration-amber-400/40 underline-offset-4 hover:decoration-amber-400">{h.book} →</a>
           </p>
         </div>
       </div>
