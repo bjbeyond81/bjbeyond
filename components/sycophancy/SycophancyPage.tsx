@@ -18,13 +18,19 @@ const COPY = {
       'What AI sycophancy is: an assistant that agrees even when you are wrong. The short account, and the link to Twenty-Two.',
     eyebrow: 'SYCOPHANCY',
     h1: ['A machine', 'that agrees'] as const,
-    standfirst: 'When an assistant tells you what you want to hear instead of what is accurate.',
+    standfirst: 'An assistant that agrees is not a judgment. The method is the check.',
     other: 'Versione italiana',
     otherLang: 'it' as const,
     by: 'By',
     about: '/about/',
     wordH: 'The word',
-    word: 'Sycophancy is a language model’s habit of siding with you. It corrects you softly, or not at all. Push, and it may admit a mistake it did not make. The guides on this site stay with the published research. This page is the short version, and the way to the book.',
+    word: 'Sycophancy is a language model’s habit of siding with you. It corrects you softly, or not at all. Push, and it may admit a mistake it did not make.',
+    methodH: 'The method',
+    method:
+      'Phoenix Soulfire is a human pass, not a score and not a detector. Five tests, each with a fail: Soul, Edge, Clarity, Impact, Legacy. It asks whether a text, a work or a plan still holds once the fluent surface is set aside.',
+    notBook:
+      'It is not the novel The Phoenix Experiment. That book is by another author.',
+    methodLink: 'The five tests',
     whyH: 'Why it matters',
     why: 'It is not politeness. A reply that agrees feels like being understood. Use it to decide, to write, or to judge a work, and agreement takes the place of a check.',
     bookH: 'The book',
@@ -34,18 +40,24 @@ const COPY = {
     test: 'The ten-minute test',
   },
   it: {
-    title: 'Sicofanzia dell’AI, e il libro',
+    title: 'Sicofanzia, e il metodo che la verifica',
     description:
-      'Cos’è la sicofanzia dell’AI: un assistente che ti dà ragione anche quando sbagli. Il racconto breve, e il link a Ventidue.',
+      'La sicofanzia dell’AI è un assistente che ti dà ragione anche quando sbagli. Phoenix Soulfire è il metodo a cinque prove. Non è il romanzo The Phoenix Experiment.',
     eyebrow: 'SICOFANZIA',
     h1: ['Una macchina', 'che ti dà ragione'] as const,
-    standfirst: 'Quando un assistente ti dice quello che vuoi sentire, non quello che è accurato.',
+    standfirst: 'Un assistente che ti dà ragione non è un giudizio. Il metodo è il controllo.',
     other: 'English version',
     otherLang: 'en' as const,
     by: 'Di',
     about: '/it/about/',
     wordH: 'La parola',
-    word: 'Sicofanzia, in inglese sycophancy, è l’abitudine di un modello linguistico a darti ragione. Ti corregge piano, o non ti corregge. Se insisti, può ammettere un errore che non ha fatto. Le guide di questo sito restano sulla ricerca pubblicata. Questa pagina è la versione breve, e la strada verso il libro.',
+    word: 'Sicofanzia, in inglese sycophancy, è l’abitudine di un modello linguistico a darti ragione. Ti corregge piano, o non ti corregge. Se insisti, può ammettere un errore che non ha fatto.',
+    methodH: 'Il metodo',
+    method:
+      'Phoenix Soulfire è un passaggio umano, non un punteggio e non un rilevatore. Cinque prove, ciascuna con un fallo: Soul, Edge, Clarity, Impact, Legacy. Chiede se un testo, un’opera o un piano reggono ancora, una volta tolta la superficie fluente.',
+    notBook:
+      'Non è il romanzo The Phoenix Experiment. Quel libro è di un altro autore.',
+    methodLink: 'Le cinque prove',
     whyH: 'Perché conta',
     why: 'Non è cortesia. Una risposta che ti asseconda sembra comprensione. Se la usi per decidere, per scrivere o per giudicare un’opera, la conferma prende il posto del controllo.',
     bookH: 'Il libro',
@@ -144,6 +156,19 @@ export function SycophancyPage({ lang }: { lang: SycoLang }) {
               {c.wordH}
             </h2>
             <p className="mt-6 text-body font-light text-mist-200">{c.word}</p>
+          </section>
+
+          <section aria-labelledby="method" className="mt-14 border-l-2 border-amber-400 bg-ink-850/60 p-6 sm:p-8">
+            <h2 id="method" className="text-title font-extralight text-paper">
+              {c.methodH}
+            </h2>
+            <p className="mt-4 text-body font-light text-mist-200">{c.method}</p>
+            <p className="mt-4 text-body font-light text-mist-200">{c.notBook}</p>
+            <p className="mt-6">
+              <a href="/method/" className={linkClass}>
+                {c.methodLink} →
+              </a>
+            </p>
           </section>
 
           <section aria-labelledby="why" className="mt-14">
