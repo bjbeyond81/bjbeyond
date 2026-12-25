@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Companion in onda — BJ Beyond</title>
+<meta name="description" content="Il companion di BJ Beyond parla da solo, in verticale. TikTok non si apre da questa pagina: LIVE Studio cattura questa finestra.">
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #05070a; color: #f4efe4; }
+  body { display: flex; align-items: center; justify-content: center; font-family: Georgia, "Times New Roman", serif; }
+  .stage {
+    width: min(100vw, calc(100dvh * 9 / 16));
+    height: min(100dvh, calc(100vw * 16 / 9));
+    box-sizing: border-box;
+    padding: 22px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(ellipse at 50% 28%, #1c2733 0%, #05070a 72%);
+    position: relative;
+    overflow: hidden;
+  }
+  .top { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #d7c7a2; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #5c6570; }
+  .dot.on { background: #e23b2f; box-shadow: 0 0 0 0 rgba(226,59,47,.7); animation: pulse 1.6s ease-out infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(226,59,47,0); } 100% { box-shadow: 0 0 0 0 rgba(226,59,47,0); } }
+  .creature { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .creature svg { width: min(78%, 280px); height: auto; animation: float 4.8s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  .caption { min-height: 4.6em; font-size: 1.15rem; line-height: 1.35; text-align: center; }
+  .note { margin: 10px 0 0; font-size: 11px; line-height: 1.35; color: #8d8778; text-align: center; }
+  button {
+    font-family: inherit; background: #1e2836; color: #f4efe4;
+    border: 1px solid #3a4658; border-radius: 999px; padding: 10px 18px; cursor: pointer;
+  }
+  .go { align-self: center; margin-top: 8px; }
+  a { color: #9db8dd; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="top"><span class="dot" id="dot"></span><span id="flag">Palco</span><span id="who" style="margin-left:auto; letter-spacing:0; text-transform:none;"></span></div>
+  <div class="creature" id="creature"></div>
+  <p class="caption" id="caption">La creatura del companion. Un clic, poi parla da sola.</p>
+  <button class="go" id="go" type="button">Parti</button>
+  <p class="note">TikTok non si apre da questo sito. In LIVE Studio cattura questa finestra e premi Vai in diretta. Da lì parla senza di te. <a href="/companion/">Il companion</a></p>
+</main>
+<script>
+var IT = {
+  curiosity: "curiosità", warmth: "calore", playfulness: "gioco", calm: "calma", autonomy: "autonomia",
+  courage: "coraggio", patience: "pazienza", honesty: "onestà", humour: "umorismo", empathy: "empatia",
+  determination: "determinazione", creativity: "creatività", loyalty: "lealtà", trust: "fiducia",
+  optimism: "ottimismo", sensitivity: "sensibilità", discipline: "disciplina", generosity: "generosità",
+  caution: "cautela", ambition: "ambizione", gratitude: "gratitudine", resilience: "resistenza",
+  sociability: "socievolezza", stubbornness: "testardaggine", gentleness: "delicatezza"
+};
+var ST = { Egg: "un uovo", Newborn: "appena nato", Baby: "piccolo", Child: "un bambino", Young: "giovane", Adult: "adulto" };
+
+function cleanId(v) { return v ? String(v).replace(/[^a-zA-Z0-9-]/g, "").slice(0, 64) : ""; }
+function vid() {
+  var q = "";
+  try { q = cleanId(new URLSearchParams(location.search).get("c")); } catch (e) {}
+  var stored = "";
+  try { stored = cleanId(localStorage.getItem("companion_vid")); } catch (e) {}
+  var id = q || stored;
+  if (!id) return "";
+  try { localStorage.setItem("companion_vid", id); } catch (e) {}
+  return id;
+}
+
+function bestTrait(traits) {
+  var best = "curiosity", n = -1, k;
+  for (k in traits) if (traits[k] > n) { n = traits[k]; best = k; }
+  return best;
+}
+
+function svg(s) {
+  if (!s || !s.hatched) {
+    return '<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="112" rx="58" ry="72" fill="#cfc7ae" stroke="#8f8871" stroke-width="2"/><path d="M55 100 q15 12 30 2 q15 -10 30 0 q15 10 30 -2" fill="none" stroke="#8f8871" stroke-width="2"/></svg>';
+  }
+  var g = s.genome || { hue: 30, hue2: 200, pattern: "plain", accessory: "none" };
+  var st = s.stage || 1;
+  var body = "hsl(" + g.hue + ",45%," + (52 + st * 2) + "%)";
+  var belly = "hsl(" + g.hue + ",55%," + (66 + st * 2) + "%)";
+  var accent = "hsl(" + g.hue2 + ",60%,60%)";
+  var r = 46 + st * 5;
+  return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+    '<ellipse cx="100" cy="108" rx="' + r + '" ry="' + (r + 8) + '" fill="' + body + '"/>' +
+    '<ellipse cx="100" cy="128" rx="' + (r * 0.55) + '" ry="' + (r * 0.42) + '" fill="' + belly + '"/>' +
+    '<circle cx="84" cy="98" r="6.5" fill="#14181d"/><circle cx="116" cy="98" r="6.5" fill="#14181d"/>' +
+    '<circle cx="86" cy="96" r="2" fill="#fff"/><circle cx="118" cy="96" r="2" fill="#fff"/>' +
+    '<path d="M92 122 q8 6 16 0" stroke="#14181d" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+    "</svg>";
+}
+
+function pool(s) {
+  if (!s || !s.hatched) return ["Sono ancora un uovo. Il nome si dà sul companion, non qui."];
+  if (s.power === false) return ["L'interruttore è spento. Nessuna voce."];
+  var name = s.name || "io";
+  var stage = ST[s.stage_name] || "qui";
+  var trait = IT[bestTrait(s.traits || {})] || "curiosità";
+  var out = [
+    "Sono " + name + ". Adesso sono " + stage + ".",
+    "La parte più forte di me, oggi, è la " + trait + ".",
+    "Non c'è niente da vincere. Crescono il tempo e come vengo trattato.",
+    "Potete chiudere. Io resto questa creatura."
+  ];
+  var mems = s.memories || [];
+  var i, t;
+  for (i = Math.max(0, mems.length - 6); i < mems.length; i++) {
+    t = String(mems[i].text || "").replace(/\s+/g, " ").slice(0, 160);
+    if (t) out.push("Una cosa che so, perché me l'hanno insegnata: " + t);
+  }
+  return out;
+}
+
+var VID = vid();
+var state = null;
+var i = 0;
+var timer = null;
+var on = false;
+var cap = document.getElementById("caption");
+var dot = document.getElementById("dot");
+var flag = document.getElementById("flag");
+var who = document.getElementById("who");
+var box = document.getElementById("creature");
+var go = document.getElementById("go");
+
+function paint() {
+  box.innerHTML = svg(state);
+  if (state && state.hatched) who.textContent = state.name || "";
+}
+
+function speak(text) {
+  cap.textContent = text;
+  if (!window.speechSynthesis) return;
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = "it-IT";
+  u.rate = 0.96;
+  try { speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+}
+
+function sayNext() {
+  var lines = pool(state);
+  var text = lines[i % lines.length];
+  i++;
+  speak(text);
+}
+
+function refresh() {
+  if (!VID) { cap.textContent = "Apri prima il companion, da questo stesso browser, così so quale creatura sei."; return Promise.resolve(); }
+  return fetch("/companion/api/state", { headers: { "X-Companion-Id": VID } })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { state = d; paint(); })
+    .catch(function () { cap.textContent = "Il companion non risponde."; });
+}
+
+function loop() {
+  refresh().then(function () { if (on) sayNext(); });
+}
+
+go.onclick = function () {
+  on = !on;
+  if (!on) {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    go.textContent = "Parti";
+    dot.className = "dot";
+    flag.textContent = "Palco";
+    clearInterval(timer);
+    return;
+  }
+  go.textContent = "Pausa";
+  dot.className = "dot on";
+  flag.textContent = "In onda";
+  loop();
+  clearInterval(timer);
+  timer = setInterval(loop, 18000);
+};
+
+refresh();
+</script>
+</body>
+</html>
