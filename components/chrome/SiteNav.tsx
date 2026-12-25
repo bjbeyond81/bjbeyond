@@ -65,6 +65,8 @@ const NAV_EN: readonly NavItem[] = [
   { label: 'Bot Room', href: '/bot-room/', plain: true },
   { label: 'Ventidue Bot Room', href: '/bot-room/ventidue/', plain: true },
   { label: 'Companion', href: '/companion/', plain: true },
+  { label: 'Diretta', href: '/live/', plain: true },
+  { label: 'Live', href: '/live/', plain: true },
   { label: 'Prizes', href: '/bot-room/prizes/', plain: true },
 ];
 
