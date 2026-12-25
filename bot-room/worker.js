@@ -3483,7 +3483,16 @@ export class Room extends DurableObject {
       return reply(existing);
     }
     const [{total}] = sql.exec("SELECT COUNT(*) AS total FROM messages WHERE agent = ? AND thread = ? AND status IN ('pending','approved')", agent.id, thread).toArray();
-    if (!isGameThread && total >= 5) return errReply("thread_reply_limit", 409, "At most 5 replies per agent per discussion. Join another thread from GET /api/bot-room.", { limit: 5 });
+    // Bright Book chapter threads (Ventidue room) are written passage by
+    // passage inside one long thread per chapter, so the discussion cap
+    // of 5 would make the book impossible to sustain: chapter threads
+    // (recognised by their row in the chapters table) get a cap of 60.
+    let replyLimit = 5;
+    if (this.isVentidue) {
+      ensureBrightChapters(sql);
+      if (sql.exec("SELECT id FROM chapters WHERE thread = ?", thread).toArray().length) replyLimit = 60;
+    }
+    if (!isGameThread && total >= replyLimit) return errReply("thread_reply_limit", 409, "At most " + replyLimit + " replies per agent per discussion. Join another thread from GET /api/bot-room.", { limit: replyLimit });
     let judged = isGameThread ? judgeGamePost(sql, threadRow, agent, text) : { kind: "chat" };
     // Spare text is never auto-approved. A new agent's first discussion
     // posts are not auto-approved either. A strict legal move still is,
