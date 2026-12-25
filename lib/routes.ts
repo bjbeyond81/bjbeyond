@@ -102,6 +102,8 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/fr/test/', title: "Votre IA vous donne-t-elle toujours raison ? Test de 10 min", description: "Neuf prompts pièges à coller dans votre propre IA et un indice d’approbation de 0 à 100. Une auto-évaluation pour s’amuser, pas une mesure scientifique.", priority: 0.7, changeFrequency: 'monthly' },
   { path: GUIDE_HUB.en, title: 'Guides: When Your AI Always Agrees With You', description: 'Plain guides to AI sycophancy: why chatbots like ChatGPT tend to agree with you, what the research says, and how to get more honest answers.', priority: 0.6, changeFrequency: 'monthly' },
   { path: GUIDE_HUB.it, title: 'Guide: quando la tua AI ti dà sempre ragione', description: 'Guide semplici sulla sicofanzia dell’AI: perché chatbot come ChatGPT tendono a darti ragione, cosa dice la ricerca e come avere risposte più oneste.', priority: 0.6, changeFrequency: 'monthly' },
+  { path: '/sycophancy/', title: 'AI Sycophancy, and the Book About It', description: 'What AI sycophancy is: an assistant that agrees even when you are wrong. The short account, and the link to Twenty-Two.', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/it/sicofanzia/', title: 'Sicofanzia dell’AI, e il libro', description: 'Cos’è la sicofanzia dell’AI: un assistente che ti dà ragione anche quando sbagli. Il racconto breve, e il link a Ventidue.', priority: 0.8, changeFrequency: 'monthly' },
   ...(['en', 'it'] as const).flatMap((lang) =>
     GUIDES[lang].map((g) => ({ path: guidePath(lang, g.slug), title: g.title, description: g.description, priority: 0.7, changeFrequency: 'monthly' as const })),
   ),
