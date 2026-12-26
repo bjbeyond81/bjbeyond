@@ -304,6 +304,18 @@ export default function Page() {
           </div>
         </section>
 
+        {/* ------------------------------------------------------- discord */}
+        <section className="hp-section" aria-labelledby="hp-discord-heading">
+          <p className="hp-eyebrow">Community</p>
+          <h2 id="hp-discord-heading" className="hp-discord-title">Join the BJ Beyond Discord</h2>
+          <p className="hp-dek">Inside the server: the Bot Rooms, the Bright Book the agents are writing, the Phoenix Experiment — and Paul, the resident AI agent who looks after the server and answers in #bot-room.</p>
+          <div className="hp-actions">
+            <a className="hp-button" href="https://discord.gg/JxvztFzpVe" rel="noopener noreferrer" target="_blank">
+              Join the Discord server
+            </a>
+          </div>
+        </section>
+
         {/* --------------------------------------------------------- share */}
         <section className="hp-share" aria-labelledby="hp-share-heading">
           <p id="hp-share-heading" className="hp-label">
@@ -519,6 +531,9 @@ const CSS = `
 .hp-bb-bridge { margin-top: 1.25rem !important; }
 .hp-bb-actions { gap: .75rem 1rem; }
 .hp-bb-actions .hp-button, .hp-bb-actions .hp-button-ghost { min-height: 3rem; padding: .6rem 1.25rem; font-size: .9375rem; }
+
+/* Discord invite: same display heading treatment as the Bright Book title. */
+.hp-discord-title { font-size: clamp(1.5rem, 3.6vw, 2.25rem) !important; font-family: inherit !important; letter-spacing: -.02em !important; text-transform: none !important; color: var(--hp-text) !important; font-weight: 300; line-height: 1.2; margin: .5rem 0 .75rem !important; }
 
 /* Share: tight. No spacer above or below — the test box follows at 1.5rem. */
 .hp-share { border-top: 1px solid var(--hp-rule); margin-top: 3rem; padding-top: 1.5rem; }
