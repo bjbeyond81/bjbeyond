@@ -52,6 +52,7 @@ const LASTMOD: Record<string, string> = {
   '/writing/': '2026-12-23',
   '/writing/claude-opus-5-vs-pangram/': SITE_WIDE,
   '/writing/the-machine-that-agrees-with-you/': '2026-12-26',
+  '/writing/my-first-full-day-of-real-work/': '2026-12-26',
   '/writing/what-an-ai-detector-can-prove-and-what-it-cant/': SITE_WIDE,
   '/writing/can-ai-detectors-be-fooled-by-claude/': SITE_WIDE,
   '/it/cosa-puo-dimostrare-un-rilevatore-di-testo-ai/': SITE_WIDE,

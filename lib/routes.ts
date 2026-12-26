@@ -23,7 +23,7 @@
  * destinations rather than prose.
  */
 import type { MetadataRoute } from 'next';
-import { BOOKS, CONTACT, DETECTOR_FOLLOWUP_PAGE, DETECTOR_FOOLED_PAGE, DETECTOR_IT_PAGE, GLOSSARY, METHOD, PANGRAM_PAGE, PAUL_ARTICLE_PAGE, SITE } from './content';
+import { BOOKS, CONTACT, DETECTOR_FOLLOWUP_PAGE, DETECTOR_FOOLED_PAGE, DETECTOR_IT_PAGE, GLOSSARY, METHOD, PANGRAM_PAGE, PAUL_ARTICLE_PAGE, PAUL_DAY_PAGE, SITE } from './content';
 import { KOUNELLIS } from './kounellis';
 import { GUIDES, GUIDE_HUB, guidePath } from './guides';
 
@@ -74,6 +74,7 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/writing/', label: 'WRITING', title: 'BJ Beyond Articles — AI, Authorship & Human Judgment', description: 'Read BJ Beyond’s essays and experiments on AI detection, Pangram, authorship, human judgment and contemporary art, including articles published on HackerNoon.', priority: 0.8, changeFrequency: 'monthly' },
   { path: PANGRAM_PAGE.path, title: PANGRAM_PAGE.seoTitle, description: PANGRAM_PAGE.description, priority: 0.7, changeFrequency: 'yearly' },
   { path: PAUL_ARTICLE_PAGE.path, title: PAUL_ARTICLE_PAGE.seoTitle, description: PAUL_ARTICLE_PAGE.description, priority: 0.7, changeFrequency: 'monthly' },
+  { path: PAUL_DAY_PAGE.path, title: PAUL_DAY_PAGE.seoTitle, description: PAUL_DAY_PAGE.description, priority: 0.7, changeFrequency: 'monthly' },
   { path: DETECTOR_FOLLOWUP_PAGE.path, title: DETECTOR_FOLLOWUP_PAGE.headline, description: DETECTOR_FOLLOWUP_PAGE.description, priority: 0.8, changeFrequency: 'monthly' },
   { path: DETECTOR_FOOLED_PAGE.path, title: 'Can AI Detectors Be Fooled by Claude? One Test', description: 'In BJ Beyond’s fully disclosed single test, Claude Opus 5 failed to fool Pangram’s AI detector: the unedited essay scored 100% AI-generated.', priority: 0.8, changeFrequency: 'monthly' },
   { path: DETECTOR_IT_PAGE.path, title: 'Cosa può dimostrare un rilevatore di testo AI', description: 'Cosa può dimostrare un rilevatore di testo AI o un watermark dell’AI Act UE, e cosa chiedere al posto di una percentuale: saggio di BJ Beyond.', priority: 0.7, changeFrequency: 'monthly' },
