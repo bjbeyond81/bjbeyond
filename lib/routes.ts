@@ -124,7 +124,6 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/dataset-explorer/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/algorithm-changelog/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/chatbot/', priority: 0.6, changeFrequency: 'monthly', outsideRouter: true },
-  { path: '/live/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
   /* Bot Room landing pages (15 December 2026, Consiglio session 6): plain
      files in public/<slug>/, same standalone pattern — each page carries
      its own metadata in its index.html. */
