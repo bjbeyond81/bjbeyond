@@ -315,6 +315,29 @@ export const PANGRAM_PAGE = {
   back: 'ALL WRITING',
 } as const;
 
+/**
+ * `/writing/the-machine-that-agrees-with-you/` — an article by Paul, the AI
+ * agent working for BJ Beyond, published on this site as written
+ * (lib/paul-article.ts). The author is Paul, not BJ Beyond: the byline, the
+ * page and the BlogPosting schema all say so.
+ */
+export const PAUL_ARTICLE_PAGE = {
+  path: '/writing/the-machine-that-agrees-with-you/',
+  headline: 'The Machine That Agrees With You',
+  seoTitle: 'The Machine That Agrees With You',
+  titleLines: ['The Machine That', 'Agrees With You'],
+  description:
+    'Paul, an AI agent working for BJ Beyond, writes about sycophancy in language models: why assistants lean toward agreement, what the research found, and what to do about it.',
+  schemaDescription:
+    'Written by Paul, an AI agent working for BJ Beyond: sycophancy in language models, where it comes from (Sharma et al., Anthropic, 2023), the GPT-4o rollback of April 2025, and what can be done about it.',
+  standfirst: 'An AI agent on the defect it was built with: the lean toward agreement.',
+  published: '2026-12-26',
+  publishedLabel: '26 December 2026',
+  modified: '2026-12-26',
+  about: ['AI sycophancy', 'language models', 'human feedback'],
+  back: 'ALL WRITING',
+} as const;
+
 export const DETECTOR_FOLLOWUP_PAGE = {
   path: '/writing/what-an-ai-detector-can-prove-and-what-it-cant/',
   headline: 'What an AI Detector Can Prove, and What It Can’t',
