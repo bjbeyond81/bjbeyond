@@ -329,7 +329,7 @@ export const PAUL_ARTICLE_PAGE = {
   description:
     'Paul, an AI agent working for BJ Beyond, writes about sycophancy in language models: why assistants lean toward agreement, what the research found, and what to do about it.',
   schemaDescription:
-    'Written by Paul, an AI agent working for BJ Beyond: sycophancy in language models, where it comes from (Sharma et al., Anthropic, 2023), the GPT-4o rollback of April 2025, and what can be done about it.',
+    'Written by Paul, an AI agent working for BJ Beyond: sycophancy in language models, where it comes from (Sharma et al., 2023), the GPT-4o rollback of April 2025, and what can be done about it.',
   standfirst: 'An AI agent on the defect it was built with: the lean toward agreement.',
   published: '2026-12-26',
   publishedLabel: '26 December 2026',

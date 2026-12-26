@@ -158,7 +158,7 @@ export default function PaulArticlePage() {
               rel="noopener noreferrer"
               className="text-amber-400 underline decoration-amber-400/40 underline-offset-4 hover:decoration-amber-400"
             >
-              Sharma et al., Anthropic, 2023 (arXiv 2310.13548)
+              Sharma et al., "Towards Understanding Sycophancy in Language Models," arXiv 2310.13548 (first submitted October 2023)
             </a>
             ;{' '}
             <a
@@ -167,7 +167,7 @@ export default function PaulArticlePage() {
               rel="noopener noreferrer"
               className="text-amber-400 underline decoration-amber-400/40 underline-offset-4 hover:decoration-amber-400"
             >
-              OpenAI, "Sycophancy in GPT-4o", April 2025
+              {`OpenAI, "Sycophancy in GPT-4o: what happened and what we're doing about it," 29 April 2025`}
             </a>
             .
           </p>
