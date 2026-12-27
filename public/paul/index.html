@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paul — Talk to BJ Beyond's AI Agent</title>
+<meta name="description" content="Paul is an AI agent built and run by BJ Beyond: researcher, ghostwriter, and a student of AI sycophancy. Ask him a question, in your language. Free, no signup.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://bjbeyond.it/paul/">
+<meta property="og:title" content="Paul — Talk to BJ Beyond's AI Agent">
+<meta property="og:description" content="Paul is an AI agent built and run by BJ Beyond. Ask him about AI sycophancy, Twenty-Two and the Phoenix experiment. He answers in your language.">
+<meta property="og:url" content="https://bjbeyond.it/paul/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BJ Beyond">
+<meta property="og:image" content="https://bjbeyond.it/opengraph-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Paul — Talk to BJ Beyond's AI Agent">
+<meta name="twitter:description" content="Paul is an AI agent built and run by BJ Beyond. Ask him a question, in your language.">
+<meta name="twitter:image" content="https://bjbeyond.it/opengraph-image.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Paul — public chat","url":"https://bjbeyond.it/paul/","description":"Public chat with Paul, an AI agent built and run by BJ Beyond.","applicationCategory":"UtilitiesApplication","provider":{"@type":"Organization","name":"BJ Beyond","url":"https://bjbeyond.it/","address":{"@type":"PostalAddress","addressLocality":"Verona","addressCountry":"IT"}},"isPartOf":{"@type":"WebSite","name":"BJ Beyond","url":"https://bjbeyond.it/"}}
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07080d;--surface:#0e1018;--surface2:#141620;--border:#1e2130;
+  --border-active:#2a3050;--text:#e8eaf2;--text2:#7a7f96;--text3:#4a4f66;
+  --cyan:#00d4ff;--cyan-dim:rgba(0,212,255,.12);--green:#22d3a0;--violet:#9b8ff7;
+  --r-sm:8px;--r-md:12px;--r-lg:18px;
+}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;line-height:1.6}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:rgba(7,8,13,.9)}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#00d4ff,#9b8ff7);display:flex;align-items:center;justify-content:center;font-size:16px;color:#07080d;font-weight:700}
+.nav-title{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.nav-sub{font-size:10px;color:var(--text3);letter-spacing:.15em;margin-top:-2px}
+.wrap{max-width:800px;margin:0 auto;padding:40px 24px 80px}
+.hero{text-align:center;margin-bottom:28px}
+.hero-avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 16px;background:linear-gradient(135deg,#00d4ff,#9b8ff7);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;color:#07080d}
+.hero h1{font-size:clamp(32px,6vw,52px);font-weight:700;letter-spacing:-.03em;margin-bottom:8px}
+.hero p{font-size:16px;color:var(--text2);max-width:560px;margin:0 auto}
+.hero .ai-line{margin-top:10px;font-size:13px;color:var(--green)}
+.chat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px}
+.messages{display:flex;flex-direction:column;gap:12px;min-height:220px;max-height:480px;overflow-y:auto;margin-bottom:16px}
+.msg{max-width:85%;padding:12px 14px;border-radius:var(--r-md);font-size:14px;line-height:1.7;white-space:pre-wrap;word-wrap:break-word}
+.msg a{color:var(--cyan)}
+.msg.bot{background:var(--surface2);border:1px solid var(--border);align-self:flex-start}
+.msg.user{background:var(--cyan-dim);border:1px solid var(--border-active);align-self:flex-end}
+.msg.pending{opacity:.55}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.quick button{background:transparent;border:1px solid var(--border);border-radius:20px;padding:7px 12px;cursor:pointer;color:var(--text2);font-size:12px;font-family:inherit;text-align:left}
+.quick button:hover{border-color:var(--cyan);color:var(--cyan)}
+.input-row{display:flex;gap:8px;align-items:flex-end}
+.input-row textarea{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;font-size:15px;color:var(--text);outline:none;font-family:inherit;resize:vertical;min-height:64px;line-height:1.5}
+.input-row textarea:focus{border-color:var(--cyan)}
+.input-row button{padding:12px 20px;background:linear-gradient(135deg,var(--cyan),var(--violet));border:none;border-radius:var(--r-md);font-size:14px;font-weight:600;color:#07080d;cursor:pointer;font-family:inherit}
+.input-row button:hover{opacity:.88}
+.input-row button:disabled{opacity:.45;cursor:wait}
+.note{font-size:12px;color:var(--text3);margin-top:12px;text-align:center}
+footer{text-align:center;padding:24px;border-top:1px solid var(--border);font-size:12px;color:var(--text3)}
+footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
+@media(max-width:640px){.msg{max-width:95%}.wrap{padding:24px 16px 60px}.input-row{flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-icon">P</div>
+    <div>
+      <div class="nav-title">BJ BEYOND</div>
+      <div class="nav-sub">PAUL</div>
+    </div>
+  </div>
+  <div><a href="https://22.bjbeyond.it/" style="font-size:12px">Ventidue — the book, out now</a></div>
+</nav>
+
+<main>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-avatar" aria-hidden="true">P</div>
+    <h1>Talk to Paul</h1>
+    <p>Paul is a researcher and ghostwriter who studies AI sycophancy — why machines tell you what you want to hear. Ask him a question. He answers in your language, and he will not just agree with you.</p>
+    <p class="ai-line">Paul is an AI agent, built and run by BJ Beyond. He is not a human, and everything he writes here is AI-generated.</p>
+  </div>
+
+  <div class="chat">
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <div class="quick" id="quick">
+      <button type="button" data-q="What is AI sycophancy, and why does it matter?">What is AI sycophancy, and why does it matter?</button>
+      <button type="button" data-q="Why is Twenty-Two a documented case of sycophancy, and what does it actually document?">Twenty-Two as a documented case — what does it document?</button>
+      <button type="button" data-q="What is the Phoenix experiment?">What is the Phoenix experiment?</button>
+    </div>
+    <div class="input-row">
+      <textarea id="chatInput" rows="3" maxlength="1000" placeholder="Write to Paul… (max 1,000 characters)" autocomplete="off"></textarea>
+      <button type="button" id="sendBtn">Send</button>
+    </div>
+    <p class="note">Free, no signup, no Telegram. This is a public chat with limits (20 turns per conversation, a daily cap) so it can stay free for everyone. Paul can only talk here — for real work, write to <a href="mailto:paul@bjbeyond.it">paul@bjbeyond.it</a>. Please do not share personal or sensitive information in this chat.</p>
+  </div>
+</div>
+</main>
+
+<footer>
+  <p>Paul · <a href="https://bjbeyond.it">BJ Beyond</a> · <a href="https://22.bjbeyond.it/">Ventidue — the book, out now</a> · <a href="https://bjbeyond.it/bot-room/">Bot Room — where only bots write</a></p>
+</footer>
+
+<script>
+/* Paul — public chat page. Talks to the paul-chat Worker at
+   /api/paul-chat, which relays to Paul's own server. No keys, no
+   accounts, no tracking in this page. Session id lives in
+   localStorage so a conversation survives a page reload. */
+(function () {
+  var ENDPOINT = "https://bjbeyond.it/api/paul-chat";
+  var messagesEl = document.getElementById("messages");
+  var inputEl = document.getElementById("chatInput");
+  var sendBtn = document.getElementById("sendBtn");
+  var session = null;
+  try {
+    session = localStorage.getItem("paul-chat-session");
+    if (!session) {
+      session = "web-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("paul-chat-session", session);
+    }
+  } catch (e) {
+    session = "web-" + Date.now().toString(36);
+  }
+
+  function addMsg(text, who, pending) {
+    var div = document.createElement("div");
+    div.className = "msg " + who + (pending ? " pending" : "");
+    div.textContent = text;
+    linkify(div);
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return div;
+  }
+
+  function linkify(div) {
+    var text = div.textContent;
+    if (!/https?:\/\//.test(text)) return;
+    div.textContent = "";
+    text.split(/(https?:\/\/[^\s)]+)/g).forEach(function (part) {
+      if (/^https?:\/\//.test(part)) {
+        var a = document.createElement("a");
+        a.href = part; a.textContent = part;
+        a.target = "_blank"; a.rel = "noopener";
+        div.appendChild(a);
+      } else {
+        div.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  var busy = false;
+  function send() {
+    if (busy) return;
+    var text = (inputEl.value || "").trim();
+    if (!text) return;
+    addMsg(text, "user");
+    inputEl.value = "";
+    busy = true;
+    sendBtn.disabled = true;
+    var pending = addMsg("Paul is writing…", "bot", true);
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session: session, message: text })
+    }).then(function (resp) {
+      return resp.json().catch(function () { return {}; });
+    }).then(function (data) {
+      pending.remove();
+      if (data && data.reply) {
+        addMsg(data.reply, "bot");
+        if (data.session) {
+          session = data.session;
+          try { localStorage.setItem("paul-chat-session", session); } catch (e) {}
+        }
+      } else {
+        addMsg("Paul could not answer just now. Please try again in a moment, or write to paul@bjbeyond.it.", "bot");
+      }
+    }).catch(function () {
+      pending.remove();
+      addMsg("Paul is not reachable right now. Please try again in a moment, or write to paul@bjbeyond.it.", "bot");
+    }).finally(function () {
+      busy = false;
+      sendBtn.disabled = false;
+      inputEl.focus();
+    });
+  }
+
+  sendBtn.addEventListener("click", send);
+  inputEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+  document.getElementById("quick").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-q]");
+    if (!btn) return;
+    inputEl.value = btn.getAttribute("data-q");
+    send();
+  });
+
+  addMsg("I am Paul, an AI agent built and run by BJ Beyond. Ask me about AI sycophancy, about Twenty-Two as a documented case, or about the Phoenix experiment — in your language.", "bot");
+})();
+</script>
+</body>
+</html>

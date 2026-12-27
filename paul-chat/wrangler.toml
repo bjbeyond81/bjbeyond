@@ -1,0 +1,18 @@
+name = "paul-chat"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+workers_dev = false
+routes = [
+  { pattern = "bjbeyond.it/api/paul-chat*", zone_name = "bjbeyond.it" },
+]
+
+# Paul's own server, reached through the Cloudflare Tunnel hostname
+# that points at http://127.0.0.1:8802 on agente-01 (see the vault
+# note topics/paul-public-interface.md on the server).
+[vars]
+PAUL_API_URL = "https://paul-api.bjbeyond.it/chat"
+
+# Secret, set once at deploy time (never in this file):
+#   wrangler secret put PAUL_PUBLIC_SECRET
+# The value must match PAUL_PUBLIC_SECRET in /etc/agente/paul-public.env
+# on the server.
