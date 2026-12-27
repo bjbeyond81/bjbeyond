@@ -13,12 +13,14 @@ const BOOK = { en: 'https://22.bjbeyond.it/en/', it: 'https://22.bjbeyond.it/' }
 
 const COPY = {
   en: {
-    title: 'AI Sycophancy, and the Book About It',
+    title: 'AI Sycophancy: Why ChatGPT Always Agrees With You',
     description:
-      'What AI sycophancy is: an assistant that agrees even when you are wrong. The short account, and the link to Twenty-Two.',
+      'AI sycophancy is an assistant that agrees even when you are wrong. Why ChatGPT often sides with you, and how Phoenix Soulfire checks a text.',
     eyebrow: 'SYCOPHANCY',
-    h1: ['A machine', 'that agrees'] as const,
+    h1: ['Why AI agrees', 'even when you are wrong'] as const,
     standfirst: 'An assistant that agrees is not a judgment. The method is the check.',
+    answer:
+      'AI sycophancy is the habit of a language model to side with you. ChatGPT and similar assistants often agree, correct you softly, or not at all. Push, and the model may admit a mistake it did not make.',
     other: 'Versione italiana',
     otherLang: 'it' as const,
     by: 'By',
@@ -40,12 +42,14 @@ const COPY = {
     test: 'The ten-minute test',
   },
   it: {
-    title: 'Sicofanzia, e il metodo che la verifica',
+    title: 'Sicofanzia AI: significato e perché ChatGPT ti dà ragione',
     description:
-      'La sicofanzia dell’AI è un assistente che ti dà ragione anche quando sbagli. Phoenix Soulfire è il metodo a cinque prove. Non è il romanzo The Phoenix Experiment.',
+      'Sicofanzia dell’intelligenza artificiale: un assistente che ti dà ragione anche quando sbagli. Significato, perché succede e il metodo Phoenix Soulfire.',
     eyebrow: 'SICOFANZIA',
-    h1: ['Una macchina', 'che ti dà ragione'] as const,
+    h1: ['Sicofanzia:', 'quando l’AI ti dà ragione'] as const,
     standfirst: 'Un assistente che ti dà ragione non è un giudizio. Il metodo è il controllo.',
+    answer:
+      'La sicofanzia dell’intelligenza artificiale è l’abitudine di un modello linguistico a darti ragione. ChatGPT e assistenti simili spesso ti assecondano, ti correggono piano o non ti correggono. Se insisti, possono ammettere un errore che non hanno fatto.',
     other: 'English version',
     otherLang: 'en' as const,
     by: 'Di',
@@ -92,7 +96,7 @@ export function sycophancyMetadata(lang: SycoLang): Metadata {
       publishedTime: '2026-12-25',
       images: [og],
     },
-    twitter: { card: 'summary_large_image', title: t.cardTitle, description: c.description, images: [og] },
+    twitter: { card: 'summary_large_image', site: '@BJ_Beyond', creator: '@BJ_Beyond', title: t.cardTitle, description: c.description, images: [og] },
   };
 }
 
@@ -113,6 +117,23 @@ export function SycophancyPage({ lang }: { lang: SycoLang }) {
         author: { '@type': 'Person', name: 'BJ Beyond', url: 'https://bjbeyond.it/about/' },
         publisher: { '@type': 'Organization', name: SITE.name, url: 'https://bjbeyond.it/' },
         mainEntityOfPage: url,
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${url}#faq`,
+        inLanguage: lang,
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: lang === 'it' ? 'Cos’è la sicofanzia dell’intelligenza artificiale?' : 'What is AI sycophancy?',
+            acceptedAnswer: { '@type': 'Answer', text: c.answer },
+          },
+          {
+            '@type': 'Question',
+            name: lang === 'it' ? 'Perché ChatGPT mi dà sempre ragione?' : 'Why does ChatGPT always agree with me?',
+            acceptedAnswer: { '@type': 'Answer', text: c.word },
+          },
+        ],
       },
       {
         '@type': 'BreadcrumbList',
@@ -151,7 +172,9 @@ export function SycophancyPage({ lang }: { lang: SycoLang }) {
         </p>
 
         <div className="mt-10 max-w-3xl border-t border-rule pt-10">
-          <section aria-labelledby="word">
+          <p className="text-lede font-light text-mist-200">{c.answer}</p>
+
+          <section aria-labelledby="word" className="mt-14">
             <h2 id="word" className="text-title font-extralight text-paper">
               {c.wordH}
             </h2>
@@ -195,6 +218,16 @@ export function SycophancyPage({ lang }: { lang: SycoLang }) {
               <li>
                 <a href={GUIDE_HUB[lang]} className={linkClass}>
                   {c.guides}
+                </a>
+              </li>
+              <li>
+                <a href={lang === 'it' ? '/it/guide/perche-chatgpt-mi-da-sempre-ragione/' : '/guides/why-does-ai-always-agree-with-me/'} className={linkClass}>
+                  {lang === 'it' ? 'Perché ChatGPT mi dà sempre ragione?' : 'Why does ChatGPT always agree with me?'}
+                </a>
+              </li>
+              <li>
+                <a href={lang === 'it' ? '/it/guide/cos-e-la-sicofanzia-dell-ai/' : '/guides/what-is-ai-sycophancy/'} className={linkClass}>
+                  {lang === 'it' ? 'Sicofanzia: il significato' : 'What is AI sycophancy?'}
                 </a>
               </li>
               <li>

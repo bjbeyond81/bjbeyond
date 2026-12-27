@@ -72,7 +72,7 @@ export function OneClaimShell({
             <a href={GUIDE_HUB[lang]}>{t.guides}</a>
             <a href="/method/">{t.method}</a>
             <a href="/labs/">{t.labs}</a>
-            <a href="/contact/">{t.contact}</a>
+            <a href={lang === 'it' ? '/it/contact/' : '/contact/'}>{t.contact}</a>
             <a href="/privacy-policy/">{t.privacy}</a>
             <ConsentToggle />
           </nav>

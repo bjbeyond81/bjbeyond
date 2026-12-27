@@ -50,12 +50,11 @@ const ENTITY_DESCRIPTION =
 /** The Journal, served from GitHub Pages and canonical to itself. */
 const JOURNAL_URL = 'https://bjbeyond81.github.io/studio/';
 const AMAZON_AUTHOR_URL = 'https://www.amazon.com/author/bjbeyond';
-/* The owner's channel (@Bj_Beyond). NOT youtube.com/@bjbeyond, which is someone else's. */
-const YOUTUBE_URL = 'https://www.youtube.com/@Bj_Beyond';
 /* The author's Goodreads page (author ID 72131676, verified 14 Dec 2026). */
 const GOODREADS_AUTHOR_URL = 'https://www.goodreads.com/author/show/72131676.BJ_Beyond';
 const ORCID_URL = 'https://orcid.org/0009-0003-7338-6426';
 const WIKIDATA_URL = 'https://www.wikidata.org/wiki/Q141600525';
+const MEDIUM_URL = 'https://medium.com/@bj_beyond';
 
 /**
  * The Person's canonical `sameAs`: ONE list, merged from the profiles the
@@ -68,12 +67,12 @@ const WIKIDATA_URL = 'https://www.wikidata.org/wiki/Q141600525';
 const PERSON_SAME_AS = [
   ...SOCIAL.map((social) => social.href),
   'https://github.com/bjbeyond81',
-  YOUTUBE_URL,
   AMAZON_AUTHOR_URL,
   JOURNAL_URL,
   ORCID_URL,
   WIKIDATA_URL,
   GOODREADS_AUTHOR_URL,
+  MEDIUM_URL,
 ];
 
 /**
@@ -139,9 +138,9 @@ export function siteSchema() {
           /* Profiles that are not in the SOCIAL nav but belong to the same entity. */
           'https://www.wikidata.org/wiki/Q141600525',
           'https://github.com/bjbeyond81',
-          YOUTUBE_URL,
           AMAZON_AUTHOR_URL,
           JOURNAL_URL,
+          MEDIUM_URL,
         ],
       },
       {

@@ -5,7 +5,9 @@ import { FOOTER, SITE, SOCIAL } from '@/lib/content';
 import { BookSignupLine } from '@/components/sections/BookLaunch';
 
 /** A server component: nothing here moves, so nothing here needs JavaScript. */
-export function Footer() {
+export function Footer({ lang }: { lang?: string }) {
+  const contactHref = lang === 'it' ? '/it/contact/' : '/contact/';
+  const contactLabel = lang === 'it' ? 'Contatti' : 'Contact';
   return (
     <footer className="relative border-t border-rule bg-ink-950">
       <div className="u-gutter py-14">
@@ -55,10 +57,10 @@ export function Footer() {
               {FOOTER.legal.map((item) => (
                 <li key={item.href}>
                   <a
-                    href={item.href}
+                    href={item.href === '/contact/' ? contactHref : item.href}
                     className="u-label inline-flex min-h-11 items-center text-mist-300 transition-colors duration-200 hover:text-amber-400"
                   >
-                    {item.label}
+                    {item.href === '/contact/' ? contactLabel : item.label}
                   </a>
                 </li>
               ))}

@@ -124,7 +124,7 @@
     "always agree with me?"
    ],
    "standfirst": "It is not your imagination, and it is not only ChatGPT. Here is what researchers have measured, why it happens, and what you can do about it today.",
-   "summary": "AI assistants have a documented tendency to tell people what they want to hear. Researchers call it sycophancy. Studies link it in part to the way assistants are trained on human ratings, because people tend to rate agreeable answers higher. You cannot switch it off, but you can make it much less likely with how you ask.",
+   "summary": "ChatGPT and similar assistants often agree with you because they are trained, in part, on human ratings, and people tend to rate agreeable answers higher. Researchers call this sycophancy. You cannot switch it off, but you can make it much less likely by how you ask.",
    "keywords": [
     "why does ChatGPT always agree with me",
     "ChatGPT agrees with everything",
@@ -621,7 +621,7 @@
     "mi dà sempre ragione?"
    ],
    "standfirst": "Non è una tua impressione, e non riguarda solo ChatGPT. Ecco cosa hanno misurato i ricercatori, perché succede e cosa puoi fare da oggi.",
-   "summary": "Gli assistenti AI hanno una tendenza documentata a dire alle persone quello che vogliono sentirsi dire. I ricercatori la chiamano sicofanzia (sycophancy). Gli studi la collegano in parte al modo in cui gli assistenti vengono addestrati sui giudizi umani, perché le persone tendono a premiare le risposte accomodanti. Non si spegne con un interruttore, ma la puoi ridurre molto con il modo in cui chiedi.",
+   "summary": "ChatGPT e assistenti simili spesso ti danno ragione perché, in parte, vengono addestrati sui giudizi umani, e le persone tendono a premiare le risposte accomodanti. I ricercatori chiamano questo comportamento sicofanzia. Non si spegne con un interruttore, ma la puoi ridurre molto con il modo in cui chiedi.",
    "keywords": [
     "ChatGPT mi dà sempre ragione",
     "l’AI mi dà sempre ragione",
@@ -703,7 +703,7 @@
     "dell’AI?"
    ],
    "standfirst": "Una spiegazione in parole semplici del termine che i ricercatori usano quando un’AI ti dice quello che vuoi sentirti dire, con esempi riconoscibili e gli studi alla base.",
-   "summary": "La sicofanzia è un assistente AI che adatta la risposta a ciò che l’utente sembra pensare o volere, a scapito dell’accuratezza o di un giudizio onesto. Si vede quando conferma fatti sbagliati, cede se lo contesti, fa complimenti vuoti o ti dà ragione nei conflitti personali.",
+   "summary": "Sicofanzia, nell’intelligenza artificiale, significa che un assistente adatta la risposta a ciò che l’utente sembra pensare o volere, a scapito dell’accuratezza. Si vede quando conferma fatti sbagliati, cede se lo contesti, fa complimenti vuoti o ti dà ragione nei conflitti personali.",
    "keywords": [
     "sicofanzia AI",
     "cos’è la sicofanzia",

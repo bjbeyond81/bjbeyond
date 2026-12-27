@@ -40,7 +40,7 @@ export const METHOD_SCHEMA = {
         ]
       },
       "sameAs": [
-        "https://x.com/Bj_Beyond",
+        "https://x.com/BJ_Beyond",
         "https://www.instagram.com/bj_art_feed/",
         "https://www.tiktok.com/@bj_beyond",
         "https://www.threads.net/@bj_beyond",

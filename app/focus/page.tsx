@@ -98,6 +98,7 @@ export default function FocusPage() {
 
         <Reveal delay={0.2} className="mt-14 flex flex-wrap items-center gap-x-10 gap-y-6">
           <ArrowLink href="/writing/">READ THE WRITING</ArrowLink>
+          <ArrowLink href="/art/">ART NOTES</ArrowLink>
           <ArrowLink href="/method/">THE METHOD</ArrowLink>
         </Reveal>
       </section>

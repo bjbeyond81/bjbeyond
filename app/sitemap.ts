@@ -67,6 +67,9 @@ const LASTMOD: Record<string, string> = {
   '/labs/apps/': SITE_WIDE,
   '/focus/': SITE_WIDE,
   '/contact/': SITE_WIDE,
+  '/it/contact/': '2026-12-27',
+  '/sycophancy/': '2026-12-27',
+  '/it/sicofanzia/': '2026-12-27',
   '/phoenix-simulator/': ONE_CLAIM,
   /* Standalone public/*.html pages, added 8 Dec 2026: /timeline/,
      /soulfire-test/, /dataset-explorer/, /algorithm-changelog/ in 72c2bdcf;
@@ -104,33 +107,50 @@ const NOINDEX_PATHS = new Set(['/privacy-policy/', '/cookie-policy/', '/terms/',
 // Book URLs redirect to the dedicated site, which publishes its own sitemap.
 const REDIRECT_PATHS = new Set<string>(['/22/', '/it/22/']);
 
+function pairAlternates(en: string, it: string) {
+  return {
+    languages: {
+      en: absoluteUrl(en),
+      it: absoluteUrl(it),
+      'x-default': absoluteUrl(en),
+    },
+  };
+}
+
 const ALTERNATES: Record<string, { languages: Record<string, string> }> = {
-  '/writing/what-an-ai-detector-can-prove-and-what-it-cant/': {
-    languages: {
-      en: absoluteUrl('/writing/what-an-ai-detector-can-prove-and-what-it-cant/'),
-      it: absoluteUrl('/it/cosa-puo-dimostrare-un-rilevatore-di-testo-ai/'),
-    },
-  },
-  '/it/cosa-puo-dimostrare-un-rilevatore-di-testo-ai/': {
-    languages: {
-      en: absoluteUrl('/writing/what-an-ai-detector-can-prove-and-what-it-cant/'),
-      it: absoluteUrl('/it/cosa-puo-dimostrare-un-rilevatore-di-testo-ai/'),
-    },
-  },
+  '/writing/what-an-ai-detector-can-prove-and-what-it-cant/': pairAlternates(
+    '/writing/what-an-ai-detector-can-prove-and-what-it-cant/',
+    '/it/cosa-puo-dimostrare-un-rilevatore-di-testo-ai/',
+  ),
+  '/it/cosa-puo-dimostrare-un-rilevatore-di-testo-ai/': pairAlternates(
+    '/writing/what-an-ai-detector-can-prove-and-what-it-cant/',
+    '/it/cosa-puo-dimostrare-un-rilevatore-di-testo-ai/',
+  ),
 };
 
 const TEST_ALTERNATES = {
-  languages: Object.fromEntries(LANGS.map((l) => [l, absoluteUrl(TEST_PATH[l])])),
+  languages: {
+    ...Object.fromEntries(LANGS.map((l) => [l, absoluteUrl(TEST_PATH[l])])),
+    'x-default': absoluteUrl(TEST_PATH.en),
+  },
 };
 for (const l of LANGS) ALTERNATES[TEST_PATH[l]] = TEST_ALTERNATES;
 
-for (const [en, it] of [['/', '/it/'], ['/phoenix/', '/it/phoenix/'], ['/tool/', '/it/tool/'], ['/writing/', '/it/writing/'], ['/about/', '/it/about/']]) {
-  const pair = { languages: { en: absoluteUrl(en), it: absoluteUrl(it) } };
+for (const [en, it] of [
+  ['/', '/it/'],
+  ['/phoenix/', '/it/phoenix/'],
+  ['/tool/', '/it/tool/'],
+  ['/writing/', '/it/writing/'],
+  ['/about/', '/it/about/'],
+  ['/contact/', '/it/contact/'],
+  ['/sycophancy/', '/it/sicofanzia/'],
+] as const) {
+  const pair = pairAlternates(en, it);
   ALTERNATES[en] = pair;
   ALTERNATES[it] = pair;
 }
 
-const HUB_ALTERNATES = { languages: { en: absoluteUrl(GUIDE_HUB.en), it: absoluteUrl(GUIDE_HUB.it) } };
+const HUB_ALTERNATES = pairAlternates(GUIDE_HUB.en, GUIDE_HUB.it);
 ALTERNATES[GUIDE_HUB.en] = HUB_ALTERNATES;
 ALTERNATES[GUIDE_HUB.it] = HUB_ALTERNATES;
 LASTMOD[GUIDE_HUB.en] = '2026-12-23';
@@ -143,10 +163,8 @@ LASTMOD[GUIDE_HUB.it] = GUIDES.it.reduce(
 );
 for (const lang of ['en', 'it'] as const) {
   for (const g of GUIDES[lang]) {
-    const { 'x-default': _xd, ...languages } = guideAlternates(g.id);
-    void _xd;
     ALTERNATES[guidePath(lang, g.slug)] = {
-      languages: Object.fromEntries(Object.entries(languages).map(([k, v]) => [k, absoluteUrl(v)])),
+      languages: Object.fromEntries(Object.entries(guideAlternates(g.id)).map(([k, v]) => [k, absoluteUrl(v)])),
     };
     LASTMOD[guidePath(lang, g.slug)] = g.modified ?? GUIDES_MODIFIED;
   }

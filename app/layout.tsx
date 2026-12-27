@@ -83,13 +83,15 @@ export const metadata: Metadata = {
     siteName: SITE.name,
     title: `${SITE.name} — ${SITE.tagline}`,
     description: SITE.description,
+    images: [{ url: '/opengraph-image.jpg', width: 1200, height: 630, alt: SITE.ogAlt }],
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@Bj_Beyond',
-    creator: '@Bj_Beyond',
+    site: '@BJ_Beyond',
+    creator: '@BJ_Beyond',
     title: `${SITE.name} — ${SITE.tagline}`,
     description: SITE.description,
+    images: ['/opengraph-image.jpg'],
   },
   alternates: {
     canonical: '/',
@@ -124,8 +126,8 @@ export const viewport: Viewport = {
 };
 
 /*
- * The top navigation lives in components/chrome/SiteNav.tsx: seven top-level
- * items, the rest under Tools, an active state, and a language switch that
+ * The top navigation lives in components/chrome/SiteNav.tsx: core pages stay
+ * top-level, Tools and Bot Room sit in dropdowns, and the language switch
  * points at the other language's version of the current page.
  */
 

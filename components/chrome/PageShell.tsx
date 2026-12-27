@@ -135,7 +135,7 @@ export function PageShell({
         {children}
       </main>
 
-      <Footer />
+      <Footer lang={lang} />
     </IntroProvider>
   );
 }

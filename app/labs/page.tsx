@@ -125,6 +125,13 @@ export default function LabsPage() {
         </RevealGroup>
 
         <Reveal delay={0.1} className="mt-14">
+          <p className="mb-6 max-w-xl text-body font-light text-mist-300">
+            For a short conversation about the Phoenix Experiment, Ventidue or the Simulator, open{' '}
+            <a href="/chatbot/" className="text-amber-400 underline decoration-amber-400/40 underline-offset-4 hover:decoration-amber-400">
+              BJ Beyond Chat
+            </a>
+            .
+          </p>
           <ArrowLink href="/contact/">{CONTACT.label.join(' ')}</ArrowLink>
         </Reveal>
       </section>

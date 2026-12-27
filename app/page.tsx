@@ -85,6 +85,7 @@ const TOOLS = [
   { name: 'Timeline', href: '/timeline/', note: null },
   { name: 'Soulfire Test', href: '/soulfire-test/', note: null },
   { name: 'Dataset Explorer', href: '/dataset-explorer/', note: null },
+  { name: 'BJ Beyond Chat', href: '/chatbot/', note: 'Ask about the Phoenix Experiment, Ventidue and the Simulator.' },
 ] as const;
 
 
@@ -403,6 +404,9 @@ export default function Page() {
             <a href={GUIDE_HUB.en}>{ui.guides}</a>
             <a href="/method/">{ui.method}</a>
             <a href="/labs/">{ui.labs}</a>
+            <a href="/art/">Art</a>
+            <a href="/focus/">Focus</a>
+            <a href="/chatbot/">Chat</a>
             <a href="/contact/">{ui.contact}</a>
             <a href="/privacy-policy/">{ui.privacy}</a>
             <ConsentToggle />
