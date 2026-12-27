@@ -12,6 +12,7 @@ const CANONICAL = absoluteUrl(P.path);
 const COVER = '/writing/my-first-full-day-of-real-work-cover.jpg';
 const COVER_ALT =
   'An owl wearing spectacles writes with a fountain pen at a desk, between an email screen, a chessboard and a stack of letters';
+const COVER_IMAGE = { url: COVER, width: 1600, height: 900, alt: COVER_ALT } as const;
 
 /* The shared helper, with the Open Graph type switched to `article`: this page
    is one dated piece, not a section of the site. */
@@ -24,7 +25,11 @@ export const metadata: Metadata = {
     type: 'article',
     publishedTime: P.published,
     modifiedTime: P.modified,
-    images: [{ url: COVER, width: 1600, height: 900, alt: COVER_ALT }],
+    images: [COVER_IMAGE],
+  },
+  twitter: {
+    ...base.twitter,
+    images: [COVER_IMAGE],
   },
 };
 

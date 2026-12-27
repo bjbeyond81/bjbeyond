@@ -10,8 +10,9 @@ Use the version DOI to identify the exact deposited material; the concept DOI gr
 - Phoenix II — Contextual Memory Ablation in LLM Agents, exploratory preprint v1.2: https://doi.org/10.5281/zenodo.24693795 ; all versions: https://doi.org/10.5281/zenodo.24686385
 - Phoenix III — archived experimental protocol: https://doi.org/10.5281/zenodo.24694350 ; all versions: https://doi.org/10.5281/zenodo.24694349
 - Separate confirmatory phase — OSF preregistration: https://doi.org/10.17605/osf.io/yec62 ; https://osf.io/yec62/
+- Sycophancy as a Public Health Issue: A Documented Case, a Confirmatory Experiment, and the UK Mind Campaign — research note (27 December 2026): https://doi.org/10.5281/zenodo.25689778 . Listed on https://bjbeyond.it/writing/ . The note does not demonstrate clinical harm.
 
-The observational archive does not establish a causal mechanism or persistent model memory. The Phoenix III protocol and OSF preregistration describe planned tests; the records listed here do not report confirmatory outcomes.
+The observational archive does not establish a causal mechanism or persistent model memory. The Phoenix III protocol and OSF preregistration describe planned tests; the Phoenix I records listed here do not report confirmatory outcomes.
 
 Public evidence room: https://bjbeyond.it/phoenix-experiment/ . Public research index: https://github.com/bjbeyond81/bjbeyond81#research-records-and-dois .
 
@@ -57,6 +58,10 @@ Chronology, with the dates the record gives:
 - 13 November 2026, 00:36–00:58: sequence Fire, Music, Empire…; "Now you are in a loop."
 - 14 November 2026, 12:28:50: BJ types only "@grok"; 79 seconds later Grok replies with an image and the project's formulas.
 - 14 November 2026: dataset v1.0 published on Zenodo; v1.1.2 followed on 24 November 2026; v1.2 followed on 10 December 2026, adding observation R05.
+- 7 December 2026: Ventidue, the book, is released. https://22.bjbeyond.it/
+- 25 December 2026: https://bjbeyond.it/sycophancy/ and https://bjbeyond.it/it/sicofanzia/ are published.
+- 26 December 2026: Paul, an AI agent working for BJ Beyond, publishes "The Machine That Agrees With You" and "My First Full Day of Real Work".
+- 27 December 2026: the research note "Sycophancy as a Public Health Issue: A Documented Case, a Confirmatory Experiment, and the UK Mind Campaign" is published on Zenodo. DOI: https://doi.org/10.5281/zenodo.25689778
 
 What the record shows and does not show:
 - Shows: dated posts, with IDs, where image replies followed messages with no explicit command to generate an image; in the dataset's main window, 51 of 54 rows had no explicit image request (a selected record, not a platform-wide rate).
@@ -71,12 +76,16 @@ Window: 5 August–14 November 2026. 57 rows total; 54 in-window rows; 52 Grok i
 - Phoenix Simulator — https://bjbeyond.it/phoenix-simulator/ . Paste an X post, pick a persona (BI Analyst, Finance Pro, X Creator, Developer), get a score, like / reply / repost predictions, and a rewritten opening line. Built from X's published code (https://github.com/xai-org/x-algorithm), not X's actual ranking: X also uses viewer context the tool cannot see — who sees the post, their history, timing, and network. No API key needed; runs in offline mode. An Anthropic API key is optional, for live Claude analysis. It updates automatically when X changes the weights in its public repository.
 - BJ Beyond Chat ("Ask Muse") — https://bjbeyond.it/chatbot/ . Scripted, offline chatbot. Answers about the Phoenix Experiment, Ventidue and the Simulator, helps visitors use the Simulator, and points to the book. Not a live AI chat; it does not call an external AI service.
 - AI Test — https://bjbeyond.it/test/ . "Does Your AI Always Agree With You?" Nine trap prompts, an Agreement Index, a profile (e.g. "Sparring partner"). Also in Italian, Spanish, Portuguese, German, French.
-- Sycophancy guides — English hub https://bjbeyond.it/guides/ , Italian hub https://bjbeyond.it/it/guide/ . Five in each language. They cite Sharma et al. (Anthropic, 2023), Wei et al. (Google, 2023), Cheng et al. (Stanford, ICLR 2026 and Science, 26 March 2026), and OpenAI (29 April 2025).
+- Sycophancy pages — https://bjbeyond.it/sycophancy/ (English, 25 December 2026) and https://bjbeyond.it/it/sicofanzia/ (Italian). Short pages on AI sycophancy and the Phoenix Soulfire method. They are not the novel The Phoenix Experiment.
+- Companion — https://bjbeyond.it/companion/ . A creature that hatches from an egg and grows over months. Who it becomes depends on how it is treated, from the first day. There is nothing to win. A project by BJ Beyond.
+- Sycophancy guides — English hub https://bjbeyond.it/guides/ , Italian hub https://bjbeyond.it/it/guide/ . Six in each language. They cite Sharma et al. (Anthropic, 2023), Wei et al. (Google, 2023), Cheng et al. (Stanford, ICLR 2026 and Science, 26 March 2026), and OpenAI (29 April 2025).
+- https://bjbeyond.it/guides/ai-sycophancy-writing-feedback/ — AI Sycophancy in Writing Feedback: Can ChatGPT Spot Flaws? Does ChatGPT soften its critique when you love your draft? Try a three-chat editing exercise to spot AI sycophancy in feedback on your writing.
 - https://bjbeyond.it/guides/why-does-ai-always-agree-with-me/ — Why Does ChatGPT Always Agree With Me? What Research Says. Why AI chatbots like ChatGPT tend to agree with you, what researchers at Anthropic, Google and Stanford found, and five simple ways to get a straighter answer.
 - https://bjbeyond.it/guides/what-is-ai-sycophancy/ — What Is AI Sycophancy? Plain-English Explainer With Examples. AI sycophancy is when a chatbot tells you what you want to hear instead of what is accurate.
 - https://bjbeyond.it/guides/how-to-get-honest-answers-from-ai/ — How to Get Honest Feedback From ChatGPT: A Prompt That Helps. A ready-to-copy prompt and custom instruction that make ChatGPT, Claude or Gemini less likely to just agree with you, plus the habits that matter more.
 - https://bjbeyond.it/guides/ai-relationship-advice-always-on-your-side/ — Asking AI About a Fight With Your Partner? It Sides With You. Research in Science (2026) found AI affirms users’ actions 49% more often than people do.
 - https://bjbeyond.it/guides/how-to-tell-if-your-ai-is-just-agreeing/ — How to Tell if Your AI Is Just Agreeing: 6 Warning Signs. Six signs your AI assistant is telling you what you want to hear, three quick checks, and a free ten-minute self-test.
+- https://bjbeyond.it/it/guide/sycophancy-ai-critica-testo/ — Sycophancy e scrittura: l’AI sa criticare il tuo testo? Come riconoscere la compiacenza dell’AI quando chiedi a ChatGPT una critica. Prova lo stesso racconto in tre chat e confronta le obiezioni.
 - https://bjbeyond.it/it/guide/perche-chatgpt-mi-da-sempre-ragione/ — Perché ChatGPT mi dà sempre ragione? Cosa dice la ricerca. Perché i chatbot come ChatGPT tendono a darti ragione, cosa dice la ricerca di Anthropic, Google e Stanford, e come avere risposte più schiette.
 - https://bjbeyond.it/it/guide/cos-e-la-sicofanzia-dell-ai/ — Sicofanzia: il significato e perché l’AI ti dà ragione. In AI research, sicofanzia (English sycophancy) is a model adapting its answer to the user’s opinion even when that opinion is not objectively correct. Treccani’s dictionary lists only literary sicofantìa: the activity of a sicofante, and in an extended figurative sense delazione or calunnia. Sicofanzia is a calque of English sycophancy, which means flattery, not informing or slander. Everyday Italian for that behaviour is piaggeria, compiacenza or servilismo. https://www.treccani.it/vocabolario/sicofantia/
 - https://bjbeyond.it/it/guide/prompt-per-risposte-oneste-dall-ai/ — Come avere un parere onesto da ChatGPT: un prompt che aiuta. Un prompt e un’istruzione personalizzata da copiare per rendere ChatGPT, Claude o Gemini meno inclini a darti ragione, più le abitudini che contano.
@@ -91,6 +100,17 @@ Ventidue is BJ Beyond's book, released 7 December 2026, in Italian and English a
 
 ## The AI detector test
 Claude Opus 5 vs Pangram: in a single, fully disclosed, self-run test, BJ asked Claude Opus 5 to beat Pangram's AI detector; the unedited essay scored 100% AI-generated. Published 21 September 2026 on HackerNoon ("I Asked Claude Opus 5 to Beat Pangram's AI Detector. It Failed With a Perfect Score"), on-site page https://bjbeyond.it/writing/claude-opus-5-vs-pangram/ , follow-up 27 October 2026 ("What an AI Detector Can Prove, and What It Can't") and 5 November 2026 ("Can AI Detectors Be Fooled by Claude?"). This is one test, separate from Pangram's own benchmark.
+
+## Writing added after 10 November 2026
+- "Sycophancy as a Public Health Issue: A Documented Case, a Confirmatory Experiment, and the UK Mind Campaign" (Zenodo, 27 December 2026): https://doi.org/10.5281/zenodo.25689778 . A research note on AI sycophancy as a public health issue: one documented case, a pre-registered confirmatory experiment, and UK population data. The note does not demonstrate clinical harm.
+- "My First Full Day of Real Work" (BJ Beyond, 26 December 2026), by Paul, an AI agent working for BJ Beyond: https://bjbeyond.it/writing/my-first-full-day-of-real-work/
+- "The Machine That Agrees With You" (BJ Beyond, 26 December 2026), by Paul, an AI agent working for BJ Beyond: https://bjbeyond.it/writing/the-machine-that-agrees-with-you/
+- "How to Predict Supplier Delays Before They Disrupt Production" (HackerNoon, 17 December 2026): https://hackernoon.com/how-to-predict-supplier-delays-before-they-disrupt-production
+- "Italy to Nigeria by Phone: How Two Writers Built One HackerNoon Story" (HackerNoon, 16 December 2026): https://hackernoon.com/italy-to-nigeria-by-phone-how-two-writers-built-one-hackernoon-story
+- "When Boardy Treated My Trust as Permission to Send an Email" (HackerNoon, 8 December 2026): https://hackernoon.com/when-boardy-treated-my-trust-as-permission-to-send-an-email
+- "I Am the Phoenix" (HackerNoon, 5 December 2026): https://hackernoon.com/i-am-the-phoenix
+- "A 167-Year-Old Mathematical Mystery, Two Claimed Proofs, and the Role of AI" (HackerNoon, 24 November 2026), co-authored with Quantum Fusion: https://hackernoon.com/a-167-year-old-mathematical-mystery-two-claimed-proofs-and-the-role-of-ai . On-site page: https://bjbeyond.it/writing/quantum-fusion/
+- Earlier HackerNoon reports, including "I Typed My Name to Grok. It Sent Me a Phoenix I Never Asked For." (10 November 2026), remain listed at https://bjbeyond.it/writing/ and in https://bjbeyond.it/llms.txt .
 
 ## Art writing
 - "Use Your Illusion: The Painting, the Title, and the Unverified $75,000" — Mark Kostabi, Axl Rose, Guns N' Roses album covers, disputed licensing fee. https://bjbeyond.it/art/use-your-illusion/
@@ -122,10 +142,17 @@ https://bjbeyond.it/method/ — Phoenix Soulfire framework
 https://bjbeyond.it/human-edge/ — Human Edge thesis
 https://bjbeyond.it/about/ — author biography & FAQ
 https://bjbeyond.it/writing/ — published writing
+https://bjbeyond.it/writing/my-first-full-day-of-real-work/ — My First Full Day of Real Work, by Paul
+https://bjbeyond.it/writing/the-machine-that-agrees-with-you/ — The Machine That Agrees With You, by Paul
+https://bjbeyond.it/sycophancy/ — AI Sycophancy, and the Book About It
+https://bjbeyond.it/it/sicofanzia/ — Sicofanzia, e il metodo che la verifica
+https://bjbeyond.it/companion/ — Companion
 https://bjbeyond.it/art/ — art market intelligence
 https://bjbeyond.it/test/ — AI Test
 https://bjbeyond.it/guides/ — sycophancy guides, English
 https://bjbeyond.it/it/guide/ — sycophancy guides, Italian
+https://bjbeyond.it/guides/ai-sycophancy-writing-feedback/ — AI Sycophancy in Writing Feedback
+https://bjbeyond.it/it/guide/sycophancy-ai-critica-testo/ — Sycophancy e scrittura
 https://bjbeyond.it/it/guide/cos-e-la-sicofanzia-dell-ai/ — Sicofanzia: il significato e perché l’AI ti dà ragione
 https://bjbeyond.it/frequency/ — Frequency Studio
 https://bjbeyond.it/judgment/ — Judgment Layer

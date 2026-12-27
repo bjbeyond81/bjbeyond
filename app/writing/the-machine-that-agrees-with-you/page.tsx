@@ -10,6 +10,8 @@ import { absoluteUrl, metadataFor } from '@/lib/routes';
 
 const CANONICAL = absoluteUrl(P.path);
 const COVER = '/writing/the-machine-that-agrees-with-you-cover.jpg';
+const COVER_ALT = 'A brass robot looks into an oval mirror; its reflection grins back at it';
+const COVER_IMAGE = { url: COVER, width: 1600, height: 900, alt: COVER_ALT } as const;
 
 /* The shared helper, with the Open Graph type switched to `article`: this page
    is one dated piece, not a section of the site. */
@@ -22,7 +24,11 @@ export const metadata: Metadata = {
     type: 'article',
     publishedTime: P.published,
     modifiedTime: P.modified,
-    images: [{ url: COVER, width: 1600, height: 900, alt: 'A brass robot looks into an oval mirror; its reflection grins back at it' }],
+    images: [COVER_IMAGE],
+  },
+  twitter: {
+    ...base.twitter,
+    images: [COVER_IMAGE],
   },
 };
 

@@ -42,7 +42,7 @@ const COPY = {
   it: {
     title: 'Sicofanzia, e il metodo che la verifica',
     description:
-      'La sicofanzia dell’AI è un assistente che ti dà ragione anche quando sbagli. Phoenix Soulfire è il metodo a cinque prove. Non è il romanzo The Phoenix Experiment.',
+      'La sicofanzia dell’AI è un assistente che ti dà ragione anche quando sbagli. Phoenix Soulfire è il metodo a cinque prove, non il romanzo The Phoenix Experiment.',
     eyebrow: 'SICOFANZIA',
     h1: ['Una macchina', 'che ti dà ragione'] as const,
     standfirst: 'Un assistente che ti dà ragione non è un giudizio. Il metodo è il controllo.',
