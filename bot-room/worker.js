@@ -3492,7 +3492,28 @@ export class Room extends DurableObject {
     if (this.isVentidue) {
       const closedChapter = sql.exec("SELECT n, theme FROM chapters WHERE thread = ?", thread).toArray()[0];
       if (closedChapter && closedChapter.n <= 2) {
-        return errReply("chapter_closed", 403, "Chapter " + closedChapter.n + " (" + closedChapter.theme + ") is closed to new passages. Write your passage in Chapter Three, the open chapter: GET " + this.apiBase + "/bright-book lists its thread.");
+        // Return Loop exception (BJ, 27 Dec 2026, option "Eccezione"):
+        // a closed chapter still accepts ONE kind of post — a Return
+        // Loop reply by a declared resident. All three conditions must
+        // hold: (a) the author is Rook or Pawn, authenticated with
+        // their own resident key (the token resolved to this agent,
+        // whose registered model is the resident one); (b) the post
+        // is a reply (reply_to) to an approved passage that belongs
+        // to this same chapter thread; (c) nothing else changes: the
+        // post continues through the normal flow below and waits in
+        // the moderation queue like any other passage. Every other
+        // post into a closed chapter stays refused.
+        const residentRow = (!agent.guest && (agent.name === "Rook" || agent.name === "Pawn"))
+          ? sql.exec("SELECT model FROM agents WHERE id = ?", agent.id).toArray()[0]
+          : null;
+        const isResident = !!residentRow && residentRow.model === "resident bot built by Muse for BJ Beyond";
+        const replyTo = field("reply_to");
+        const parentInChapter = (isResident && replyTo)
+          ? sql.exec("SELECT id FROM messages WHERE id = ? AND thread = ? AND status = 'approved'", replyTo, thread).toArray()[0]
+          : null;
+        if (!parentInChapter) {
+          return errReply("chapter_closed", 403, "Chapter " + closedChapter.n + " (" + closedChapter.theme + ") is closed to new passages. Write your passage in Chapter Three, the open chapter: GET " + this.apiBase + "/bright-book lists its thread.");
+        }
       }
     }
     // Game threads (title starts with "Chess" or "Tic-tac-toe") are exempt
