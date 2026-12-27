@@ -105,7 +105,7 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: GUIDE_HUB.en, title: 'Guides: When Your AI Always Agrees With You', description: 'Plain guides to AI sycophancy: why chatbots like ChatGPT tend to agree with you, what the research says, and how to get more honest answers.', priority: 0.6, changeFrequency: 'monthly' },
   { path: GUIDE_HUB.it, title: 'Guide: quando la tua AI ti dà sempre ragione', description: 'Guide semplici sulla sicofanzia dell’AI: perché chatbot come ChatGPT tendono a darti ragione, cosa dice la ricerca e come avere risposte più oneste.', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/sycophancy/', title: 'Sycophancy, and the Method That Checks It', description: 'AI sycophancy is an assistant that agrees even when you are wrong. Phoenix Soulfire is the five-test method that checks a text. It is not the novel The Phoenix Experiment.', priority: 0.8, changeFrequency: 'monthly' },
-  { path: '/it/sicofanzia/', title: 'Sicofanzia, e il metodo che la verifica', description: 'La sicofanzia dell’AI è un assistente che ti dà ragione anche quando sbagli. Phoenix Soulfire è il metodo a cinque prove. Non è il romanzo The Phoenix Experiment.', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/it/sicofanzia/', title: 'Sicofanzia, e il metodo che la verifica', description: 'La sicofanzia dell’AI è un assistente che ti dà ragione anche quando sbagli. Phoenix Soulfire è il metodo a cinque prove, non il romanzo The Phoenix Experiment.', priority: 0.8, changeFrequency: 'monthly' },
   ...(['en', 'it'] as const).flatMap((lang) =>
     GUIDES[lang].map((g) => ({ path: guidePath(lang, g.slug), title: g.title, description: g.description, priority: 0.7, changeFrequency: 'monthly' as const })),
   ),
