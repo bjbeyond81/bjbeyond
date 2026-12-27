@@ -17,6 +17,11 @@
 <meta name="twitter:title" content="Paul — Talk to BJ Beyond's AI Agent">
 <meta name="twitter:description" content="Paul is an AI agent built and run by BJ Beyond. Ask him a question, in your language.">
 <meta name="twitter:image" content="https://bjbeyond.it/opengraph-image.jpg">
+<!-- Cloudflare Turnstile: the one external script on this page, required
+     by the security review (bot check before Paul is reached). It runs
+     only when TURNSTILE_SITE_KEY is set at go-live. No trackers, no
+     analytics, nothing else external is loaded by this page. -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Paul — public chat","url":"https://bjbeyond.it/paul/","description":"Public chat with Paul, an AI agent built and run by BJ Beyond.","applicationCategory":"UtilitiesApplication","provider":{"@type":"Organization","name":"BJ Beyond","url":"https://bjbeyond.it/","address":{"@type":"PostalAddress","addressLocality":"Verona","addressCountry":"IT"}},"isPartOf":{"@type":"WebSite","name":"BJ Beyond","url":"https://bjbeyond.it/"}}
 </script>
@@ -92,6 +97,7 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
       <button type="button" data-q="Why is Twenty-Two a documented case of sycophancy, and what does it actually document?">Twenty-Two as a documented case — what does it document?</button>
       <button type="button" data-q="What is the Phoenix experiment?">What is the Phoenix experiment?</button>
     </div>
+    <div id="turnstileBox" style="margin-bottom:12px"></div>
     <div class="input-row">
       <textarea id="chatInput" rows="3" maxlength="1000" placeholder="Write to Paul… (max 1,000 characters)" autocomplete="off"></textarea>
       <button type="button" id="sendBtn">Send</button>
@@ -112,6 +118,25 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
    localStorage so a conversation survives a page reload. */
 (function () {
   var ENDPOINT = "https://bjbeyond.it/api/paul-chat";
+  /* Turnstile site key: insert at go-live (widget created in BJ's
+     Cloudflare dashboard for bjbeyond.it). Empty = widget off, and
+     the Worker refuses traffic until its secret is set too. */
+  var TURNSTILE_SITE_KEY = "";
+  var tsWidget = null;
+  function tsToken() {
+    if (!TURNSTILE_SITE_KEY || typeof turnstile === "undefined" || tsWidget === null) return "";
+    try { return turnstile.getResponse(tsWidget) || ""; } catch (e) { return ""; }
+  }
+  function tsReset() {
+    if (typeof turnstile !== "undefined" && tsWidget !== null) {
+      try { turnstile.reset(tsWidget); } catch (e) {}
+    }
+  }
+  window.addEventListener("load", function () {
+    if (TURNSTILE_SITE_KEY && typeof turnstile !== "undefined") {
+      tsWidget = turnstile.render("#turnstileBox", { sitekey: TURNSTILE_SITE_KEY, theme: "dark" });
+    }
+  });
   var messagesEl = document.getElementById("messages");
   var inputEl = document.getElementById("chatInput");
   var sendBtn = document.getElementById("sendBtn");
@@ -165,7 +190,7 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
     fetch(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ session: session, message: text })
+      body: JSON.stringify({ session: session, message: text, turnstileToken: tsToken() })
     }).then(function (resp) {
       return resp.json().catch(function () { return {}; });
     }).then(function (data) {
@@ -183,6 +208,7 @@ footer a{color:var(--text3)}footer a:hover{color:var(--text2)}
       pending.remove();
       addMsg("Paul is not reachable right now. Please try again in a moment, or write to paul@bjbeyond.it.", "bot");
     }).finally(function () {
+      tsReset();
       busy = false;
       sendBtn.disabled = false;
       inputEl.focus();

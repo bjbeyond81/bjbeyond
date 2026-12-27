@@ -12,7 +12,12 @@ routes = [
 [vars]
 PAUL_API_URL = "https://paul-api.bjbeyond.it/chat"
 
-# Secret, set once at deploy time (never in this file):
+# Secrets, set once at deploy time (never in this file):
 #   wrangler secret put PAUL_PUBLIC_SECRET
-# The value must match PAUL_PUBLIC_SECRET in /etc/agente/paul-public.env
-# on the server.
+#     Must match PAUL_PUBLIC_SECRET in /etc/paul-public/paul-public.env
+#     on the server.
+#   wrangler secret put TURNSTILE_SECRET_KEY
+#     Secret key of the Turnstile widget for bjbeyond.it, created in
+#     BJ's Cloudflare dashboard. Without it the Worker fails closed.
+#     The matching site key goes into the page (public/paul/index.html,
+#     TURNSTILE_SITE_KEY) at go-live.

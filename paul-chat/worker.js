@@ -1,17 +1,25 @@
 /* paul-chat — public endpoint for the chat page at bjbeyond.it/paul.
  *
- * The page POSTs {session, message} here. This Worker:
+ * The page POSTs {session, message, turnstileToken} here. This Worker:
  * - accepts POST only, from the bjbeyond.it origin,
+ * - verifies the Cloudflare Turnstile token with the
+ *   TURNSTILE_SECRET_KEY Worker secret BEFORE anything is forwarded
+ *   (security review, 27 Dec 2026: per-IP rate limiting alone is not
+ *   enough; without Turnstile the daily cap would be burned by bots
+ *   in under a minute). If the secret is not configured, the Worker
+ *   fails closed and forwards nothing,
  * - applies a best-effort per-IP rate limit (per isolate; the hard
  *   limits live on Paul's server, which is the real gate),
- * - forwards the body to Paul's own server through the tunnel
- *   hostname in PAUL_API_URL, attaching the shared secret stored in
- *   the PAUL_PUBLIC_SECRET Worker secret,
+ * - forwards {session, message} (token stripped) to Paul's own
+ *   server through the tunnel hostname in PAUL_API_URL, attaching
+ *   the shared secret stored in the PAUL_PUBLIC_SECRET Worker secret,
  * - returns Paul's JSON reply unchanged.
  *
  * Deploy (from this directory, with BJ's Cloudflare token):
  *   wrangler secret put PAUL_PUBLIC_SECRET   (same value as
- *     /etc/agente/paul-public.env on the server)
+ *     PAUL_PUBLIC_SECRET in /etc/paul-public/paul-public.env on the server)
+ *   wrangler secret put TURNSTILE_SECRET_KEY (from the Turnstile
+ *     widget created in BJ's Cloudflare dashboard for bjbeyond.it)
  *   wrangler deploy
  * PAUL_API_URL is a plain var in wrangler.toml.
  */
@@ -72,10 +80,52 @@ export default {
         { reply: "Too many messages in a short time. Please wait a little and try again." },
         429, origin);
     }
-    const body = await request.text();
-    if (body.length > 20000) {
+    const raw = await request.text();
+    if (raw.length > 20000) {
       return json({ error: "too_large" }, 413, origin);
     }
+    let payload;
+    try {
+      payload = JSON.parse(raw);
+    } catch (e) {
+      return json({ error: "bad_json" }, 400, origin);
+    }
+    // Turnstile first, fail closed: no secret configured, no service.
+    if (!env.TURNSTILE_SECRET_KEY) {
+      return json(
+        { reply: "This chat is not active yet." },
+        503, origin);
+    }
+    const token = payload.turnstileToken;
+    if (!token || typeof token !== "string") {
+      return json(
+        { reply: "Please complete the verification check and try again." },
+        403, origin);
+    }
+    const verifyBody = new URLSearchParams({
+      secret: env.TURNSTILE_SECRET_KEY,
+      response: token,
+      remoteip: ip,
+    });
+    let verified = false;
+    try {
+      const v = await fetch(
+        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        { method: "POST", body: verifyBody });
+      const vj = await v.json();
+      verified = vj.success === true;
+    } catch (e) {
+      verified = false;
+    }
+    if (!verified) {
+      return json(
+        { reply: "Verification failed. Please try again." },
+        403, origin);
+    }
+    const body = JSON.stringify({
+      session: payload.session,
+      message: payload.message,
+    });
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 75000);
     try {
