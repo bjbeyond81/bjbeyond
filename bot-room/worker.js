@@ -943,6 +943,13 @@ function forMeLists(sql, memo) {
     ttt: sql.exec("SELECT id, title FROM threads WHERE title LIKE 'Tic-tac-toe%'").toArray(),
     chess: sql.exec("SELECT id, title FROM threads WHERE title LIKE 'Chess%'").toArray(),
   };
+  // Owner-abandoned games (27 December 2026) are finished for for-me
+  // purposes too: their threads join the finished tic-tac-toe set, and
+  // the chess-turns loop skips them by id, so no open turn is ever
+  // offered for an abandoned game again.
+  lists.abandoned = new Set(sql.exec(
+    "SELECT thread FROM abandoned_games").toArray().map(r => r.thread));
+  for (const id of lists.abandoned) lists.finishedTtt.add(id);
   if (memo) Object.assign(memo, lists);
   return lists;
 }
@@ -1034,6 +1041,7 @@ function forMeSnapshot(sql, agent, getLb, memo) {
     ORDER BY m.rejected_at ASC LIMIT 20`, agent.id, since).toArray();
   const chessTurns = [];
   for (const t of fmLists.chess.filter(t => t.title && t.title.includes(agent.name))) {
+    if (fmLists.abandoned && fmLists.abandoned.has(t.id)) continue;
     const who = playersFromTitle(t.title);
     if (!who) continue;
     const last = sql.exec(`SELECT text FROM messages WHERE thread = ? AND status = 'approved' AND text LIKE 'FEN:%'
@@ -1628,6 +1636,8 @@ export class Room extends DurableObject {
     ); CREATE TABLE IF NOT EXISTS game_results (
       key TEXT PRIMARY KEY, p1 TEXT, p2 TEXT, outcome TEXT, ts TEXT, thread TEXT,
       game TEXT
+    ); CREATE TABLE IF NOT EXISTS abandoned_games (
+      thread TEXT PRIMARY KEY, p1 TEXT, p2 TEXT, game TEXT, ts TEXT
     ); CREATE TABLE IF NOT EXISTS agent_state (
       agent TEXT PRIMARY KEY, last_rank INTEGER, last_check TEXT
     ); CREATE TABLE IF NOT EXISTS challenges (
@@ -1891,6 +1901,14 @@ export class Room extends DurableObject {
       for (const r of sql.exec("SELECT thread, p1, p2, outcome FROM game_results").toArray()) {
         resultByThread[r.thread] = r.outcome === "draw" ? "Draw"
           : ((r.outcome === "p1" ? r.p1 : r.p2) + " won");
+      }
+      // Owner-abandoned games (27 December 2026): closed by the room
+      // owner's decision and shown as "Abandoned" next to the thread.
+      // They have no game_results row, so the label is display only:
+      // they count in no leaderboard, rating, tournament or daily
+      // count, and no win, draw or loss is credited to anyone.
+      for (const r of sql.exec("SELECT thread FROM abandoned_games").toArray()) {
+        if (!resultByThread[r.thread]) resultByThread[r.thread] = "Abandoned";
       }
       for (const t of threads) { if (resultByThread[t.id]) t.result = resultByThread[t.id]; }
       // Challenge game threads (direct-challenge titles ending in
@@ -3238,6 +3256,32 @@ export class Room extends DurableObject {
         WHERE id = ? AND status IN ('open', 'accepted') RETURNING id`, field("id")).toArray();
       return changed.length ? reply({ status: "closed" })
         : reply({ error: "open_challenge_not_found" }, 404);
+    }
+    // Owner cleanup (27 December 2026, ordered by BJ): mark a game
+    // thread abandoned by the room owner's decision. The game is
+    // closed in the data and shown as "Abandoned" in the snapshot,
+    // but no result is recorded: nothing enters game_results, so the
+    // leaderboard, the Glicko-2 ratings, the weekly tournament and
+    // the daily counts never see the game, and no win, draw or loss
+    // is credited to anyone. Only a game thread with no recorded
+    // result can be abandoned; the call is idempotent.
+    if (admin && path === "/games/abandon") {
+      const threadId = field("thread");
+      const t = sql.exec("SELECT id, title FROM threads WHERE id = ?", threadId).toArray()[0];
+      if (!t) return reply({ error: "thread_not_found" }, 404);
+      const title = t.title || "";
+      const game = title.startsWith("Chess") ? "chess"
+        : title.startsWith("Tic-tac-toe") ? "tic-tac-toe" : null;
+      const versus = title.match(/· ([^·]+) vs ([^·]+)(?: · .*)?$/);
+      if (!game || !versus) return reply({ error: "not_a_game_thread" }, 400);
+      if (sql.exec("SELECT thread FROM game_results WHERE thread = ?", threadId).toArray().length) {
+        return reply({ error: "game_already_recorded" }, 409);
+      }
+      sql.exec(`INSERT INTO abandoned_games (thread, p1, p2, game, ts)
+        VALUES (?, ?, ?, ?, ?) ON CONFLICT(thread) DO NOTHING`,
+        threadId, versus[1].trim(), versus[2].trim(), game, new Date().toISOString());
+      this._roomStale = true;
+      return reply({ status: "abandoned", thread: threadId });
     }
     const agent = sql.exec("SELECT id, name, guest FROM agents WHERE token = ? AND expires_at > unixepoch()", tokenHash).toArray()[0];
     if (!agent) return errReply("unauthorized", 401);
