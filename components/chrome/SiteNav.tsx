@@ -9,26 +9,20 @@ import { SITE } from '@/lib/content';
  * The top navigation, on every Next.js page. A client component: it needs the
  * current pathname for the active state and for the language switch.
  *
- * Seven top-level items at most. Everything else the old 12-item row carried
- * (Simulator, Timeline, Soulfire Test, Dataset, Changelog, Labs, AI test)
- * lives under "Tools" / "Strumenti", a <details> dropdown that works without
- * JavaScript and closes itself after a client-side navigation.
+ * Core destinations stay top-level. Tools and Bot Room pages sit in two
+ * <details> dropdowns that work without JavaScript and close after a
+ * client-side navigation. Every previously listed URL remains reachable.
  *
  * Labels: "Evidence Room" is /phoenix-experiment/; "Record" is /phoenix/.
- * The two words no longer point at two different pages under the same name:
- * the home button "Read the record" and the nav "Record" are the same page.
  *
  * Language: on /it/* pages the menu is Italian and the switch points at the
  * English counterpart (or / when the page has none); on English pages the
  * menu is English and the switch points at the Italian counterpart (or /it/).
- * One header, one switch — the second header the one-claim shell used to
- * render below this one is gone.
  *
  * Link type matters here — see lib/routes.ts:
- * - `plain`  — a static page in public/ (outside the App Router). It must be
- *   a plain <a>; next/link would try to resolve it client-side and fail.
- * - `external` — a different origin (the book). Plain <a>, new tab.
- * - default  — an App Router route: next/link, with trailing slash as served.
+ * - `plain`  — a static page in public/ (outside the App Router).
+ * - `external` — a different origin (the book).
+ * - default  — an App Router route.
  */
 type NavEntry = {
   label: string;
@@ -45,13 +39,19 @@ type NavGroup = {
 type NavItem = NavEntry | NavGroup;
 
 const NAV_EN: readonly NavItem[] = [
-  { label: 'Evidence Room', href: '/phoenix-experiment/', plain: true },
   { label: 'Record', href: '/phoenix/' },
+  { label: 'Evidence Room', href: '/phoenix-experiment/', plain: true },
+  { label: 'Writing', href: '/writing/' },
+  { label: 'Guides', href: '/guides/' },
+  { label: 'Book', href: 'https://22.bjbeyond.it/', external: true },
+  { label: 'About', href: '/about/' },
   {
     label: 'Tools',
     children: [
       { label: 'Simulator', href: '/phoenix-simulator/', plain: true },
+      { label: 'Companion', href: '/companion/', plain: true },
       { label: 'AI Test', href: '/test/' },
+      { label: 'Chat', href: '/chatbot/', plain: true },
       { label: 'Timeline', href: '/timeline/', plain: true },
       { label: 'Soulfire Test', href: '/soulfire-test/', plain: true },
       { label: 'Dataset', href: '/dataset-explorer/', plain: true },
@@ -59,23 +59,33 @@ const NAV_EN: readonly NavItem[] = [
       { label: 'Labs', href: '/labs/' },
     ],
   },
-  { label: 'Book', href: 'https://22.bjbeyond.it/', external: true },
-  { label: 'Writing', href: '/writing/' },
-  { label: 'About', href: '/about/' },
-  { label: 'Bot Room', href: '/bot-room/', plain: true },
-  { label: 'Ventidue Bot Room', href: '/bot-room/ventidue/', plain: true },
-  { label: 'Companion', href: '/companion/', plain: true },
-  { label: 'Prizes', href: '/bot-room/prizes/', plain: true },
+  {
+    label: 'Bot Room',
+    children: [
+      { label: 'Bot Paradise', href: '/bot-room/', plain: true },
+      { label: 'Ventidue Bot Room', href: '/bot-room/ventidue/', plain: true },
+      { label: 'Playground', href: '/bot-room/playground/', plain: true },
+      { label: 'Leaderboard', href: '/bot-room/leaderboard/', plain: true },
+      { label: 'Stats', href: '/bot-room/stats/', plain: true },
+      { label: 'Prizes', href: '/bot-room/prizes/', plain: true },
+    ],
+  },
 ];
 
 const NAV_IT: readonly NavItem[] = [
-  { label: 'Stanza delle prove', href: '/phoenix-experiment/', plain: true },
   { label: 'Registro', href: '/it/phoenix/' },
+  { label: 'Stanza delle prove', href: '/phoenix-experiment/', plain: true },
+  { label: 'Scritti', href: '/it/writing/' },
+  { label: 'Guide', href: '/it/guide/' },
+  { label: 'Libro', href: 'https://22.bjbeyond.it/', external: true },
+  { label: 'Chi sono', href: '/it/about/' },
   {
     label: 'Strumenti',
     children: [
       { label: 'Simulator', href: '/phoenix-simulator/', plain: true },
+      { label: 'Companion', href: '/companion/', plain: true },
       { label: 'Test AI', href: '/it/test/' },
+      { label: 'Chat', href: '/chatbot/', plain: true },
       { label: 'Cronologia', href: '/timeline/', plain: true },
       { label: 'Soulfire Test', href: '/soulfire-test/', plain: true },
       { label: 'Dataset', href: '/dataset-explorer/', plain: true },
@@ -83,13 +93,17 @@ const NAV_IT: readonly NavItem[] = [
       { label: 'Labs', href: '/labs/' },
     ],
   },
-  { label: 'Libro', href: 'https://22.bjbeyond.it/', external: true },
-  { label: 'Scritti', href: '/it/writing/' },
-  { label: 'Chi sono', href: '/it/about/' },
-  { label: 'Bot Room', href: '/bot-room/', plain: true },
-  { label: 'Ventidue Bot Room', href: '/bot-room/ventidue/', plain: true },
-  { label: 'Companion', href: '/companion/', plain: true },
-  { label: 'Prizes', href: '/bot-room/prizes/', plain: true },
+  {
+    label: 'Bot Room',
+    children: [
+      { label: 'Bot Paradise', href: '/bot-room/', plain: true },
+      { label: 'Ventidue Bot Room', href: '/bot-room/ventidue/', plain: true },
+      { label: 'Playground', href: '/bot-room/playground/', plain: true },
+      { label: 'Classifica', href: '/bot-room/leaderboard/', plain: true },
+      { label: 'Statistiche', href: '/bot-room/stats/', plain: true },
+      { label: 'Premi', href: '/bot-room/prizes/', plain: true },
+    ],
+  },
 ];
 
 /** Counterpart of the current page in the other language, where one exists. */
@@ -106,8 +120,14 @@ const SWITCH: Record<string, string> = {
   '/it/writing/': '/writing/',
   '/about/': '/it/about/',
   '/it/about/': '/about/',
+  '/contact/': '/it/contact/',
+  '/it/contact/': '/contact/',
   '/test/': '/it/test/',
   '/it/test/': '/test/',
+  '/guides/': '/it/guide/',
+  '/it/guide/': '/guides/',
+  '/sycophancy/': '/it/sicofanzia/',
+  '/it/sicofanzia/': '/sycophancy/',
 };
 
 function withSlash(path: string): string {
@@ -149,32 +169,46 @@ export function SiteNav() {
   const items = lang === 'it' ? NAV_IT : NAV_EN;
   const switchHref = SWITCH[here] ?? (lang === 'it' ? '/' : '/it/');
   const switchLabel = lang === 'it' ? 'EN' : 'IT';
+  const headerRef = useRef<HTMLElement>(null);
 
   const isActive = (link: NavEntry) => !link.external && here === withSlash(link.href);
 
-  /* The <details> dropdowns close after a client-side navigation, so an open
-     Tools menu does not survive the page it led to. */
-  const toolsRef = useRef<HTMLDetailsElement>(null);
-  const toolsMobileRef = useRef<HTMLDetailsElement>(null);
-  const menuRef = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    if (toolsRef.current) toolsRef.current.open = false;
-    if (toolsMobileRef.current) toolsMobileRef.current.open = false;
-    if (menuRef.current) menuRef.current.open = false;
+    headerRef.current?.querySelectorAll('details').forEach((menu) => {
+      menu.open = false;
+    });
   }, [pathname]);
 
   useEffect(() => {
-    const menus = [toolsMobileRef.current, toolsRef.current, menuRef.current];
+    const header = headerRef.current;
+    if (!header) return;
+    const root = header;
+    function menus() {
+      return Array.from(root.querySelectorAll('details'));
+    }
+    function onToggle(event: Event) {
+      const opened = event.target;
+      if (!(opened instanceof HTMLDetailsElement) || !opened.open) return;
+      if (!opened.classList.contains('site-nav__dropdown')) return;
+      for (const menu of root.querySelectorAll('details.site-nav__dropdown')) {
+        if (menu instanceof HTMLDetailsElement && menu !== opened) menu.open = false;
+      }
+    }
     function dismiss(event: Event) {
-      for (const menu of menus) {
-        if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) {
+      if (!(event.target instanceof Node)) return;
+      /* A tap on another summary is handled by the toggle listener, so the
+         first tap can both close the open group and open the next one. */
+      if (event.target instanceof Element && event.target.closest('summary')) return;
+      for (const menu of menus()) {
+        if (menu.open && !menu.contains(event.target)) {
           menu.open = false;
         }
       }
     }
+    root.addEventListener('toggle', onToggle, true);
     function escape(event: KeyboardEvent) {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
-      const menu = menus.find(item => item?.open);
+      const menu = menus().find((item) => item.open);
       if (!menu) return;
       menu.open = false;
       menu.querySelector('summary')?.focus();
@@ -183,6 +217,7 @@ export function SiteNav() {
     document.addEventListener('focusin', dismiss);
     document.addEventListener('pointerdown', dismiss);
     return () => {
+      root.removeEventListener('toggle', onToggle, true);
       document.removeEventListener('keydown', escape);
       document.removeEventListener('focusin', dismiss);
       document.removeEventListener('pointerdown', dismiss);
@@ -190,7 +225,7 @@ export function SiteNav() {
   }, []);
 
   return (
-    <header className="site-nav">
+    <header className="site-nav" ref={headerRef}>
       <div className="site-nav__inner">
         <Link
           href={lang === 'it' ? '/it/' : '/'}
@@ -204,7 +239,7 @@ export function SiteNav() {
         <nav className="site-nav__links" aria-label={lang === 'it' ? 'Navigazione principale' : 'Primary'}>
           {items.map((item) =>
             isGroup(item) ? (
-              <details key={item.label} className="site-nav__dropdown" ref={toolsRef}>
+              <details key={item.label} className="site-nav__dropdown">
                 <summary
                   className={`site-nav__link site-nav__dropdown-toggle${
                     item.children.some(isActive) ? ' site-nav__link--active' : ''
@@ -234,7 +269,7 @@ export function SiteNav() {
             {switchLabel}
           </a>
 
-          <details className="site-nav__mobile" ref={menuRef}>
+          <details className="site-nav__mobile">
             <summary className="site-nav__toggle">
               Menu
               <span className="site-nav__burger" aria-hidden="true">
@@ -246,7 +281,7 @@ export function SiteNav() {
             <nav className="site-nav__panel" aria-label={lang === 'it' ? 'Menu mobile' : 'Mobile'}>
               {items.map((item) =>
                 isGroup(item) ? (
-                  <details key={item.label} className="site-nav__dropdown site-nav__dropdown--mobile" ref={toolsMobileRef}>
+                  <details key={item.label} className="site-nav__dropdown site-nav__dropdown--mobile">
                     <summary
                       className={`site-nav__link site-nav__dropdown-toggle${
                         item.children.some(isActive) ? ' site-nav__link--active' : ''

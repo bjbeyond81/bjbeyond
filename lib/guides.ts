@@ -91,6 +91,16 @@ for (const lang of GUIDE_LANGS) {
   }
 }
 
+/** Related guides, for in-article cross-links. Ids only; labels come from the guides. */
+export const GUIDE_RELATED: Record<string, readonly string[]> = {
+  editor: ['honest-prompt', 'test-yours', 'what-is'],
+  'why-agrees': ['what-is', 'honest-prompt', 'test-yours'],
+  'what-is': ['why-agrees', 'relationships', 'test-yours'],
+  'honest-prompt': ['why-agrees', 'test-yours', 'editor'],
+  relationships: ['why-agrees', 'what-is', 'honest-prompt'],
+  'test-yours': ['why-agrees', 'honest-prompt', 'what-is'],
+};
+
 /** Links shown under "Learn more" on each test page. Spanish etc. fall back to English. */
 export const GUIDES_FOR_TEST: Partial<Record<Lang, { label: string; href: string }[]>> = {
   en: GUIDES.en.map((g) => ({ label: g.label, href: guidePath('en', g.slug) })),

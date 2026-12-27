@@ -40,7 +40,7 @@ export function hubMetadata(lang: GuideLang): Metadata {
     description: h.description,
     alternates: { canonical: GUIDE_HUB[lang], languages: { en: GUIDE_HUB.en, it: GUIDE_HUB.it, 'x-default': GUIDE_HUB.en } },
     openGraph: { type: 'website', url: GUIDE_HUB[lang], title: t.cardTitle, description: h.description, siteName: SITE.name, locale: lang === 'it' ? 'it_IT' : 'en_US', images: [og] },
-    twitter: { card: 'summary_large_image', title: t.cardTitle, description: h.description, images: [og] },
+    twitter: { card: 'summary_large_image', site: '@BJ_Beyond', creator: '@BJ_Beyond', title: t.cardTitle, description: h.description, images: [og] },
   };
 }
 

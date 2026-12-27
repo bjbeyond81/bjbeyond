@@ -10,6 +10,7 @@ import {
   GUIDES_MODIFIED,
   GUIDES_PUBLISHED,
   GUIDE_HUB,
+  GUIDE_RELATED,
   HONEST_PROMPT,
   SOURCES,
   guideAlternates,
@@ -126,7 +127,7 @@ export function guideMetadata(lang: GuideLang, g: Guide): Metadata {
       modifiedTime: g.modified ?? GUIDES_MODIFIED,
       images: [og],
     },
-    twitter: { card: 'summary_large_image', title, description: g.description, images: [og] },
+    twitter: { card: 'summary_large_image', site: '@BJ_Beyond', creator: '@BJ_Beyond', title, description: g.description, images: [og] },
   };
 }
 
@@ -211,6 +212,20 @@ export function GuideArticle({ lang, guide: g }: { lang: GuideLang; guide: Guide
             <p className="u-label text-amber-400">{t.summaryLabel}</p>
             <p className="mt-3 text-body font-light text-mist-200">{g.summary}</p>
           </aside>
+
+          <nav aria-label={lang === 'it' ? 'Guide correlate' : 'Related guides'} className="mt-8">
+            <p className="u-label text-mist-400">{lang === 'it' ? 'Guide correlate' : 'Related guides'}</p>
+            <ul className="mt-3 space-y-2">
+              {(GUIDE_RELATED[g.id] ?? []).map((id) => {
+                const related = guideById(lang, id);
+                return (
+                  <li key={id}>
+                    <a href={guidePath(lang, related.slug)} className={linkClass}>{related.label}</a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
           {g.prompt ? (
             <section aria-labelledby="prompt" className="mt-14">

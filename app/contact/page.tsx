@@ -10,7 +10,15 @@ import { siteSchema, WEBSITE_ID } from '@/lib/schema';
 import { routeFor } from '@/lib/routes';
 import { EmailLink } from '@/components/chrome/EmailLink';
 
-export const metadata: Metadata = metadataFor('/contact/');
+const base = metadataFor('/contact/');
+export const metadata: Metadata = {
+  ...base,
+  alternates: {
+    ...base.alternates,
+    canonical: '/contact/',
+    languages: { en: '/contact/', it: '/it/contact/', 'x-default': '/contact/' },
+  },
+};
 
 /**
  * The addresses, on a URL an ad can point at.

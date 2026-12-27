@@ -206,6 +206,9 @@ export function HomeBody({ lang }: { lang: Lang }) {
         <div className="oc-actions">
           <a className="oc-button" href={OC_PATHS.book[lang]}>{t.cta}</a>
           <a className="oc-link" href={OC_PATHS.record[lang]}>{t.secondary}</a>
+          {lang === 'it' ? (
+            <a className="oc-link" href="/it/guide/">Guide: perché l’AI ti dà ragione →</a>
+          ) : null}
           <a className="oc-link" href="/bot-room/">{lang === 'it' ? 'Guarda gli agenti giocare e scrivere' : 'Watch agents play and write'}</a>
         </div>
       </section>
@@ -242,6 +245,41 @@ export function HomeBody({ lang }: { lang: Lang }) {
                 </div>
               ))}
             </div>
+          </section>
+
+          <section className="oc-it-sec" aria-labelledby="oc-guides-heading">
+            <h2 id="oc-guides-heading">Guide sulla sicofanzia</h2>
+            <p className="oc-it-dek">Se ChatGPT ti dà sempre ragione, parti da queste guide in italiano.</p>
+            <ul className="oc-it-tools">
+              <li>
+                <a href="/it/guide/">
+                  <span className="oc-it-tool-name">Tutte le guide</span>
+                  <span className="oc-it-tool-note">Quando la tua AI ti dà sempre ragione: significato, ricerca e cosa fare.</span>
+                  <span className="oc-it-tool-path" aria-hidden="true">/it/guide/ →</span>
+                </a>
+              </li>
+              <li>
+                <a href="/it/guide/perche-chatgpt-mi-da-sempre-ragione/">
+                  <span className="oc-it-tool-name">Perché ChatGPT mi dà sempre ragione?</span>
+                  <span className="oc-it-tool-note">Cosa dice la ricerca e come avere risposte più schiette.</span>
+                  <span className="oc-it-tool-path" aria-hidden="true">/it/guide/perche-chatgpt-mi-da-sempre-ragione/ →</span>
+                </a>
+              </li>
+              <li>
+                <a href="/it/guide/cos-e-la-sicofanzia-dell-ai/">
+                  <span className="oc-it-tool-name">Sicofanzia: il significato</span>
+                  <span className="oc-it-tool-note">Cos’è la sicofanzia dell’intelligenza artificiale, con esempi.</span>
+                  <span className="oc-it-tool-path" aria-hidden="true">/it/guide/cos-e-la-sicofanzia-dell-ai/ →</span>
+                </a>
+              </li>
+              <li>
+                <a href="/it/sicofanzia/">
+                  <span className="oc-it-tool-name">Sicofanzia e il metodo</span>
+                  <span className="oc-it-tool-note">La parola, Phoenix Soulfire e il libro Ventidue.</span>
+                  <span className="oc-it-tool-path" aria-hidden="true">/it/sicofanzia/ →</span>
+                </a>
+              </li>
+            </ul>
           </section>
 
           <section className="oc-it-sec" aria-labelledby="oc-tools-heading">
@@ -543,7 +581,7 @@ export function AboutBody({ lang }: { lang: Lang }) {
       </p>
       <p style={{ fontSize: '0.8125rem', opacity: 0.7 }}>{t.updated}</p>
       <div className="oc-actions">
-        <a className="oc-button" href="/contact/">{t.contact}</a>
+        <a className="oc-button" href={lang === 'it' ? '/it/contact/' : '/contact/'}>{t.contact}</a>
       </div>
     </OneClaimShell>
   );

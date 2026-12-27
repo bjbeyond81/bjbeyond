@@ -25,6 +25,6 @@ export function ocMetadata(page: OcPage, lang: Lang, title: string, description:
       description,
       images: [image],
     },
-    twitter: { card: 'summary_large_image', site: '@Bj_Beyond', creator: '@Bj_Beyond', title: shareTitle, description, images: [image] },
+    twitter: { card: 'summary_large_image', site: '@BJ_Beyond', creator: '@BJ_Beyond', title: shareTitle, description, images: [image] },
   };
 }

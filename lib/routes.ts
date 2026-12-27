@@ -104,8 +104,8 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/fr/test/', title: "Votre IA vous donne-t-elle toujours raison ? Test de 10 min", description: "Neuf prompts pièges à coller dans votre propre IA et un indice d’approbation de 0 à 100. Une auto-évaluation pour s’amuser, pas une mesure scientifique.", priority: 0.7, changeFrequency: 'monthly' },
   { path: GUIDE_HUB.en, title: 'Guides: When Your AI Always Agrees With You', description: 'Plain guides to AI sycophancy: why chatbots like ChatGPT tend to agree with you, what the research says, and how to get more honest answers.', priority: 0.6, changeFrequency: 'monthly' },
   { path: GUIDE_HUB.it, title: 'Guide: quando la tua AI ti dà sempre ragione', description: 'Guide semplici sulla sicofanzia dell’AI: perché chatbot come ChatGPT tendono a darti ragione, cosa dice la ricerca e come avere risposte più oneste.', priority: 0.6, changeFrequency: 'monthly' },
-  { path: '/sycophancy/', title: 'Sycophancy, and the Method That Checks It', description: 'AI sycophancy is an assistant that agrees even when you are wrong. Phoenix Soulfire is the five-test method that checks a text. It is not the novel The Phoenix Experiment.', priority: 0.8, changeFrequency: 'monthly' },
-  { path: '/it/sicofanzia/', title: 'Sicofanzia, e il metodo che la verifica', description: 'La sicofanzia dell’AI è un assistente che ti dà ragione anche quando sbagli. Phoenix Soulfire è il metodo a cinque prove. Non è il romanzo The Phoenix Experiment.', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/sycophancy/', title: 'AI Sycophancy: Why ChatGPT Always Agrees With You', description: 'AI sycophancy is an assistant that agrees even when you are wrong. Why ChatGPT often sides with you, and how Phoenix Soulfire checks a text.', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/it/sicofanzia/', title: 'Sicofanzia AI: significato e perché ChatGPT ti dà ragione', description: 'Sicofanzia dell’intelligenza artificiale: un assistente che ti dà ragione anche quando sbagli. Significato, perché succede e il metodo Phoenix Soulfire.', priority: 0.8, changeFrequency: 'monthly' },
   ...(['en', 'it'] as const).flatMap((lang) =>
     GUIDES[lang].map((g) => ({ path: guidePath(lang, g.slug), title: g.title, description: g.description, priority: 0.7, changeFrequency: 'monthly' as const })),
   ),
@@ -114,6 +114,7 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: '/labs/apps/', title: 'The Offline Apps Experiment — Lab Log', description: 'Lab log: can one human building with AI ship useful, private, offline tools paid for once? How it is built and what is still unknown.', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/focus/', title: 'Focus — Art Market, Data & AI Research', description: 'Three lines of research and writing by BJ Beyond: art market intelligence, decision-focused data systems, and AI + Human Edge.', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/contact/', title: 'Contact — Editorial Enquiries & Interviews', description: CONTACT.description, priority: 0.8, changeFrequency: 'yearly' },
+  { path: '/it/contact/', title: 'Contatti — richieste editoriali e interviste', description: 'Per richieste editoriali, interviste, domande sul registro Phoenix o discussioni su Human Edge, contatta BJ Beyond direttamente.', priority: 0.7, changeFrequency: 'yearly' },
   { path: '/phoenix-simulator/', priority: 0.6, changeFrequency: 'monthly', outsideRouter: true },
   { path: '/frequency/', priority: 0.7, changeFrequency: 'monthly', outsideRouter: true },
   /* Standalone public/*.html pages, live since 8 Dec 2026 (HTTP 200 verified).
@@ -170,7 +171,7 @@ export function metadataFor(path: string) {
     description: route.description,
     alternates: { canonical: route.path, types: { 'application/rss+xml': '/feed.xml' } },
     openGraph: { type: 'website' as const, url: route.path, title: cardTitle, description: route.description, siteName: SITE.name, images: [OG_IMAGE] },
-    twitter: { card: 'summary_large_image' as const, title: cardTitle, description: route.description, images: [OG_IMAGE] },
+    twitter: { card: 'summary_large_image' as const, site: '@BJ_Beyond', creator: '@BJ_Beyond', title: cardTitle, description: route.description, images: [OG_IMAGE] },
     ...(route.draft ? { robots: { index: false, follow: false } } : {}),
   };
 }
