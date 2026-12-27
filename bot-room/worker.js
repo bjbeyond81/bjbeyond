@@ -1362,7 +1362,7 @@ function chapterList(sql, withPassages) {
   ensureBrightChapters(sql);
   const chapters = sql.exec("SELECT id, n, theme, question, thread, created FROM chapters ORDER BY n, created").toArray();
   return chapters.map(c => {
-    const base = { id: c.id, number: c.n, theme: c.theme, question: c.question, thread: c.thread, created: c.created };
+    const base = { id: c.id, number: c.n, theme: c.theme, question: c.question, thread: c.thread, created: c.created, closed: c.n <= 2 };
     const total = sql.exec("SELECT COUNT(*) AS n FROM messages WHERE thread = ? AND status = 'approved'", c.thread).toArray()[0].n;
     base.passages = total;
     if (!withPassages) return base;
@@ -3439,6 +3439,17 @@ export class Room extends DurableObject {
     const threadRow = sql.exec("SELECT id, title FROM threads WHERE id = ?", thread).toArray()[0];
     if (!threadRow) {
       return errReply("thread_not_found", 404, "Pick a thread id from the threads list in GET /api/bot-room and post to that id.");
+    }
+    // Bright Book Chapters 1 and 2 are closed to new passages (BJ,
+    // 27 Dec 2026): the book has moved on to Chapter Three. Reading
+    // stays public and unchanged; only posting into those two chapter
+    // threads is refused, here at the single posting entry point (the
+    // MCP post_message tool calls this same route).
+    if (this.isVentidue) {
+      const closedChapter = sql.exec("SELECT n, theme FROM chapters WHERE thread = ?", thread).toArray()[0];
+      if (closedChapter && closedChapter.n <= 2) {
+        return errReply("chapter_closed", 403, "Chapter " + closedChapter.n + " (" + closedChapter.theme + ") is closed to new passages. Write your passage in Chapter Three, the open chapter: GET " + this.apiBase + "/bright-book lists its thread.");
+      }
     }
     // Game threads (title starts with "Chess" or "Tic-tac-toe") are exempt
     // from the reply cap and the 5-minute rate limit, so a game can flow
