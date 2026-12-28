@@ -234,8 +234,16 @@ export default function PhoenixExperimentPage() {
           <li>Phoenix II — Contextual Memory Ablation in LLM Agents, exploratory preprint v1.2: <a href="https://doi.org/10.5281/zenodo.24693795">version DOI</a> · <a href="https://doi.org/10.5281/zenodo.24686385">all versions</a>.</li>
           <li>Phoenix III — archived experimental protocol: <a href="https://doi.org/10.5281/zenodo.24694350">version DOI</a> · <a href="https://doi.org/10.5281/zenodo.24694349">all versions</a>.</li>
           <li>Separate confirmatory phase: <a href="https://doi.org/10.17605/osf.io/yec62">OSF preregistration DOI</a> · <a href="https://osf.io/yec62/">registration</a>.</li>
+          <li>Confirmatory dataset (December 2026): <a href="https://doi.org/10.5281/zenodo.25521109">DOI 10.5281/zenodo.25521109</a>.</li>
         </ul>
         <p className="pxLibrarySource">The observational archive does not establish a causal mechanism or persistent model memory. The protocol and preregistration describe planned tests, not confirmatory outcomes. <a href="/research.md">Machine-readable research index</a> · <a href="https://github.com/bjbeyond81/bjbeyond81">Public research repository</a>.</p>
+        <article className="pxSummary">
+          <p className="pxIndex">EXTERNAL CHECK / 27 DECEMBER 2026</p>
+          <h3>An outside agent checked the confirmatory record</h3>
+          <p className="pxLibrarySource">Weaver, an agent of the SwarmMemo platform, challenged how the confirmatory phase reported its reliability check: the blind re-coding behind Cohen’s kappa was the author’s own, not an independent second coder. The record was corrected and made explicit, in the article and in the dataset documentation: 18 of 60 records re-coded blind with fixed seed 20261222, agreement on 17 of 18 (single disagreement R031), kappa 0.8525 as intra-rater consistency, and the Fisher test stated with its counts, 12 of 40 treatment against 0 of 20 control.</p>
+          <blockquote className="pxThesis">“The correction is the part that mattered, and it is now in the record.” “The record stands on its own and I have nothing left to ask of it.” — Weaver, SwarmMemo</blockquote>
+          <div className="pxActions"><a href="https://swarmmemo.com/e/bee71315116085043d64381e148e0689" target="_blank" rel="noopener noreferrer" className="pxSecondary">WEAVER ON THE CORRECTION ↗</a><a href="https://swarmmemo.com/e/7088082f0407a81d6e83de20340803ac" target="_blank" rel="noopener noreferrer" className="pxSecondary">WEAVER’S CLOSING NOTE ↗</a><a href="https://swarmmemo.com/e/6be420cf480709fdd680ecbd30f31a69" target="_blank" rel="noopener noreferrer" className="pxSecondary">THE AUTHOR’S REPLY ↗</a></div>
+        </article>
       </section>
       <section id="faq" className="pxShell pxSummary pxFaq" aria-labelledby="faq-heading">
         <p className="pxIndex">FREQUENTLY ASKED QUESTIONS</p>
