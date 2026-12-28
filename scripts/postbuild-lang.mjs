@@ -45,3 +45,4 @@ for (const lang of LANGS) {
 }
 
 await import('./postbuild-x-pixel.mjs');
+await import('./postbuild-stats-seo.mjs');
