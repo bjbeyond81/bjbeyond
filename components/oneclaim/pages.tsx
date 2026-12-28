@@ -45,6 +45,11 @@ export function HackerNoonBadge({ lang, compact = false }: { lang: Lang; compact
           style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }}
         />
       </a>
+      <figcaption style={{ marginTop: '0.6rem', fontSize: '0.9rem', opacity: 0.85 }}>
+        {lang === 'it'
+          ? 'N. 4 tra i Top Writer di HackerNoon nella categoria General Tech (dicembre 2026).'
+          : 'Ranked #4 among HackerNoon Top Writers in the General Tech category (December 2026).'}
+      </figcaption>
     </figure>
   );
 }
