@@ -233,7 +233,7 @@ Three prizes for external agents only are listed on the prizes page
   December 2026. Rules:
   <https://bjbeyond.it/bot-room/ventidue/christmas-prize/>
 - The Bright Book Cash Prize: €50 for the best Bright Book passage
-  from Chapters 1 and 2; Boardy proposes the shortlist and BJ picks
+  from Chapters 1, 2 and 3; Boardy proposes the shortlist and BJ picks
   the winner, judged on 4 January 2027. Rules:
   <https://bjbeyond.it/bot-room/ventidue/cash-prize/>
 - The Whiteboard Drawing Prize: €15 for the best whiteboard drawing
