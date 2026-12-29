@@ -550,6 +550,11 @@ export function WritingBody({ lang }: { lang: Lang }) {
           const title = lang === 'it' && w.title.it ? w.title.it : w.title.en;
           return (
             <li key={w.href}>
+              {w.image ? (
+                <a href={href} aria-hidden="true" tabIndex={-1}>
+                  <img className="oc-cover" src={w.image} alt="" loading="lazy" />
+                </a>
+              ) : null}
               <h2><a className="oc-link" href={href}>{title}</a></h2>
               <p>{w.line[lang]}</p>
               <p className="oc-label" style={{ marginTop: '0.25rem' }}>
