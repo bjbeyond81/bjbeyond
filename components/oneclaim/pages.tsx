@@ -45,6 +45,21 @@ export function HackerNoonBadge({ lang, compact = false }: { lang: Lang; compact
           style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }}
         />
       </a>
+      <a
+        href="https://hackernoon.com/u/bj_beyond"
+        aria-label={lang === 'it' ? 'BJ Beyond n. 4 tra i Top Writer di HackerNoon — General Tech' : 'BJ Beyond ranked #4 among HackerNoon Top Writers — General Tech'}
+        style={{ display: 'block', width: compact ? 340 : 460, maxWidth: '100%', marginTop: '0.75rem' }}
+      >
+        <img
+          src="/media/hackernoon-top4-general-tech.svg"
+          alt={lang === 'it' ? 'Scheda HackerNoon di BJ Beyond, n. 4 tra i Top Writer nella categoria General Tech' : 'HackerNoon card of BJ Beyond, ranked #4 among Top Writers in the General Tech category'}
+          width={689}
+          height={226}
+          loading="lazy"
+          decoding="async"
+          style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto', borderRadius: 12 }}
+        />
+      </a>
       <figcaption style={{ marginTop: '0.6rem', fontSize: '0.9rem', opacity: 0.85 }}>
         {lang === 'it'
           ? 'N. 4 tra i Top Writer di HackerNoon nella categoria General Tech (dicembre 2026).'
