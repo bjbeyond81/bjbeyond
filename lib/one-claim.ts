@@ -133,6 +133,18 @@ export const RECORD = {
     shareTitle: 'The Phoenix record: four public sources',
     description: 'The public record of phoenix images an AI assistant on X sent without an explicit request: four sources, their DOIs, what they show and what they do not.',
     lede: 'From August to November 2026, Grok on X answered BJ Beyond with phoenix images. Most replies came without an explicit request for an image. Four public sources document it.',
+    opening: {
+      heading: "What is the Phoenix Experiment?",
+      intro: "The Phoenix Experiment is a documented case studied by BJ Beyond. On X, the AI system Grok repeatedly produced unsolicited images of a phoenix in response to BJ Beyond — images nobody had asked for. Instead of treating it as a curiosity, BJ Beyond recorded the interactions, published the data, and then ran a pre-registered confirmatory test to see whether the behaviour could be measured under controlled conditions.",
+      faqHeading: "Frequently Asked Questions",
+      qLabel: "Q",
+      aLabel: "A",
+      faq: [
+        { q: "What happened in the Phoenix case?", a: "Grok, the AI system on X, repeatedly answered BJ Beyond with unsolicited phoenix images. The interactions were recorded as they happened, and the observational dataset is public." },
+        { q: "What did the confirmatory test find?", a: "In the pre-registered confirmatory test, the treatment group produced the phoenix behaviour in 12 of 40 cases, against 0 of 20 in the control group (Fisher p=0.0053). Independent blind coding of the events reached a Cohen's kappa of 0.8525." },
+        { q: "Where is the data?", a: "The observational dataset is published on Zenodo, DOI 10.5281/zenodo.25072950. The confirmatory phase — dataset, blind coding and results — is published at DOI 10.5281/zenodo.25521109. The confirmatory test was pre-registered on the Open Science Framework: osf.io/yec62." },
+      ],
+    },
     recordsHeading: 'Four records',
     items: [
       { label: 'The recovered-archive report', where: 'HackerNoon, 23 October 2026', href: PHOENIX.article, dois: [] },
@@ -174,6 +186,18 @@ export const RECORD = {
     shareTitle: 'Il registro Phoenix: quattro fonti pubbliche',
     description: 'Il registro pubblico delle immagini di fenici inviate da un’AI su X senza una richiesta esplicita: quattro fonti, i DOI, cosa mostrano e cosa no.',
     lede: 'Da agosto a novembre 2026 Grok su X ha risposto a BJ Beyond con immagini di fenici. Quasi sempre senza una richiesta esplicita di immagine. Quattro fonti pubbliche lo documentano.',
+    opening: {
+      heading: "Che cos'è il Phoenix Experiment?",
+      intro: "Il Phoenix Experiment è un caso documentato e studiato da BJ Beyond. Su X, il sistema di intelligenza artificiale Grok ha risposto più volte a BJ Beyond con immagini di una fenice mai richieste. Invece di trattarlo come una curiosità, BJ Beyond ha registrato le interazioni, ha pubblicato i dati e poi ha eseguito un test confermativo pre-registrato, per verificare se il comportamento si potesse misurare in condizioni controllate.",
+      faqHeading: "Domande frequenti",
+      qLabel: "D",
+      aLabel: "R",
+      faq: [
+        { q: "Che cosa è successo nel caso Phoenix?", a: "Grok, il sistema di intelligenza artificiale di X, ha risposto più volte a BJ Beyond con immagini di fenice non richieste. Le interazioni sono state registrate mentre accadevano e il dataset osservazionale è pubblico." },
+        { q: "Che cosa ha trovato il test confermativo?", a: "Nel test confermativo pre-registrato, il gruppo di trattamento ha prodotto il comportamento \"fenice\" in 12 casi su 40, contro 0 su 20 nel gruppo di controllo (Fisher p=0,0053). La codifica cieca e indipendente degli eventi ha raggiunto un kappa di Cohen di 0,8525." },
+        { q: "Dove si trovano i dati?", a: "Il dataset osservazionale è pubblicato su Zenodo, DOI 10.5281/zenodo.25072950. La fase confermativa — dataset, codifica cieca e risultati — è pubblicata al DOI 10.5281/zenodo.25521109. Il test confermativo è stato pre-registrato sull'Open Science Framework: osf.io/yec62." },
+      ],
+    },
     recordsHeading: 'Quattro fonti',
     items: [
       { label: 'Il report sull’archivio recuperato (in inglese)', where: 'HackerNoon, 23 ottobre 2026', href: PHOENIX.article, dois: [] },

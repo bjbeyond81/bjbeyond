@@ -409,6 +409,15 @@ export function RecordBody({ lang }: { lang: Lang }) {
       <div className="oc-actions" style={{ marginTop: '1rem' }}>
         <a className="oc-button" href={RECORD_DOI.url}>DOI {RECORD_DOI.id}</a>
       </div>
+      <h2>{t.opening.heading}</h2>
+      <p>{t.opening.intro}</p>
+      <h2>{t.opening.faqHeading}</h2>
+      {t.opening.faq.map((item) => (
+        <div key={item.q}>
+          <p><strong>{t.opening.qLabel}: {item.q}</strong></p>
+          <p>{t.opening.aLabel}: {item.a}</p>
+        </div>
+      ))}
 
       <h2>{t.recordsHeading}</h2>
       <ol className="oc-list">
