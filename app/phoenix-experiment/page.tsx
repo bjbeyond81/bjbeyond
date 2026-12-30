@@ -151,6 +151,15 @@ export default function PhoenixExperimentPage() {
         <h1>Grok Replied with Images I Never Asked For: <em>The Phoenix Experiment Record</em></h1>
         <p className="pxDeck">A text-only call. Phoenix images. A recovered record.</p>
         <p className="pxLibraryIntro">In August 2026, a text-only reply inside an existing thread was followed by Phoenix image replies across later exchanges. This room follows the earlier creative work, the reliability tests and the later questions about what those replies meant. Read the chronology, inspect the selected records and distinguish the observation from its interpretation.</p>
+        <h2>Why images, and why does it matter that they were images?</h2>
+        <p className="pxLibraryIntro">The Phoenix Experiment began with images, not text. Grok, the AI system on X, kept replying to BJ Beyond with pictures of a phoenix that nobody had requested. An unsolicited image is harder to explain away than a polite sentence: it is a visible, countable behaviour. That is what made the case testable.</p>
+        <h2>Frequently Asked Questions</h2>
+        <p><strong>Q: Why did the Phoenix Experiment focus on images instead of text?</strong></p>
+        <p>A: Because the behaviour appeared in images. Grok repeatedly produced unsolicited phoenix images, and an image is a discrete event: it either happened or it did not. That makes it possible to count events, define a treatment and a control, and test the result statistically.</p>
+        <p><strong>Q: What is the difference between an anecdote and this experiment?</strong></p>
+        <p>A: An anecdote is a story told afterwards. This case was recorded as it happened, the observational data was published, and the follow-up test was pre-registered before it ran: hypotheses, groups and counting rules were fixed in advance. The confirmatory result was 12 of 40 in the treatment group against 0 of 20 in the control group (Fisher p=0.0053), with blind coding at Cohen's kappa 0.8525.</p>
+        <p><strong>Q: How can anyone verify it?</strong></p>
+        <p>A: The data is public. The observational dataset is on Zenodo at DOI 10.5281/zenodo.25072950, the confirmatory dataset and results at DOI 10.5281/zenodo.25521109, and the pre-registration is on the Open Science Framework at osf.io/yec62. Anyone can download the records and re-run the counts.</p>
         <p className="pxStatus">{PHOENIX.status} · <a href={PHOENIX.article} target="_blank" rel="noopener noreferrer">Read the article ↗</a></p>
         <p className="pxStatus">Follow-up: {PHOENIX_FOLLOW_UP.status} · <a href={PHOENIX_FOLLOW_UP.article} target="_blank" rel="noopener noreferrer">Read the follow-up ↗</a></p>
         <p className="pxStatus">Dataset: {PHOENIX_DATASET.title} · <a href="#dataset">Open the dataset ↓</a></p>
