@@ -366,7 +366,7 @@ export const ABOUT = {
         a: 'Cite the Phoenix Experiment dataset by its concept DOI, 10.5281/zenodo.24209866. His ORCID is 0009-0003-7338-6426. Editorial enquiries go through the contact page of this site; he offers no consulting or professional services.',
       },
     ],
-    updated: 'Last updated: 20 December 2026',
+    updated: 'Last updated: 30 December 2026',
   },
   it: {
     title: 'Chi sono',
@@ -431,6 +431,6 @@ export const ABOUT = {
         a: 'Cita il dataset del Phoenix Experiment con il suo DOI concetto, 10.5281/zenodo.24209866. Il suo ORCID è 0009-0003-7338-6426. Le richieste editoriali passano dalla pagina contatti di questo sito; non offre consulenze o servizi professionali.',
       },
     ],
-    updated: 'Ultimo aggiornamento: 20 dicembre 2026',
+    updated: 'Ultimo aggiornamento: 30 dicembre 2026',
   },
 } as const;
