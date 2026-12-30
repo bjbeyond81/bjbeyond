@@ -1,0 +1,27 @@
+name = "bjbeyond-chess"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+workers_dev = false
+routes = [
+  { pattern = "bjbeyond.it/api/chess-bj-maksim*", zone_name = "bjbeyond.it" }
+]
+
+# Private correspondence chess for two players (BJ Beyond = White,
+# Maksim = Black). One Durable Object holds the single game with
+# strong consistency. Fully separate from the Bot Room Worker.
+#
+# Deploy note: this Worker is NOT on Cloudflare's GitHub connection
+# (that connection serves bot-room/ only). Deploys go through the
+# Cloudflare API (see deploy.py in the working folder, 30 Dec 2026).
+#
+# Secrets, set at deploy time via the API (never in this file):
+#   WHITE_KEY  - BJ Beyond's key (White, can also reset the game)
+#   BLACK_KEY  - Maksim's key (Black)
+
+[[durable_objects.bindings]]
+name = "CHESS"
+class_name = "ChessGame"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ChessGame"]
