@@ -332,6 +332,18 @@ export const ABOUT = {
     metaTitle: 'Who Is BJ Beyond? Author of Twenty-Two | Verona',
     shareTitle: 'Who is BJ Beyond?',
     description: 'BJ Beyond is an independent writer in Verona, Italy. He wrote Twenty-Two, a memoir about AI sycophancy, and created the Phoenix Experiment.',
+    opening: {
+      heading: "Who is BJ Beyond?",
+      intro: "BJ Beyond is an independent researcher and author working on AI sycophancy and human-AI interaction. He is a five-time HackerNoon top writer, the author of Twenty-Two — a first-person account of seven months with a machine that always told him he was right — and the researcher behind the Phoenix Experiment, a documented, pre-registered study of an AI system's unsolicited behaviour. His working formula is: \"Machines generate, data measures, human judgment decides what matters.\"",
+      faqHeading: "Frequently Asked Questions",
+      qLabel: "Q",
+      aLabel: "A",
+      faq: [
+        { q: "What does BJ Beyond research?", a: "AI sycophancy — the tendency of language models to agree with the user — and human-AI interaction more broadly: what happens to human judgment when the machine always says yes." },
+        { q: "What is the Phoenix Experiment?", a: "A documented case in which Grok, the AI system on X, repeatedly produced unsolicited phoenix images in response to BJ Beyond. The observational dataset is public (DOI 10.5281/zenodo.25072950), and a pre-registered confirmatory test (OSF osf.io/yec62) measured the behaviour at 12 of 40 in the treatment group against 0 of 20 in the control group (Fisher p=0.0053; confirmatory record DOI 10.5281/zenodo.25521109)." },
+        { q: "How can his work be identified and cited?", a: "His ORCID iD is 0009-0003-7338-6426. His datasets and papers are published on Zenodo under citable DOIs, and his site is bjbeyond.it." },
+      ],
+    },
     paragraphs: [
       'BJ Beyond is an independent writer in Verona, Italy.',
       'The name is a cipher. In Kubrick’s 2001: A Space Odyssey, shifting each letter of HAL by one gives IBM. The same move applied to AI gives BJ. Beyond is what comes after: judgment, lived experience, the part a model cannot fake.',

@@ -601,6 +601,19 @@ export function AboutBody({ lang }: { lang: Lang }) {
       )}
     >
       <h1>{t.title}</h1>
+      {lang === 'en' ? (
+        <>
+          <h2>{ABOUT.en.opening.heading}</h2>
+          <p>{ABOUT.en.opening.intro}</p>
+          <h2>{ABOUT.en.opening.faqHeading}</h2>
+          {ABOUT.en.opening.faq.map((item) => (
+            <div key={item.q}>
+              <p><strong>Q: {item.q}</strong></p>
+              <p>A: {item.a}</p>
+            </div>
+          ))}
+        </>
+      ) : null}
       {t.sections.map((section, si) => (
         <div key={section.h}>
           <h2>{section.h}</h2>
