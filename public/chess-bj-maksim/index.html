@@ -122,7 +122,6 @@
     <div class="row">
       <button id="flipBtn" class="ghost" type="button">Flip board</button>
       <button id="refreshBtn" class="ghost" type="button">Refresh</button>
-      <button id="newBtn" type="button" style="display:none">New game</button>
     </div>
     <div class="small">You are playing as <span id="youAre">…</span>. <a href="#" id="changeKey">Use a different key</a></div>
   </div>
@@ -585,7 +584,6 @@ function render() {
     status = "Waiting for " + other + " to move." + (state.inCheck ? " " + other + " is in check." : "");
   }
   $("status").textContent = status;
-  $("newBtn").style.display = state.you === "w" ? "" : "none";
   // Move list.
   const mv = $("moves");
   if (!state.moves.length) {
@@ -698,16 +696,6 @@ $("changeKey").addEventListener("click", (e) => {
 });
 $("flipBtn").addEventListener("click", () => { flipped = !flipped; render(); });
 $("refreshBtn").addEventListener("click", refresh);
-$("newBtn").addEventListener("click", async () => {
-  if (!confirm("Start a new game? The current position and all moves will be cleared.")) return;
-  try {
-    state = await api("/reset", "POST", {});
-    selected = -1;
-    render();
-  } catch (e) {
-    $("err").textContent = "Could not start a new game: " + e.message;
-  }
-});
 
 if (key) refresh(); else showGate("");
 setInterval(() => { if (key && !document.hidden) refresh(); }, 15000);
