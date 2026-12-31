@@ -68,7 +68,7 @@ textarea,input,button{font-family:inherit}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 .hero h1{font-size:clamp(36px,6vw,60px);font-weight:700;letter-spacing:-.03em;margin-bottom:8px;background:linear-gradient(135deg,#e8eaf2 30%,#9b8ff7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .hero p{font-size:16px;color:var(--text2)}
-.grid2{display:grid;grid:template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px}
 .card-label{font-size:11px;color:var(--text3);letter-spacing:.1em;font-weight:600;margin-bottom:12px}
@@ -103,7 +103,7 @@ textarea:focus{border-color:var(--border-active)}
 .results-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
 .results-col{padding:20px}
 .results-col+.results-col{border-left:1px solid var(--border)}
-@media(max-width:640px){.results-grid{grid:template-columns:1fr}.results-col+.results-col{border-left:none;border-top:1px solid var(--border)}}
+@media(max-width:640px){.results-grid{grid-template-columns:1fr}.results-col+.results-col{border-left:none;border-top:1px solid var(--border)}}
 .formula{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);line-height:1.8}
 .formula .eq{color:var(--cyan)}
 .adj-row{display:flex;justify-content:space-between;font-size:11px;margin-top:6px}
