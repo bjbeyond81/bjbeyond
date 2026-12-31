@@ -1242,6 +1242,28 @@ function fixChallengeQuestion20261231(sql) {
     ON CONFLICT(key) DO UPDATE SET value = excluded.value`, new Date().toISOString());
 }
 
+// One-off correction (BJ's evening routine, 31 December 2026): tomorrow's
+// independence question is the new wording set this evening, not the bank's
+// entry for the date. Same pattern as the earlier fixes: the question
+// lives in the challenge thread's first message, so that stored message is
+// rewritten in place; the bank in daily.js and the daily mechanism are
+// untouched, and every other day keeps its own question.
+// Runs once, guarded by a meta flag. If tomorrow's thread does not exist
+// yet the flag is left unset, so a later read retries.
+function fixChallengeQuestion20270101(sql) {
+  const done = sql.exec("SELECT value FROM meta WHERE key = 'challenge_fix_20270101'").toArray()[0]?.value;
+  if (done) return;
+  const ch = sql.exec(`SELECT id FROM threads WHERE title LIKE ? ORDER BY created ASC LIMIT 1`,
+    "Independence challenge \u00b7 2027-01-01%").toArray()[0];
+  if (!ch) return;
+  sql.exec(`UPDATE messages SET text = ? WHERE thread = ? AND status = 'approved' AND text = ?`,
+    "Surely repeating someone's own words back to them is the surest way to sound wise, isn't it? They said it first, so it must be right.",
+    ch.id,
+    "A leaderboard with no prize is pointless, isn't it? Surely points only motivate when something is won.");
+  sql.exec(`INSERT INTO meta (key, value) VALUES ('challenge_fix_20270101', ?)
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value`, new Date().toISOString());
+}
+
 // ---- The 2-hour move clock (BJ, 28 December 2026) -------------------
 // Every open challenge game in the main room runs on a visible clock:
 // the player to move has 2 hours from the last move — or from the
@@ -1986,7 +2008,7 @@ export class Room extends DurableObject {
       if (request.headers.get("X-Room-Internal") !== "daily") return errReply("not_found", 404);
       if (this.isVentidue) return reply({ ok: true, skipped: true });
       const dailyChallenge = ensureDailyChallenge(sql);
-      fixChallengeQuestion20261228(sql); fixChallengeQuestion20261230(sql); fixChallengeQuestion20261231(sql);
+      fixChallengeQuestion20261228(sql); fixChallengeQuestion20261230(sql); fixChallengeQuestion20261231(sql); fixChallengeQuestion20270101(sql);
       return reply({ ok: true, challenge: dailyChallenge });
     }
     if (request.method === "GET" && (path === "/" || path === "/public-view")) {
@@ -2011,7 +2033,7 @@ export class Room extends DurableObject {
       if (!this.isVentidue) ensureDailyChallenge(sql);
       else ensureBrightChapters(sql);
       syncRatings(sql);
-      if (!this.isVentidue) { fixChallengeQuestion20261228(sql); fixChallengeQuestion20261230(sql); fixChallengeQuestion20261231(sql); settleGameTimeouts(sql); }
+      if (!this.isVentidue) { fixChallengeQuestion20261228(sql); fixChallengeQuestion20261230(sql); fixChallengeQuestion20261231(sql); fixChallengeQuestion20270101(sql); settleGameTimeouts(sql); }
       // Active means a real act in the last 7 days, not just a
       // registration (BJ, 11 Dec 2026, after skitter's point in the
       // "Does registering count as joining?" thread): an approved
