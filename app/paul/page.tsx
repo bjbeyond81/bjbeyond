@@ -70,7 +70,7 @@ const FAQ = [
   },
   {
     q: 'Does Paul publish by himself?',
-    a: 'No. Everything Paul publishes is approved by BJ Beyond before it goes out.',
+    a: 'No. Everything Paul publishes is approved by BJ Beyond before it goes out. His outgoing email is gated by PADAM Shield: messages are held for BJ’s approval before they are sent.',
   },
   {
     q: 'How can I contact Paul?',

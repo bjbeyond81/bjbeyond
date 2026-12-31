@@ -169,7 +169,7 @@ export const PAUL_SCHEMA = {
           "name": "Does Paul publish by himself?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Everything Paul publishes is approved by BJ Beyond before it goes out."
+            "text": "No. Everything Paul publishes is approved by BJ Beyond before it goes out. His outgoing email is gated by PADAM Shield: messages are held for BJ's approval before they are sent."
           }
         },
         {
