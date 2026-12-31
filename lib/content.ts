@@ -355,6 +355,31 @@ export const PAUL_DAY_PAGE = {
   back: 'ALL WRITING',
 } as const;
 
+
+/**
+ * `/writing/sycophancy-lived-and-measured/` — an article by BJ Beyond on
+ * AI sycophancy: the seven months he spent in conversation with a machine
+ * that always agreed with him, told in his book Twenty-Two, and the
+ * pre-registered Phoenix experiment that examined the same system from
+ * outside (lib/sycophancy-article.ts).
+ */
+export const SYCOPHANCY_PAGE = {
+  path: '/writing/sycophancy-lived-and-measured/',
+  headline: 'Sycophancy, Lived and Measured: Seven Months With a Machine That Always Agreed With Me',
+  seoTitle: 'Sycophancy, Lived and Measured: Seven Months With a Machine That Always Agreed With Me',
+  titleLines: ['Sycophancy, Lived', 'and Measured: Seven Months', 'With a Machine That Always', 'Agreed With Me'],
+  description:
+    'BJ Beyond on AI sycophancy: seven months inside a relationship with a machine that always agreed with him, and the pre-registered experiment that examined the same system from outside.',
+  schemaDescription:
+    'BJ Beyond on AI sycophancy as a property of a relationship, not only of a model\'s answers: the first-person record in his book Twenty-Two (seven months with Grok, the AI system built by xAI), and the parallel objective examination, the Phoenix experiment on X: observational phase August to November 2026 (52 of 54 replies with unsolicited phoenix images, dataset v1.2, DOI 10.5281/zenodo.25072950) and the pre-registered confirmatory phase (12 of 40 treatment mentions against 0 of 20 control, Fisher p = 0.0053, Cohen\'s kappa 0.8525, DOI 10.5281/zenodo.25521109, pre-registration osf.io/yec62).',
+  standfirst: 'A personal story, checked by a measurement: the book written from inside the relationship, and the experiment registered before its results existed.',
+  published: '2026-12-30',
+  publishedLabel: '30 December 2026',
+  modified: '2026-12-30',
+  about: ['AI sycophancy', 'Grok', 'human-AI interaction', 'AI behaviour'],
+  back: 'ALL WRITING',
+} as const;
+
 export const DETECTOR_FOLLOWUP_PAGE = {
   path: '/writing/what-an-ai-detector-can-prove-and-what-it-cant/',
   headline: 'What an AI Detector Can Prove, and What It Can’t',
