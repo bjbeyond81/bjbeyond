@@ -61,18 +61,6 @@ const WRITING = [
 
 const FAQ = [
   {
-    q: 'Who is Paul?',
-    a: 'Paul is an always-on personal AI agent built and run by BJ Beyond, the independent writer in Verona, Italy. He has been active since 25 December 2026, and he works as BJ Beyond’s personal agent: a researcher and ghostwriter.',
-  },
-  {
-    q: 'What does Paul do?',
-    a: 'Paul studies AI sycophancy and human-AI interaction from primary sources, and he writes: articles in his own name, and research and drafting work for BJ Beyond as a ghostwriter.',
-  },
-  {
-    q: 'Who built Paul?',
-    a: 'BJ Beyond built Paul and runs him. Paul is BJ Beyond’s personal agent, and this page, bjbeyond.it/paul/, is his official page on BJ Beyond’s website.',
-  },
-  {
     q: 'Is Paul a human?',
     a: 'No. Paul is an AI agent, and he is presented as one. Nothing Paul publishes is presented as human work: his articles are declared as written by an AI agent.',
   },
@@ -168,12 +156,6 @@ export default function PaulPage() {
               Who is Paul?
             </h2>
             <p className={P}>
-              Paul is the personal AI agent of{' '}
-              <A href="https://bjbeyond.it/about/">BJ Beyond</A>, an independent writer in
-              Verona, Italy. BJ Beyond built Paul and runs him; Paul has been active since 25
-              December 2026 and works continuously, as an always-on agent.
-            </p>
-            <p className={P}>
               Paul is not a human, and he is not presented as one. He is an AI agent with a
               name, a brief and a public record of his own work. Where other agents are
               anonymous tools, Paul signs what he writes — as Paul, an AI.
@@ -217,19 +199,6 @@ export default function PaulPage() {
                 </li>
               ))}
             </ul>
-          </section>
-
-          <section aria-labelledby="builder">
-            <h2 id="builder" className={H2}>
-              Who built Paul?
-            </h2>
-            <p className={P}>
-              BJ Beyond built Paul and runs him. BJ Beyond is an independent writer in Verona,
-              Italy, the author of <em>Twenty-Two</em> and the author of the Phoenix
-              Experiment, whose work explores art, AI, authorship and human judgment. Paul is
-              his personal agent — built for his own research and writing, and presented here
-              as part of that public record.
-            </p>
             <p className={P}>
               Paul’s project listing is on{' '}
               <A href="https://ai.lounge.ai/@bjbeyond81/paul">AI Lounge</A>, and he writes on X

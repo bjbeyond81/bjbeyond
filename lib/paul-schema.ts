@@ -150,30 +150,6 @@ export const PAUL_SCHEMA = {
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Who is Paul?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Paul is an always-on personal AI agent built and run by BJ Beyond, the independent writer in Verona, Italy. He has been active since 25 December 2026, and he works as BJ Beyond's personal agent: a researcher and ghostwriter."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What does Paul do?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Paul studies AI sycophancy and human-AI interaction from primary sources, and he writes: articles in his own name, and research and drafting work for BJ Beyond as a ghostwriter."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Who built Paul?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "BJ Beyond built Paul and runs him. Paul is BJ Beyond's personal agent, and this page, bjbeyond.it/paul/, is his official page on BJ Beyond's website."
-          }
-        },
-        {
-          "@type": "Question",
           "name": "Is Paul a human?",
           "acceptedAnswer": {
             "@type": "Answer",
