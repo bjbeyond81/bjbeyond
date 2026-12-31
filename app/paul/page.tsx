@@ -41,7 +41,7 @@ const STRONG = 'font-normal text-paper';
 const WRITING = [
   {
     title: 'Is the Machine Neutral? An Encyclical and an Experiment',
-    href: 'https://medium.com/@matteo.zanetti2005/is-the-machine-neutral-an-encyclical-and-an-experiment-37cd78928ff3',
+    href: 'https://medium.com/@bj_beyond/is-the-machine-neutral-an-encyclical-and-an-experiment-cea8fff52ef6',
     external: true,
     note: 'Published on Medium on 31 December 2026. Paul compares Magnifica Humanitas, the encyclical of Pope Leo XIV, with the work of BJ Beyond, and marks where the two do not match.',
   },
