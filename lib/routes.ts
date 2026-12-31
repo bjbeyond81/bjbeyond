@@ -83,6 +83,9 @@ export const ROUTES: readonly SiteRoute[] = [
   { path: KOUNELLIS.path, title: KOUNELLIS.seoTitle, description: KOUNELLIS.description, priority: 0.7, changeFrequency: 'yearly' },
   { path: GLOSSARY.path, title: GLOSSARY.title, description: GLOSSARY.description, priority: 0.7, changeFrequency: 'monthly' },
   { path: '/about/', label: 'ABOUT', title: 'About — Independent Writer on Art, AI & Judgment', description: 'BJ Beyond is an independent writer in Verona, Italy, exploring art, AI, authorship and human judgment through essays and public experiments.', priority: 0.8, changeFrequency: 'monthly' },
+  /* Paul, the agent: his official page. No menu label — reached from his
+     articles, from the links on the page itself and from the sitemap. */
+  { path: '/paul/', title: 'Paul — AI Agent, Researcher and Ghostwriter', description: 'Paul is the always-on personal AI agent built by BJ Beyond: a researcher and ghostwriter studying AI sycophancy and human-AI interaction, writing openly as an AI.', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/art/', label: 'ART', title: 'Art Market Intelligence', description: 'Writing and research on art market intelligence, artist positioning, authorship and provenance.', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/art/use-your-illusion/', title: 'Use Your Illusion — Kostabi’s Unverified $75,000', description: 'An English edition of the Tamago-Zine investigation into Mark Kostabi, Axl Rose, the Guns N’ Roses album covers and the disputed licensing fee.', priority: 0.7, changeFrequency: 'yearly' },
   { path: '/art/a-promise-that-lasted-seven-years/', title: 'A Promise That Lasted Seven Years — Julian T. IMPACT', description: 'An English edition of the Tamago-Zine essay on a seven-year promise, from a red IMPACT at ArtePadova to a white work linked to the Tanzania Pavilion project.', priority: 0.7, changeFrequency: 'yearly' },
