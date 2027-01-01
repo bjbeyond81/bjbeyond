@@ -226,9 +226,7 @@ export default function PaulPage() {
                       'The public demo — January 2027 so far',
                       '€0.19, over 26 replies. The demo has its own cap of €10 a month.',
                     ],
-                    // SERVER_COST: BJ is confirming the exact Hetzner figure;
-                    // filling it in is this one line.
-                    ['Server (Hetzner)', '€__/month'],
+                    ['Server (Hetzner)', '€8/month'],
                   ] as const
                 ).map(([label, value]) => (
                   <tr key={label} className="border-b border-rule align-top">
