@@ -154,7 +154,7 @@ export function PaulChat() {
       {/* Paul's X cover: the owl banner that identifies him on X. */}
       <img
         src={COVER}
-        alt="Paul — ghostwriting, marketing, social. The owl banner from Paul’s X profile."
+        alt="Paul — researcher and ghostwriter. The owl banner from Paul’s X profile."
         className="block h-auto w-full"
         loading="lazy"
       />
