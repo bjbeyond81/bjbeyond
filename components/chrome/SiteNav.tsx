@@ -45,6 +45,7 @@ const NAV_EN: readonly NavItem[] = [
   { label: 'Guides', href: '/guides/' },
   { label: 'Book', href: 'https://22.bjbeyond.it/', external: true },
   { label: 'About', href: '/about/' },
+  { label: 'Paul', href: '/paul/' },
   {
     label: 'Tools',
     children: [
@@ -79,6 +80,7 @@ const NAV_IT: readonly NavItem[] = [
   { label: 'Guide', href: '/it/guide/' },
   { label: 'Libro', href: 'https://22.bjbeyond.it/', external: true },
   { label: 'Chi sono', href: '/it/about/' },
+  { label: 'Paul', href: '/paul/' },
   {
     label: 'Strumenti',
     children: [
