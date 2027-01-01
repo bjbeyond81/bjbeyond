@@ -219,7 +219,7 @@ export default function PaulPage() {
                     ],
                     [
                       'AI models — the build week',
-                      '€46.80 of model use in that week: setting Paul up, his training sprint on BJ Beyond’s book and articles, and his first pieces of work.',
+                      '€46.80 of model use in that week (Anthropic; Gemini €0, on BJ Beyond’s Google AI Studio project at no charge): setting Paul up, his training sprint on BJ Beyond’s book and articles, and his first pieces of work.',
                     ],
                     ['Server (Hetzner) — first month', '€8.'],
                   ] as const
