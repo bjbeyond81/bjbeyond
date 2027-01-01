@@ -207,13 +207,17 @@ export default function PaulPage() {
               What Paul costs
             </h2>
             <p className={P}>
-              Building in public also means showing the bills. These are Paul’s real
-              running costs, updated by hand.
+              Building in public also means showing the bills: what he cost to build,
+              and what he costs to run.
             </p>
             <table className="mt-8 w-full border-t border-rule text-left">
               <tbody>
                 {(
                   [
+                    [
+                      'Building Paul — 25–31 December 2026',
+                      'About €55 in cash. The December model bill below (€46.80) is mostly this: setting Paul up, his training sprint on BJ Beyond’s book and articles, and his first pieces of work. Plus his first month of server, €8.',
+                    ],
                     [
                       'AI models — December 2026',
                       '€46.80 in total (Anthropic; Gemini €0), over 872 calls — Paul’s first month, including his training sprint.',
@@ -241,6 +245,10 @@ export default function PaulPage() {
             <p className={P}>
               Gemini is listed at €0 because Paul’s Gemini use runs on BJ Beyond’s Google
               AI Studio project at no charge.
+            </p>
+            <p className={P}>
+              Not counted in the building cost: BJ Beyond’s own time, and the tools he
+              already had. Paul was built in a week, in the open.
             </p>
           </section>
 
