@@ -7,7 +7,6 @@ import { ArrowLink } from '@/components/primitives/ArrowLink';
 import { MEDIA } from '@/lib/media';
 import { metadataFor } from '@/lib/routes';
 import { PAUL_SCHEMA } from '@/lib/paul-schema';
-import { PaulChat } from '@/components/paul/PaulChat';
 
 export const metadata: Metadata = metadataFor('/paul/');
 
@@ -126,12 +125,11 @@ export default function PaulPage() {
             <h2 id="talk" className={H2}>
               Talk to Paul
             </h2>
-            <p className={P}>
-              Paul answers here himself, in a short public demo: five messages, screened by
-              the same defences described below, with nothing stored. Ask him what he does,
-              what he has written, or try one small research question.
-            </p>
-            <PaulChat />
+            {/* BJ, 1 January 2027: on this page only the button — the
+                demo itself lives on its own page, /paul/demo/. */}
+            <div className="mt-10">
+              <ButtonLink href="/paul/demo/">Talk to Paul — try the demo</ButtonLink>
+            </div>
           </section>
 
           <section aria-labelledby="at-a-glance">

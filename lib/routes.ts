@@ -86,6 +86,9 @@ export const ROUTES: readonly SiteRoute[] = [
   /* Paul, the agent: his official page. No menu label — reached from his
      articles, from the links on the page itself and from the sitemap. */
   { path: '/paul/', title: 'Paul — AI Agent, Researcher and Ghostwriter', description: 'Paul is the always-on personal AI agent built by BJ Beyond: a researcher and ghostwriter studying AI sycophancy and human-AI interaction, writing openly as an AI.', priority: 0.8, changeFrequency: 'monthly' },
+  /* The public demo chat with Paul, on its own page since 1 January
+     2027. No menu label — reached from Paul's page. */
+  { path: '/paul/demo/', title: 'Talk to Paul — the Public Demo', description: 'A short public demo chat with Paul, the AI agent of BJ Beyond: five messages, nothing stored, and a comparison view that shows Paul’s answers side by side with the same model on its own.', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/art/', label: 'ART', title: 'Art Market Intelligence', description: 'Writing and research on art market intelligence, artist positioning, authorship and provenance.', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/art/use-your-illusion/', title: 'Use Your Illusion — Kostabi’s Unverified $75,000', description: 'An English edition of the Tamago-Zine investigation into Mark Kostabi, Axl Rose, the Guns N’ Roses album covers and the disputed licensing fee.', priority: 0.7, changeFrequency: 'yearly' },
   { path: '/art/a-promise-that-lasted-seven-years/', title: 'A Promise That Lasted Seven Years — Julian T. IMPACT', description: 'An English edition of the Tamago-Zine essay on a seven-year promise, from a red IMPACT at ArtePadova to a white work linked to the Tanzania Pavilion project.', priority: 0.7, changeFrequency: 'yearly' },
