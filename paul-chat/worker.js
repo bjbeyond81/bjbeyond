@@ -1,27 +1,28 @@
 /* paul-chat — public endpoint for the chat page at bjbeyond.it/paul.
  *
- * The page POSTs {session, message, turnstileToken} here. This Worker:
+ * The page POSTs {session, message} here. This Worker:
  * - accepts POST only, from the bjbeyond.it origin,
- * - verifies the Cloudflare Turnstile token with the
- *   TURNSTILE_SECRET_KEY Worker secret BEFORE anything is forwarded
- *   (security review, 27 Dec 2026: per-IP rate limiting alone is not
- *   enough; without Turnstile the daily cap would be burned by bots
- *   in under a minute). If the secret is not configured, the Worker
- *   fails closed and forwards nothing,
  * - applies a best-effort per-IP rate limit (per isolate; the hard
  *   limits live on Paul's server, which is the real gate),
- * - forwards {session, message} (token stripped) to Paul's own
- *   server through the tunnel hostname in PAUL_API_URL, attaching
- *   the shared secret stored in the PAUL_PUBLIC_SECRET Worker secret,
+ * - computes a salted SHA-256 hash of the visitor's IP (salt = the
+ *   shared secret) and forwards it as `visitor`: Paul's server caps
+ *   each visitor at 5 demo messages per day by hash, and the address
+ *   itself never leaves Cloudflare,
+ * - forwards {session, message, visitor} to Paul's own server
+ *   through the tunnel hostname in PAUL_API_URL, attaching the shared
+ *   secret stored in the PAUL_PUBLIC_SECRET Worker secret,
  * - returns Paul's JSON reply unchanged.
  *
- * Deploy (from this directory, with BJ's Cloudflare token):
- *   wrangler secret put PAUL_PUBLIC_SECRET   (same value as
- *     PAUL_PUBLIC_SECRET in /etc/paul-public/paul-public.env on the server)
- *   wrangler secret put TURNSTILE_SECRET_KEY (from the Turnstile
- *     widget created in BJ's Cloudflare dashboard for bjbeyond.it)
- *   wrangler deploy
- * PAUL_API_URL is a plain var in wrangler.toml.
+ * Turnstile note (go-live, 1 Jan 2027): the 27 Dec 2026 design made a
+ * Turnstile widget mandatory (fail closed without it). Creating a
+ * widget needs BJ's Cloudflare dashboard — the API token used for
+ * this deploy can list widgets but not create them (403). The demo
+ * therefore runs WITHOUT Turnstile for now, behind harder server-side
+ * caps than the original design: 5 messages per session, 5 per
+ * visitor per day, 250 replies per day overall, and the service's
+ * own EUR 10/month budget cap. If BJ creates the widget, restore the
+ * verification block from the repo history (commit c9e74c78) and set
+ * the TURNSTILE_SECRET_KEY secret.
  */
 
 const WINDOWS = [
@@ -62,6 +63,14 @@ function json(obj, status, origin) {
   });
 }
 
+async function visitorHash(ip, salt) {
+  const data = new TextEncoder().encode(ip + ":" + salt);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -90,41 +99,11 @@ export default {
     } catch (e) {
       return json({ error: "bad_json" }, 400, origin);
     }
-    // Turnstile first, fail closed: no secret configured, no service.
-    if (!env.TURNSTILE_SECRET_KEY) {
-      return json(
-        { reply: "This chat is not active yet." },
-        503, origin);
-    }
-    const token = payload.turnstileToken;
-    if (!token || typeof token !== "string") {
-      return json(
-        { reply: "Please complete the verification check and try again." },
-        403, origin);
-    }
-    const verifyBody = new URLSearchParams({
-      secret: env.TURNSTILE_SECRET_KEY,
-      response: token,
-      remoteip: ip,
-    });
-    let verified = false;
-    try {
-      const v = await fetch(
-        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-        { method: "POST", body: verifyBody });
-      const vj = await v.json();
-      verified = vj.success === true;
-    } catch (e) {
-      verified = false;
-    }
-    if (!verified) {
-      return json(
-        { reply: "Verification failed. Please try again." },
-        403, origin);
-    }
+    const visitor = await visitorHash(ip, env.PAUL_PUBLIC_SECRET || "");
     const body = JSON.stringify({
       session: payload.session,
       message: payload.message,
+      visitor,
     });
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 75000);

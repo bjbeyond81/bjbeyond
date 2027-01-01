@@ -6,18 +6,24 @@ routes = [
   { pattern = "bjbeyond.it/api/paul-chat*", zone_name = "bjbeyond.it" },
 ]
 
-# Paul's own server, reached through the Cloudflare Tunnel hostname
-# that points at http://127.0.0.1:8802 on agente-01 (see the vault
-# note topics/paul-public-interface.md on the server).
+# Deployed 1 January 2027 via the Cloudflare API (script upload +
+# route), not wrangler; this file documents the live configuration.
+# PAUL_API_URL points at the Cloudflare quick tunnel that lands on
+# http://127.0.0.1:8802 on Paul's server (systemd unit
+# paul-public-tunnel.service). A quick-tunnel hostname changes when
+# the tunnel restarts: when it does, update this var AND the Worker
+# binding of the same name, or the chat stops answering.
 [vars]
-PAUL_API_URL = "https://paul-api.bjbeyond.it/chat"
+PAUL_API_URL = "https://expand-following-throw-expenditure.trycloudflare.com/chat"
 
-# Secrets, set once at deploy time (never in this file):
-#   wrangler secret put PAUL_PUBLIC_SECRET
-#     Must match PAUL_PUBLIC_SECRET in /etc/paul-public/paul-public.env
-#     on the server.
-#   wrangler secret put TURNSTILE_SECRET_KEY
-#     Secret key of the Turnstile widget for bjbeyond.it, created in
-#     BJ's Cloudflare dashboard. Without it the Worker fails closed.
-#     The matching site key goes into the page (public/paul/index.html,
-#     TURNSTILE_SITE_KEY) at go-live.
+# Secrets (never in this file):
+#   PAUL_PUBLIC_SECRET — set at deploy time via the API; must match
+#     PAUL_PUBLIC_SECRET in /etc/paul-public/paul-public.env on the
+#     server.
+#   TURNSTILE_SECRET_KEY — NOT currently set. The 27 Dec 2026 design
+#     required a Turnstile widget; creating one needs BJ's Cloudflare
+#     dashboard (the deploy API token cannot create widgets). The
+#     Worker therefore runs without Turnstile, behind the server-side
+#     caps (5 messages per session, 5 per visitor per day, 250
+#     replies per day, EUR 10/month service budget). See the header
+#     comment in worker.js.

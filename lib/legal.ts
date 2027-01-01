@@ -63,7 +63,7 @@ export const PRIVACY: LegalDocument = {
   index: '01',
   eyebrow: 'LEGAL',
   title: ['PRIVACY', 'POLICY'],
-  updated: '11 November 2026',
+  updated: '1 January 2027',
   legacyPath: '/pages/privacy-policy.html',
   intro:
     'BJ Beyond protects your privacy. This notice describes how personal data is collected, used, and protected under Regulation (EU) 2016/679 (GDPR), Legislative Decree 196/2003 (Italian Privacy Code), and the EDPB Guidelines.',
@@ -114,6 +114,22 @@ export const PRIVACY: LegalDocument = {
           kind: 'text',
           value:
             'Request counts for the Journal feeds on bjbeyond.it are aggregate only: volume, which feed, and a coarse reader family such as Feedly or a browser. No names, IP addresses, or raw User-Agent strings are stored. The Journal feed counts themselves remain without tracking cookies. Website pages may load the X pixel with consent. These counts are private, not a public stats page.',
+        },
+      ],
+    },
+    {
+      id: 'paul-chat',
+      heading: 'Talk to Paul — the public chat demo',
+      blocks: [
+        {
+          kind: 'text',
+          value:
+            'On the page /paul/ you can try a short public demo chat with Paul, the AI agent described on that page. The demo is limited to five messages per visitor per day. What you type is processed in real time to produce the reply and is not stored: conversations are not recorded, kept, or used to train anything. The replies are generated through the model providers Google (Gemini) and Anthropic, under their data-processing terms; please do not share personal data in the demo.',
+        },
+        {
+          kind: 'text',
+          value:
+            'For abuse prevention only, a technical log is kept for at most 30 days: the timestamp, a hashed — not readable — form of the visitor’s IP address, whether the anti-injection screen held the message, and the message count. The demo sets no cookies and builds no profiles.',
         },
       ],
     },
