@@ -1,6 +1,6 @@
 /* paul-chat — public endpoint for the chat page at bjbeyond.it/paul.
  *
- * The page POSTs {session, message} here. This Worker:
+ * The page POSTs {session, message, compare?} here. This Worker:
  * - accepts POST only, from the bjbeyond.it origin,
  * - applies a best-effort per-IP rate limit (per isolate; the hard
  *   limits live on Paul's server, which is the real gate),
@@ -8,10 +8,15 @@
  *   shared secret) and forwards it as `visitor`: Paul's server caps
  *   each visitor at 5 demo messages per day by hash, and the address
  *   itself never leaves Cloudflare,
- * - forwards {session, message, visitor} to Paul's own server
- *   through the tunnel hostname in PAUL_API_URL, attaching the shared
- *   secret stored in the PAUL_PUBLIC_SECRET Worker secret,
+ * - forwards {session, message, visitor, compare?} to Paul's own
+ *   server through the tunnel hostname in PAUL_API_URL, attaching the
+ *   shared secret stored in the PAUL_PUBLIC_SECRET Worker secret,
  * - returns Paul's JSON reply unchanged.
+ *
+ * Compare mode (1 Jan 2027): when the page sends compare: true, the
+ * server also returns the raw model's answer next to Paul's. The
+ * Worker only passes the flag through; every rule (screening, caps,
+ * engine choice) stays on Paul's server, as before.
  *
  * Turnstile note (go-live, 1 Jan 2027): the 27 Dec 2026 design made a
  * Turnstile widget mandatory (fail closed without it). Creating a
@@ -104,6 +109,7 @@ export default {
       session: payload.session,
       message: payload.message,
       visitor,
+      ...(payload.compare === true ? { compare: true } : {}),
     });
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 75000);

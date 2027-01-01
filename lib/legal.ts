@@ -124,7 +124,7 @@ export const PRIVACY: LegalDocument = {
         {
           kind: 'text',
           value:
-            'On the page /paul/ you can try a short public demo chat with Paul, the AI agent described on that page. The demo is limited to five messages per visitor per day. What you type is processed in real time to produce the reply and is not stored: conversations are not recorded, kept, or used to train anything. The replies are generated through the model providers Google (Gemini) and Anthropic, under their data-processing terms; please do not share personal data in the demo.',
+            'On the page /paul/ you can try a short public demo chat with Paul, the AI agent described on that page. The demo is limited to five messages per visitor per day. What you type is processed in real time to produce the reply and is not stored: conversations are not recorded, kept, or used to train anything. If you switch on the comparison view, the same question is also sent once to the model Paul chose for it, on its own and without his instructions, so the two answers can be shown side by side; nothing extra is collected or stored. The replies are generated through the model providers Google (Gemini) and Anthropic, under their data-processing terms; please do not share personal data in the demo.',
         },
         {
           kind: 'text',
