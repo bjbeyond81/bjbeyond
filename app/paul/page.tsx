@@ -202,6 +202,50 @@ export default function PaulPage() {
             </p>
           </section>
 
+          <section aria-labelledby="costs">
+            <h2 id="costs" className={H2}>
+              What Paul costs
+            </h2>
+            <p className={P}>
+              Building in public also means showing the bills. These are Paul’s real
+              running costs, updated by hand.
+            </p>
+            <table className="mt-8 w-full border-t border-rule text-left">
+              <tbody>
+                {(
+                  [
+                    [
+                      'AI models — December 2026',
+                      '€46.80 in total (Anthropic; Gemini €0), over 872 calls — Paul’s first month, including his training sprint.',
+                    ],
+                    [
+                      'AI models — January 2027 so far',
+                      '€1.21 (Anthropic; Gemini €0). The standing monthly cap is €30.',
+                    ],
+                    [
+                      'The public demo — January 2027 so far',
+                      '€0.19, over 26 replies. The demo has its own cap of €10 a month.',
+                    ],
+                    // SERVER_COST: BJ is confirming the exact Hetzner figure;
+                    // filling it in is this one line.
+                    ['Server (Hetzner)', '€__/month'],
+                  ] as const
+                ).map(([label, value]) => (
+                  <tr key={label} className="border-b border-rule align-top">
+                    <th scope="row" className="w-2/5 py-4 pr-6 text-body font-normal text-paper">
+                      {label}
+                    </th>
+                    <td className="py-4 text-body font-light text-mist-300">{value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className={P}>
+              Gemini is listed at €0 because Paul’s Gemini use runs on BJ Beyond’s Google
+              AI Studio project at no charge.
+            </p>
+          </section>
+
           <section aria-labelledby="defences">
             <h2 id="defences" className={H2}>
               How Paul’s defences are tested
