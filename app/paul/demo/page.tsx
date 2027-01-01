@@ -75,9 +75,9 @@ export default function PaulDemoPage() {
           </Reveal>
 
           <p className={P}>
-            Paul chooses the engine for each question himself, by the rule of his own brain
-            router: a question that asks for writing runs on Sonnet, a routine question on
-            Gemini — and the page declares which model answered. Switch on the comparison
+            Paul chooses the engine for each question himself: a question that asks for a
+            long text runs on Sonnet, everything else on Gemini — and the page declares
+            which model answered. Switch on the comparison
             and the same question also goes to that model exactly on its own, with no
             instructions and no knowledge of Paul, so you can read the two answers side by
             side and see what Paul adds.

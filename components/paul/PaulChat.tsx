@@ -33,7 +33,7 @@ const COVER = PAUL_COVER_SRC;
 type Engine = {
   chosen: string;
   used: string;
-  kind: 'writing' | 'routine';
+  kind: 'long_text' | 'routine';
   signal: string | null;
   downgraded: boolean;
   model: string;
@@ -67,7 +67,7 @@ function familyOf(provider: string): string {
  * for this question, and why — composed from the server's report of
  * the calls actually made. */
 function choiceLine(e: Engine): string {
-  const reason = e.kind === 'writing' ? 'it asks for writing' : 'a routine question';
+  const reason = e.kind === 'long_text' ? 'it asks for a long text' : 'no long text requested';
   const chosenFamily = familyOf(e.chosen);
   if (e.downgraded) {
     return `Paul chose Sonnet for this question (${reason}), but the demo’s monthly budget is used up, so Gemini answered instead.`;
