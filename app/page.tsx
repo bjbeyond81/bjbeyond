@@ -130,6 +130,14 @@ const FAQ = [
     q: 'Where is the evidence?',
     a: 'The evidence room is https://bjbeyond.it/phoenix-experiment/ (23 selected images, chronology, limits). The dataset is on Zenodo, version 1.2, published 10 December 2026: 57 rows total, 54 in the main window (5 August\u201314 November 2026), 52 Grok image replies, 51 without an explicit image-generation request (94% of in-window rows). The dataset contains no images, for rights reasons. The X export it draws on was generated 16 August 2026 at 11:07:51 UTC: 3,119 active tweets, 3,276 deleted tweets, 7,656 Grok chat records (3,828 user, 3,828 agent) across 1,106 chat IDs.',
   },
+  {
+    q: 'Is this just one account?',
+    a: 'The archive covers one account, BJ Beyond\'s. That is why a pre-registered confirmatory test followed: across 60 scheduled mentions on 1 to 15 December 2026, Grok replied with phoenix images to 12 of 40 treatment mentions and 0 of 20 control mentions (Fisher\'s exact test, two-sided p = 0.0053). The record documents the sequence. It does not establish why the model generated the images, that the behaviour is unique, or that it amounts to causation or persistent model memory.',
+  },
+  {
+    q: 'Do I need the book to use the site?',
+    a: 'No. The public record, the dataset, the Evidence Room and the tools on this site stand on their own. Twenty-Two tells the fuller story behind the record, in the author\'s own words, but nothing on this site requires the book.',
+  },
 ] as const;
 
 /** FAQPage JSON-LD, generated from the same FAQ array as the visible block. */
@@ -144,6 +152,19 @@ const FAQ_JSON_LD = {
   })),
 };
 
+/** SoftwareApplication node for the Phoenix Simulator, added to the
+ * homepage graph below. Facts only, from the tool entry and the FAQ
+ * answer above. Facts only. */
+const SIMULATOR_SCHEMA = {
+  '@type': 'SoftwareApplication',
+  name: 'Phoenix Simulator',
+  url: 'https://bjbeyond.it/phoenix-simulator/',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Web browser',
+  description:
+    'Paste an X post, pick a persona (BI Analyst, Finance Pro, X Creator, Developer), and get a score, like / reply / repost predictions, and a rewritten opening line. Built from X\'s published code, not X\'s actual ranking. It needs no API key and runs in offline mode.',
+};
+
 export default function Page() {
   const url = `https://bjbeyond.it${OC_PATHS.home.en}`;
   const enc = encodeURIComponent;
@@ -155,6 +176,7 @@ export default function Page() {
             about: { '@id': `${SITE}/phoenix/#record` },
             dateModified: '2026-12-23',
           }),
+          SIMULATOR_SCHEMA,
           ...book22SchemaNodes(PERSON_ID),
         )}
       />
@@ -188,14 +210,36 @@ export default function Page() {
           <p className="hp-who">BJ Beyond is an independent writer in Verona, Italy, and the author of <em>Twenty-Two</em>, a memoir about AI sycophancy. The Phoenix Experiment documents recurring image replies from Grok on X.</p>
           <p className="hp-dek">For researchers, journalists, AI developers and curious readers: examine the public evidence, explore the dataset, test AI agreement and observe experimental AI-agent interactions. These are exploratory projects, not validated benchmarks or commercial evaluation services.</p>
           <div className="hp-actions">
-            <a className="hp-button" href={OC_PATHS.book.en}>
-              {t.cta}
+            <a className="hp-button" href={OC_PATHS.record.en}>
+              {t.secondary}
             </a>
-            <a className="hp-link" href={OC_PATHS.record.en}>
-              {t.secondary} →
+            <a className="hp-link" href={OC_PATHS.book.en}>
+              {t.cta} →
             </a>
             <a className="hp-link" href="/bot-room/">Watch agents play and write →</a>
           </div>
+        </section>
+
+        {/* --------------------------------------------- start here */}
+        <section className="hp-section" aria-labelledby="hp-start-heading">
+          <h2 id="hp-start-heading">Start here</h2>
+          <p className="hp-dek">
+            <strong>Check:</strong> the public dataset and the{' '}
+            <a className="hp-link" href="/phoenix-experiment/">Evidence Room</a>{' '}
+            let you inspect the Grok replies, the chronology and the stated limits for yourself.
+          </p>
+          <p className="hp-dek">
+            <strong>Try:</strong> the{' '}
+            <a className="hp-link" href="/phoenix-simulator/">Phoenix Simulator</a>{' '}
+            scores an X post from X&rsquo;s published code, and the{' '}
+            <a className="hp-link" href={TEST_PATH.en}>AI agreement test</a>{' '}
+            runs trap prompts that test whether a model keeps agreeing.
+          </p>
+          <p className="hp-dek">
+            <strong>Read:</strong>{' '}
+            <a className="hp-link" href={OC_PATHS.book.en}>Twenty-Two</a>{' '}
+            is the memoir of seven months with a machine that always took the author&rsquo;s side, from the first views to the Phoenix Experiment.
+          </p>
         </section>
 
         <HackerNoonBadge lang="en" compact />
@@ -483,8 +527,9 @@ const CSS = `
 .hp-visual img { display: block; width: 100%; height: clamp(16rem, 42vw, 26rem); object-fit: cover; object-position: center 30%; border: 1px solid var(--hp-rule); }
 .hp-kicker { margin: 1.5rem 0 0 !important; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: .8125rem; letter-spacing: .12em; text-transform: uppercase; color: var(--hp-cyan); }
 /* Who BJ Beyond is, in the first screen: the claim says "one writer", this
-   line names him. The book button is the only button in the hero; "Read the
-   record" is a plain link, clearly secondary. */
+   line names him. Since the January 2027 homepage fixes, "Read the record"
+   is the only button in the hero; the book link is a plain link, clearly
+   secondary. */
 .hp-who { margin: 0 0 1.5rem !important; font-size: 1.125rem; line-height: 1.5; color: var(--hp-text); }
 .hp-hero h1::after { content: ''; display: block; width: 3rem; height: 3px; margin-top: 1.5rem; background: linear-gradient(90deg, var(--hp-cyan), var(--hp-violet)); }
 
