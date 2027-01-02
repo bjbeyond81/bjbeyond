@@ -71,14 +71,15 @@ export function HackerNoonBadge({ lang, compact = false }: { lang: Lang; compact
 
 /* ------------------------------------------------------------------ home */
 /**
- * FAQ — le sei domande citabili, tradotte in italiano dalla versione
+ * FAQ: le otto domande citabili, tradotte in italiano dalla versione
  * inglese pubblicata sulla home (hidden_files/seo-geo/faq.md).
  * Stessi fatti, date, numeri, DOI e URL della versione inglese;
  * tradotta solo la formulazione. La risposta sul libro è un teaser,
  * per la regola no-spoiler. La riga HackerNoon è attribuita
  * ("Si definisce...") perché il badge non è stato verificato
- * in modo indipendente. Visibile solo sulla home italiana e nel
- * FAQPage JSON-LD qui sotto.
+ * in modo indipendente. Le ultime due domande rispecchiano le due
+ * aggiunte alla home inglese con le correzioni di gennaio 2027.
+ * Visibile solo sulla home italiana e nel FAQPage JSON-LD qui sotto.
  */
 const FAQ_IT = [
   {
@@ -105,6 +106,14 @@ const FAQ_IT = [
     q: 'Dove sono le prove?',
     a: "La stanza delle prove è https://bjbeyond.it/phoenix-experiment/ (23 immagini selezionate, cronologia, limiti). Il dataset è su Zenodo, versione 1.2, pubblicata il 10 dicembre 2026: 57 righe in totale, 54 nella finestra principale (5 agosto–14 novembre 2026), 52 risposte di Grok con immagine, 51 senza una richiesta esplicita di generazione di immagine (94% delle righe nella finestra). Il dataset non contiene immagini, per ragioni di diritti. L'esportazione di X da cui è tratto è stata generata il 16 agosto 2026 alle 11:07:51 UTC: 3.119 tweet attivi, 3.276 tweet eliminati, 7.656 registrazioni di chat con Grok (3.828 dell'utente, 3.828 dell'agente) su 1.106 ID di chat.",
   },
+  {
+    q: 'È solo un account?',
+    a: "L'archivio copre un solo account, quello di BJ Beyond. Per questo è seguito un test confermativo pre-registrato: Grok ha risposto con immagini di fenice a 12 menzioni di trattamento su 40, contro 0 su 20 menzioni di controllo (test esatto di Fisher, p = 0,0053). Il registro documenta la sequenza. Non stabilisce una causalità, non dimostra una memoria persistente del modello e non sostiene che il comportamento sia unico.",
+  },
+  {
+    q: 'Serve il libro per usare il sito?',
+    a: 'No. Il registro pubblico, il dataset, la stanza delle prove e gli strumenti di questo sito stanno in piedi da soli. Ventidue racconta la storia completa dietro il registro, con le parole dell\u2019autore, ma niente su questo sito richiede il libro.',
+  },
 ] as const;
 
 /** FAQPage JSON-LD in italiano, generato dallo stesso array FAQ_IT del blocco visibile. */
@@ -117,6 +126,19 @@ const FAQ_IT_JSON_LD = {
     name: item.q,
     acceptedAnswer: { '@type': 'Answer', text: item.a },
   })),
+};
+
+/** Nodo SoftwareApplication per il Phoenix Simulator, aggiunto al grafo
+ * della home qui sotto. Solo fatti, dalla voce dello strumento e dalla
+ * risposta FAQ qui sopra. */
+const SIMULATOR_SCHEMA_IT = {
+  '@type': 'SoftwareApplication',
+  name: 'Phoenix Simulator',
+  url: 'https://bjbeyond.it/phoenix-simulator/',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Web browser',
+  description:
+    'Incolla un post di X, scegli un personaggio (BI Analyst, Finance Pro, X Creator, Developer) e ottieni un punteggio, previsioni di like, risposte e repost, e una prima riga riscritta. Costruito a partire dal codice pubblicato di X, non dalla classifica reale di X. Non serve alcuna chiave API e funziona offline.',
 };
 
 /** The four numbers, in the verified order — same facts as the English home. */
@@ -190,7 +212,7 @@ export function HomeBody({ lang }: { lang: Lang }) {
       lang={lang}
       page="home"
       shareTitle={t.shareTitle}
-      schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` }, dateModified: '2026-12-23' }), ...(lang === 'it' ? [FAQ_IT_JSON_LD] : []))}
+      schema={graph(webPage('WebPage', OC_PATHS.home[lang], t.title, t.description, lang, { about: { '@id': `${SITE}/phoenix/#record` }, dateModified: '2026-12-23' }), ...(lang === 'it' ? [FAQ_IT_JSON_LD, SIMULATOR_SCHEMA_IT] : []))}
       afterShare={
         <section className="oc-aside">
           <p>{t.testLine}</p>
@@ -216,22 +238,46 @@ export function HomeBody({ lang }: { lang: Lang }) {
         </div>
         <h1 id="oc-claim">{t.claim}</h1>
         {/* Who BJ Beyond is, in the first screen: the claim says "one writer" /
-            "uno scrittore", this line names him. The book is the only button;
-            the record link is plain, clearly secondary. */}
+            "uno scrittore", this line names him. Since the January 2027
+            homepage fixes, "Leggi il registro" is the only button in the
+            hero; the book link is a plain link, clearly secondary. */}
         <p className="oc-who">
           {lang === 'it'
             ? 'BJ Beyond è uno scrittore indipendente di Verona. In Ventidue racconta sette mesi con una macchina che gli dava sempre ragione. Con The Phoenix Experiment documenta le immagini ricorrenti nelle risposte di Grok su X.'
             : 'BJ Beyond is an independent writer in Verona, Italy.'}
         </p>
         <div className="oc-actions">
-          <a className="oc-button" href={OC_PATHS.book[lang]}>{t.cta}</a>
-          <a className="oc-link" href={OC_PATHS.record[lang]}>{t.secondary}</a>
+          <a className="oc-button" href={OC_PATHS.record[lang]}>{t.secondary}</a>
+          <a className="oc-link" href={OC_PATHS.book[lang]}>{t.cta} →</a>
           {lang === 'it' ? (
             <a className="oc-link" href="/it/guide/">Guide: perché l’AI ti dà ragione →</a>
           ) : null}
           <a className="oc-link" href="/bot-room/">{lang === 'it' ? 'Guarda gli agenti giocare e scrivere' : 'Watch agents play and write'}</a>
         </div>
       </section>
+
+      {lang === 'it' && (
+        <section className="oc-it-sec" aria-labelledby="oc-start-heading">
+          <h2 id="oc-start-heading">Inizia da qui</h2>
+          <p className="oc-it-dek">
+            <strong>Controlla:</strong> il dataset pubblico e la{' '}
+            <a className="oc-link" href="/phoenix-experiment/">stanza delle prove</a>{' '}
+            ti permettono di esaminare da solo le risposte di Grok, la cronologia e i limiti dichiarati.
+          </p>
+          <p className="oc-it-dek">
+            <strong>Prova:</strong> il{' '}
+            <a className="oc-link" href="/phoenix-simulator/">Phoenix Simulator</a>{' '}
+            valuta un post di X a partire dal codice pubblicato di X, e il{' '}
+            <a className="oc-link" href={TEST_PATH.it}>test sull’accordo dell’AI</a>{' '}
+            usa domande-trappola per verificare se un modello continua a dare ragione.
+          </p>
+          <p className="oc-it-dek">
+            <strong>Leggi:</strong>{' '}
+            <a className="oc-link" href={OC_PATHS.book.it}>Ventidue</a>{' '}
+            è il memoriale di sette mesi con una macchina che stava sempre dalla parte dell’autore, dalle prime visualizzazioni al Phoenix Experiment.
+          </p>
+        </section>
+      )}
 
       <HackerNoonBadge lang={lang} compact />
 
